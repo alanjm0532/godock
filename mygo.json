@@ -17,5 +17,6 @@
     "infoPlist": {
       "LSUIElement": true
     }
-  }
+  },
+  "main": "./cmd/godock"
 }

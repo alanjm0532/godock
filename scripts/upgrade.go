@@ -81,7 +81,7 @@ func upgrade() error {
 	if err = runGit("add", configFile); err != nil {
 		return fmt.Errorf("stage %s: %w", configFile, err)
 	}
-	if err = runGit("commit", "-m", "chore: release "+tag); err != nil {
+	if err = runGit("commit", "-m", "release "+tag); err != nil {
 		return fmt.Errorf("commit %s: %w", tag, err)
 	}
 	if err = runGit("tag", "-a", tag, "-m", "Release "+tag); err != nil {

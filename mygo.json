@@ -3,6 +3,10 @@
   "identifier": "com.alanjm0532.dock",
   "version": "0.1.0",
   "out": "build",
+  "updates": {
+    "publicKey": "rPtPe05lNbHs4yZqOxmTYtqjqGM12IIyJ13TzhrJnXY=",
+    "github": "alanjm0532/dock"
+  },
   "ios": {
     "minimumSystemVersion": "17.0"
   },

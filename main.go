@@ -341,7 +341,7 @@ func (l *launcher) toggle() {
 
 func (l *launcher) ready() {
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
-		Title:         "Launcher",
+		Title:         "GoDock",
 		Panel:         true,
 		Hidden:        true,
 		Frameless:     true,
@@ -365,12 +365,12 @@ func (l *launcher) ready() {
 	})
 	l.panel.OnBlur(l.panel.Hide)
 
-	for _, s := range shortcuts {
-		if err := mygo.GlobalShortcut.Register(s, l.toggle); err == nil {
-			l.shortcut = s
+	for _, cut := range shortcuts {
+		if err := mygo.GlobalShortcut.Register(cut, l.toggle); err == nil {
+			l.shortcut = cut
 			break
 		} else {
-			log.Printf("shortcut %s: %v", s, err)
+			log.Printf("shortcut %s: %v", cut, err)
 		}
 	}
 	l.setUpTray()

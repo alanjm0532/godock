@@ -12,5 +12,10 @@
   },
   "android": {
     "minSdk": 26
+  },
+  "macos": {
+    "infoPlist": {
+      "LSUIElement": true
+    }
   }
 }

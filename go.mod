@@ -1,4 +1,4 @@
-module my-app
+module dock
 
 go 1.27.4
 

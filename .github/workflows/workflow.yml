@@ -8,7 +8,22 @@ permissions:
   contents: write # the draft release, and the uploads to it
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+          install-mode: binary
+      - name: Run lint
+        run: make lint
+
   draft-release:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Create the draft release

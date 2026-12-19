@@ -1,6 +1,6 @@
 {
-  "name": "dock",
-  "identifier": "com.alanjm0532.dock",
+  "name": "GoDock",
+  "identifier": "com.alanjm0532.godock",
   "version": "0.1.2",
   "out": "build",
   "updates": {

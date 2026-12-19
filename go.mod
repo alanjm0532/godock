@@ -1,4 +1,4 @@
-module github.com/alanjm0532/dock
+module github.com/alanjm0532/godock
 
 go 1.27.4
 

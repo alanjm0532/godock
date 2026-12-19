@@ -1,4 +1,4 @@
-module dock
+module github.com/alanjm0532/dock
 
 go 1.27.4
 

@@ -22,4 +22,4 @@ vet:
 	$(GO) tool mygo vet .
 
 upgrade:
-	$(GO) run ./cmd/upgrade
+	$(GO) run ./scripts/upgrade

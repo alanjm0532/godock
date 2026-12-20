@@ -78,9 +78,8 @@ type rankedApp struct {
 
 func toResult(app rankedApp) plugin.Result {
 	return plugin.Result{
-		ID:       app.app.Path,
+		Key:      app.app.Path,
 		PluginID: "launcher",
-		Kind:     "application",
 		Title:    app.app.Name,
 		Subtitle: where(app.app),
 		Icon:     plugin.SystemIcon(app.app.Path),

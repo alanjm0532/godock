@@ -7,7 +7,7 @@ GoDock 是一个使用 MyGo 原生界面实现的通用搜索入口。
 ## 开发
 
 ```bash
-go run ./cmd/godock
+go run .
 ```
 
 运行检查和测试：
@@ -30,8 +30,8 @@ make upgrade
 
 ## 目录
 
-- `cmd/godock` 是应用启动入口
-- `cmd/upgrade` 是版本升级和发布工具
+- 根目录 `main.go` 是应用启动入口
+- `scripts/upgrade` 是版本升级和发布工具
 - `pkg/plugin` 是插件协议和结果模型
 - `internal/app` 是搜索宿主、窗口和插件注册中心
 - `internal/app/coordinator.go` 负责并发搜索、取消旧请求和增量聚合

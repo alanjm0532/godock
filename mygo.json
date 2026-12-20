@@ -19,7 +19,7 @@
       "LSUIElement": true
     }
   },
-  "main": "./cmd/godock",
+  "main": ".",
   "i18n": {
     "dir": "locales",
     "source": "en"

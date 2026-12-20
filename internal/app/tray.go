@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo"
 )
 
-func (l *Launcher) setTrayMenu() {
+func (l *App) setTrayMenu() {
 	menu := mygo.NewMenu([]*mygo.MenuItem{
 		{Label: locales.OpenLauncher(), Accelerator: l.shortcut, Click: func(*mygo.MenuItem, *mygo.Window) { l.Show() }},
 		mygo.Separator(),
@@ -23,7 +23,7 @@ func (l *Launcher) setTrayMenu() {
 	l.tray.SetMenu(menu)
 }
 
-func (l *Launcher) setUpTray() {
+func (l *App) setUpTray() {
 	var err error
 	icon, template := trayIcon()
 	l.tray, err = mygo.NewTray(mygo.TrayOptions{Icon: icon, IconIsTemplate: template, ToolTip: locales.TrayToolTip()})

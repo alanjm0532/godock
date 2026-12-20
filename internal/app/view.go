@@ -11,7 +11,7 @@ import (
 
 var searchIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`))
 
-func (l *Launcher) view() {
+func (l *App) view() {
 	c := ui.Current()
 	ui.WatchFunc(l.query.Get, func(query, _ string) {
 		l.coordinator.QueryChanged(query)
@@ -68,7 +68,7 @@ func (l *Launcher) view() {
 	})
 }
 
-func (l *Launcher) row(result pluginapi.Result, r ui.ListRow) {
+func (l *App) row(result pluginapi.Result, r ui.ListRow) {
 	ui.Row().Style(appstyle.SelectedRow(r.Selected)).Children(func() {
 		if bitmap := l.iconOf(result.Icon); bitmap != nil {
 			ui.Image(bitmap).Style(appstyle.Icon)

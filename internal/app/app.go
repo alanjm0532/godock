@@ -14,9 +14,9 @@ import (
 
 var shortcuts = []string{constants.ToggleShortcut, constants.ToggleShortcutFallback}
 
-// Launcher is the search host window. Individual capabilities are supplied
+// App is the search host window. Individual capabilities are supplied
 // by plugins registered during construction.
-type Launcher struct {
+type App struct {
 	panel    *mygo.Window
 	tray     *mygo.Tray
 	shortcut string
@@ -48,8 +48,8 @@ func equalResults(a, b []pluginapi.Result) bool {
 }
 
 // New creates the search host with the supplied plugin registry.
-func New(registry *Registry) *Launcher {
-	l := &Launcher{
+func New(registry *Registry) *App {
+	l := &App{
 		registry: registry,
 		query:    ui.NewSignal(""),
 		results:  ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
@@ -64,7 +64,7 @@ func New(registry *Registry) *Launcher {
 }
 
 // Show displays the launcher panel on the display containing the pointer.
-func (l *Launcher) Show() {
+func (l *App) Show() {
 	d := mygo.Screen.DisplayNearestPoint(mygo.Screen.CursorScreenPoint())
 	w, h := l.panel.Size()
 	l.panel.SetPosition(d.WorkArea.X+(d.WorkArea.Width-w)/2, d.WorkArea.Y+(d.WorkArea.Height-h)/3)
@@ -77,7 +77,7 @@ func (l *Launcher) Show() {
 	l.panel.Show()
 }
 
-func (l *Launcher) toggle() {
+func (l *App) toggle() {
 	if l.panel.IsVisible() {
 		l.panel.Hide()
 	} else {
@@ -87,7 +87,7 @@ func (l *Launcher) toggle() {
 
 // Ready creates the window, registers system integrations and optionally
 // shows the launcher when the application was started by the user.
-func (l *Launcher) Ready() {
+func (l *App) Ready() {
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
 		Title:         constants.WindowTitle,
 		Panel:         true,
@@ -126,7 +126,7 @@ func (l *Launcher) Ready() {
 	}
 }
 
-func (l *Launcher) applySnapshot(snapshot Snapshot) {
+func (l *App) applySnapshot(snapshot Snapshot) {
 	update := func() {
 		l.results.Set(snapshot.Results)
 		l.loading.Set(snapshot.Loading)
@@ -142,7 +142,7 @@ func resultKey(result pluginapi.Result) string {
 	return result.PluginID + ":" + result.UniqueKey
 }
 
-func (l *Launcher) move(by int) {
+func (l *App) move(by int) {
 	results := l.results.Peek()
 	if len(results) == 0 {
 		return
@@ -154,7 +154,7 @@ func (l *Launcher) move(by int) {
 }
 
 // open executes the selected result's primary action and hides the panel.
-func (l *Launcher) open() {
+func (l *App) open() {
 	results := l.results.Peek()
 	i := slices.IndexFunc(results, func(result pluginapi.Result) bool { return resultKey(result) == l.chosen.Peek() })
 	if i < 0 {

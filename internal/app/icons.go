@@ -17,7 +17,7 @@ var trayIconColor []byte
 //go:embed assets/tray-icon-template.png
 var trayIconTemplate []byte
 
-func (l *Launcher) icon(source plugin.Icon) *ui.Bitmap {
+func (l *App) icon(source plugin.Icon) *ui.Bitmap {
 	if source.Empty() {
 		return nil
 	}

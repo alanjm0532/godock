@@ -32,7 +32,7 @@ func main() {
 	mygo.App.OnWindowAllClosed(func() {}) // keep running without windows
 	mygo.App.OnSecondInstance(func([]string, string) { l.Show() })
 	mygo.App.WhenReady(l.Ready)
-	if err := mygo.App.Run(); err != nil {
+	if err = mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
 }

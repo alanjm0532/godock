@@ -1,6 +1,9 @@
 package plugin
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // DisplayMode controls how a result is laid out in the host window.
 type DisplayMode uint8
@@ -38,24 +41,31 @@ const (
 	scoreScale   = 1_000_000
 	scoreBits    = 32
 	priorityBits = 16
+
+	minScore    = -(1 << (scoreBits - 1))
+	maxScore    = (1 << (scoreBits - 1)) - 1
+	minPriority = -(1 << (priorityBits - 1))
+	maxPriority = (1 << (priorityBits - 1)) - 1
 )
 
 // ScoreWithPriority combines a plugin result score and its manifest priority.
 // Plugins should use this when creating a result so the host can sort results
-// using the generated score alone.
+// using the generated score alone. NaN scores are treated as the minimum score.
 func ScoreWithPriority(scoreValue float64, priorityValue int) float64 {
-	score := int64(math.Round(scoreValue * scoreScale))
-	maxScore := int64(1<<(scoreBits-1)) - 1
-	minScore := -int64(1 << (scoreBits - 1))
-	score = max(min(score, maxScore), minScore)
-
-	maxPriority := (1 << (priorityBits - 1)) - 1
-	minPriority := -(1 << (priorityBits - 1))
-	priority := max(min(priorityValue, maxPriority), minPriority)
+	scaledScore := math.Round(scoreValue * scoreScale)
+	if math.IsNaN(scaledScore) {
+		scaledScore = minScore
+	}
+	score := int64(clamp(scaledScore, minScore, maxScore))
+	priority := clamp(priorityValue, minPriority, maxPriority)
 
 	scorePart := uint64(score - minScore)
 	priorityPart := uint64(priority - minPriority)
 	return float64((scorePart << priorityBits) | priorityPart)
+}
+
+func clamp[T cmp.Ordered](value, lower, upper T) T {
+	return max(min(value, upper), lower)
 }
 
 // PayloadAs reads a plugin-owned payload with a compile-time type.

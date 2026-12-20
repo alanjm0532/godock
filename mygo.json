@@ -13,6 +13,7 @@
   "android": {
     "minSdk": 26
   },
+  "icon": "internal/app/assets/icon.png",
   "macos": {
     "infoPlist": {
       "LSUIElement": true

@@ -8,7 +8,7 @@ type Result struct {
 	Kind     string
 	Title    string
 	Subtitle string
-	Icon     string
+	Icon     Icon
 	Group    string
 	Score    float64
 	Actions  []Action

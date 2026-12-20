@@ -31,7 +31,7 @@ type Launcher struct {
 	input       ui.Element
 	icons       map[string]*ui.Bitmap
 	hide        func()
-	iconOf      func(string) *ui.Bitmap
+	iconOf      func(pluginapi.Icon) *ui.Bitmap
 }
 
 // equalResults compares the fields rendered by the result list.
@@ -40,7 +40,7 @@ func equalResults(a, b []pluginapi.Result) bool {
 		return false
 	}
 	for i := range a {
-		if a[i].ID != b[i].ID || a[i].PluginID != b[i].PluginID || a[i].Title != b[i].Title || a[i].Subtitle != b[i].Subtitle || a[i].Score != b[i].Score {
+		if a[i].ID != b[i].ID || a[i].PluginID != b[i].PluginID || a[i].Title != b[i].Title || a[i].Subtitle != b[i].Subtitle || a[i].Score != b[i].Score || !a[i].Icon.Equal(b[i].Icon) {
 			return false
 		}
 	}

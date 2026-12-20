@@ -44,6 +44,12 @@ make upgrade
 
 插件执行动作时，宿主把选中的结果和动作 ID 交回原插件处理。插件不直接操作窗口或 UI signal。
 
+插件结果的 `Icon` 支持三种来源：
+
+- `plugin.SystemIcon(path)` 读取系统应用图标
+- `plugin.FileIcon(path)` 读取插件提供的图片文件
+- `plugin.DataIcon(data)` 解码插件提供的图片数据
+
 ## Internationalization
 
 Translations are stored in `locales` using MyGo's ARB catalogs. The source language is English and Simplified Chinese is included. Regenerate typed accessors after changing a catalog:

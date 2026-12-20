@@ -83,7 +83,7 @@ func toResult(app rankedApp) plugin.Result {
 		Kind:     "application",
 		Title:    app.app.Name,
 		Subtitle: where(app.app),
-		Icon:     app.app.Path,
+		Icon:     plugin.SystemIcon(app.app.Path),
 		Score:    1 - float64(app.rank)*0.2,
 		Actions:  []plugin.Action{{ID: "open", Title: locales.ApplicationOpen(), Primary: true}},
 		Payload: map[string]any{

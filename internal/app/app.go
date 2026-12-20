@@ -12,8 +12,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-var shortcuts = []string{constants.ToggleShortcut, constants.ToggleShortcutFallback}
-
 // App is the search host window. Individual capabilities are supplied
 // by plugins registered during construction.
 type App struct {
@@ -23,6 +21,8 @@ type App struct {
 
 	registry    *Registry
 	coordinator *Coordinator
+	settings    *settingsState
+	settingsWin *mygo.Window
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
 	loading     *ui.Signal[bool]
@@ -57,7 +57,6 @@ func New(registry *Registry) *App {
 		chosen:   ui.NewSignal(""),
 		icons:    map[string]*ui.Bitmap{},
 	}
-	l.coordinator = NewCoordinator(registry.Plugins(), l.applySnapshot)
 	l.hide = func() { l.panel.Hide() }
 	l.iconOf = l.icon
 	return l
@@ -88,6 +87,8 @@ func (l *App) toggle() {
 // Ready creates the window, registers system integrations and optionally
 // shows the launcher when the application was started by the user.
 func (l *App) Ready() {
+	l.loadSettings()
+	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applySnapshot)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
 		Title:         constants.WindowTitle,
 		Panel:         true,
@@ -112,14 +113,7 @@ func (l *App) Ready() {
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { l.coordinator.Close() })
 	mygo.App.OnLocaleChanged(func(string) { l.coordinator.Search(l.query.Peek()) })
 
-	for _, cut := range shortcuts {
-		if err := mygo.GlobalShortcut.Register(cut, l.toggle); err == nil {
-			l.shortcut = cut
-			break
-		} else {
-			log.Printf("shortcut %s: %v", cut, err)
-		}
-	}
+	l.registerInitialShortcut()
 	l.setUpTray()
 	if !mygo.App.WasOpenedAtLogin() {
 		l.Show()

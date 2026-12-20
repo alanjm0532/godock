@@ -18,6 +18,6 @@ const (
 	ShortcutShiftSymbol = "⇧"
 	KeySpace            = "Space"
 
-	ToggleShortcut         = ShortcutAlt + ShortcutShift + KeySpace
+	ToggleShortcut         = ShortcutAlt + "Q"
 	ToggleShortcutFallback = ShortcutCmdOrCtrl + ShortcutAlt + ShortcutShift + KeySpace
 )

@@ -37,5 +37,55 @@
   "trayToolTip": "Launcher",
   "@trayToolTip": {
     "description": "Tooltip shown for the GoDock system tray icon."
+  },
+  "openSettings": "Settings",
+  "@openSettings": {
+    "description": "System tray menu item that opens GoDock settings."
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings window title."
+  },
+  "generalSettings": "General",
+  "@generalSettings": {
+    "description": "Sidebar item for general settings."
+  },
+  "plugins": "Plugins",
+  "@plugins": {
+    "description": "Sidebar item for plugin settings."
+  },
+  "generalSettingsDescription": "Configure how GoDock starts and how you open the launcher.",
+  "@generalSettingsDescription": {
+    "description": "Description shown on the general settings page."
+  },
+  "openAtLoginDescription": "Start GoDock automatically when you sign in.",
+  "@openAtLoginDescription": {
+    "description": "Description for the open-at-login setting."
+  },
+  "activationShortcut": "Activation shortcut",
+  "@activationShortcut": {
+    "description": "Label for the launcher activation shortcut."
+  },
+  "activationShortcutDescription": "Press a shortcut to show or hide the launcher.",
+  "@activationShortcutDescription": {
+    "description": "Description for the activation shortcut setting."
+  },
+  "recordShortcut": "Record shortcut",
+  "@recordShortcut": {
+    "description": "Placeholder shown by the shortcut recorder."
+  },
+  "pluginsDescription": "Choose which plugins participate in search results.",
+  "@pluginsDescription": {
+    "description": "Description shown on the plugin settings page."
+  },
+  "pluginVersion": "Version {version}",
+  "@pluginVersion": {
+    "description": "Plugin version shown in the plugin list.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
   }
 }

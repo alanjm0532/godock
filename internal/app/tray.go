@@ -10,13 +10,7 @@ import (
 func (l *App) setTrayMenu() {
 	menu := mygo.NewMenu([]*mygo.MenuItem{
 		{Label: locales.OpenLauncher(), Accelerator: l.shortcut, Click: func(*mygo.MenuItem, *mygo.Window) { l.Show() }},
-		mygo.Separator(),
-		{Label: locales.OpenAtLogin(), Type: mygo.MenuItemCheckbox, ID: "login", Checked: mygo.App.OpenAtLogin(),
-			Click: func(it *mygo.MenuItem, _ *mygo.Window) {
-				if err := mygo.App.SetOpenAtLogin(it.Checked); err != nil {
-					log.Print(err)
-				}
-			}},
+		{Label: locales.OpenSettings(), Click: func(*mygo.MenuItem, *mygo.Window) { l.OpenSettings() }},
 		mygo.Separator(),
 		{Role: mygo.RoleQuit},
 	})

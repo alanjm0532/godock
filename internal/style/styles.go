@@ -6,9 +6,11 @@ import (
 )
 
 const (
-	PanelWidth  = 680
-	PanelHeight = 420
-	IconSize    = 28
+	PanelWidth           = 680
+	PanelHeight          = 420
+	SettingsWindowWidth  = 760
+	SettingsWindowHeight = 520
+	IconSize             = 28
 )
 
 var (
@@ -25,12 +27,24 @@ var (
 	Row          = s.Of(s.Direction(s.Horizontal), s.Padding(6, 10), s.Gap(12), s.Align(s.Center), s.Radius(8), s.Width(s.Fill))
 	// The chosen row shows the accent whether the list or the search field
 	// has the focus: the field takes the keys.
-	RowChosen = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
-	Icon      = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
-	Names     = s.Of(s.Grow(1), s.Gap(1))
-	Name      = s.SingleLine(true)
-	Place     = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
-	RowStyle  = s.Of(s.Padding(0), s.Background(s.Transparent))
+	RowChosen            = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
+	Icon                 = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
+	Names                = s.Of(s.Grow(1), s.Gap(1))
+	Name                 = s.SingleLine(true)
+	Place                = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
+	RowStyle             = s.Of(s.Padding(0), s.Background(s.Transparent))
+	SettingsPage         = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch))
+	SettingsSidebar      = s.Of(s.Width(220), s.NoShrink(true), s.Padding(12, 0), s.Gap(8), s.Background(s.Palette.Surface))
+	SettingsSidebarTitle = s.Of(s.FontWeight(s.Bold), s.Padding(4, 8))
+	SettingsSidebarList  = s.Of(s.Grow(1))
+	SettingsContent      = s.Of(s.Grow(1), s.MinWidth(0), s.Padding(28, 32), s.Gap(20), s.Overflow(s.Scroll))
+	SettingsTitle        = s.Of(s.FontSize(24), s.FontWeight(s.Bold))
+	SettingsSubtitle     = s.Of(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+	SettingsGroup        = s.Of(s.Gap(12), s.Padding(16), s.Radius(10), s.Background(s.Palette.Surface))
+	SettingsRow          = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(12), s.Padding(4, 0))
+	SettingsRowText      = s.Of(s.Grow(1), s.Gap(3))
+	SettingsLabel        = s.Of(s.FontSize(14))
+	SettingsDescription  = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 )
 
 // RootBackground leaves the root transparent while native vibrancy is active.

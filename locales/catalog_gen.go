@@ -161,3 +161,179 @@ func TrayToolTip() string {
 func (msgs Messages) TrayToolTip() string {
 	return Catalog.Format(msgs.locale, "trayToolTip", nil)
 }
+
+// OpenSettings says "Settings"
+// in the language the app shows.
+//
+// System tray menu item that opens GoDock settings.
+func OpenSettings() string {
+	return Catalog.Say("openSettings", nil)
+}
+
+// OpenSettings says "Settings"
+// in the language of msgs.
+//
+// System tray menu item that opens GoDock settings.
+func (msgs Messages) OpenSettings() string {
+	return Catalog.Format(msgs.locale, "openSettings", nil)
+}
+
+// Settings says "Settings"
+// in the language the app shows.
+//
+// Settings window title.
+func Settings() string {
+	return Catalog.Say("settings", nil)
+}
+
+// Settings says "Settings"
+// in the language of msgs.
+//
+// Settings window title.
+func (msgs Messages) Settings() string {
+	return Catalog.Format(msgs.locale, "settings", nil)
+}
+
+// GeneralSettings says "General"
+// in the language the app shows.
+//
+// Sidebar item for general settings.
+func GeneralSettings() string {
+	return Catalog.Say("generalSettings", nil)
+}
+
+// GeneralSettings says "General"
+// in the language of msgs.
+//
+// Sidebar item for general settings.
+func (msgs Messages) GeneralSettings() string {
+	return Catalog.Format(msgs.locale, "generalSettings", nil)
+}
+
+// Plugins says "Plugins"
+// in the language the app shows.
+//
+// Sidebar item for plugin settings.
+func Plugins() string {
+	return Catalog.Say("plugins", nil)
+}
+
+// Plugins says "Plugins"
+// in the language of msgs.
+//
+// Sidebar item for plugin settings.
+func (msgs Messages) Plugins() string {
+	return Catalog.Format(msgs.locale, "plugins", nil)
+}
+
+// GeneralSettingsDescription says "Configure how GoDock starts and how you open the launcher."
+// in the language the app shows.
+//
+// Description shown on the general settings page.
+func GeneralSettingsDescription() string {
+	return Catalog.Say("generalSettingsDescription", nil)
+}
+
+// GeneralSettingsDescription says "Configure how GoDock starts and how you open the launcher."
+// in the language of msgs.
+//
+// Description shown on the general settings page.
+func (msgs Messages) GeneralSettingsDescription() string {
+	return Catalog.Format(msgs.locale, "generalSettingsDescription", nil)
+}
+
+// OpenAtLoginDescription says "Start GoDock automatically when you sign in."
+// in the language the app shows.
+//
+// Description for the open-at-login setting.
+func OpenAtLoginDescription() string {
+	return Catalog.Say("openAtLoginDescription", nil)
+}
+
+// OpenAtLoginDescription says "Start GoDock automatically when you sign in."
+// in the language of msgs.
+//
+// Description for the open-at-login setting.
+func (msgs Messages) OpenAtLoginDescription() string {
+	return Catalog.Format(msgs.locale, "openAtLoginDescription", nil)
+}
+
+// ActivationShortcut says "Activation shortcut"
+// in the language the app shows.
+//
+// Label for the launcher activation shortcut.
+func ActivationShortcut() string {
+	return Catalog.Say("activationShortcut", nil)
+}
+
+// ActivationShortcut says "Activation shortcut"
+// in the language of msgs.
+//
+// Label for the launcher activation shortcut.
+func (msgs Messages) ActivationShortcut() string {
+	return Catalog.Format(msgs.locale, "activationShortcut", nil)
+}
+
+// ActivationShortcutDescription says "Press a shortcut to show or hide the launcher."
+// in the language the app shows.
+//
+// Description for the activation shortcut setting.
+func ActivationShortcutDescription() string {
+	return Catalog.Say("activationShortcutDescription", nil)
+}
+
+// ActivationShortcutDescription says "Press a shortcut to show or hide the launcher."
+// in the language of msgs.
+//
+// Description for the activation shortcut setting.
+func (msgs Messages) ActivationShortcutDescription() string {
+	return Catalog.Format(msgs.locale, "activationShortcutDescription", nil)
+}
+
+// RecordShortcut says "Record shortcut"
+// in the language the app shows.
+//
+// Placeholder shown by the shortcut recorder.
+func RecordShortcut() string {
+	return Catalog.Say("recordShortcut", nil)
+}
+
+// RecordShortcut says "Record shortcut"
+// in the language of msgs.
+//
+// Placeholder shown by the shortcut recorder.
+func (msgs Messages) RecordShortcut() string {
+	return Catalog.Format(msgs.locale, "recordShortcut", nil)
+}
+
+// PluginsDescription says "Choose which plugins participate in search results."
+// in the language the app shows.
+//
+// Description shown on the plugin settings page.
+func PluginsDescription() string {
+	return Catalog.Say("pluginsDescription", nil)
+}
+
+// PluginsDescription says "Choose which plugins participate in search results."
+// in the language of msgs.
+//
+// Description shown on the plugin settings page.
+func (msgs Messages) PluginsDescription() string {
+	return Catalog.Format(msgs.locale, "pluginsDescription", nil)
+}
+
+// PluginVersion says "Version {version}"
+// in the language the app shows.
+//
+// Plugin version shown in the plugin list.
+func PluginVersion(version string) string {
+	return Catalog.Say("pluginVersion", map[string]any{"version": version})
+}
+
+// PluginVersion says "Version {version}"
+// in the language of msgs.
+//
+// Plugin version shown in the plugin list.
+func (msgs Messages) PluginVersion(version string) string {
+	return Catalog.Format(msgs.locale, "pluginVersion", map[string]any{"version": version})
+}

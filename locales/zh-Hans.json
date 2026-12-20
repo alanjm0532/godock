@@ -7,5 +7,16 @@
   "keyboardHints": "↑↓ 选择   ↵ 打开   esc 关闭",
   "openLauncher": "打开启动器",
   "openAtLogin": "开机启动",
-  "trayToolTip": "启动器"
+  "trayToolTip": "启动器",
+  "openSettings": "设置",
+  "settings": "设置",
+  "generalSettings": "常规",
+  "plugins": "插件",
+  "generalSettingsDescription": "配置 GoDock 的启动方式和启动器唤起方式。",
+  "openAtLoginDescription": "登录系统时自动启动 GoDock。",
+  "activationShortcut": "唤起快捷键",
+  "activationShortcutDescription": "按下快捷键显示或隐藏启动器。",
+  "recordShortcut": "录制快捷键",
+  "pluginsDescription": "选择参与搜索结果的插件。",
+  "pluginVersion": "版本 {version}"
 }

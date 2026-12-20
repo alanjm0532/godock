@@ -58,12 +58,32 @@ type Coordinator struct {
 func NewCoordinator(plugins []plugin.Plugin, publish func(Snapshot)) *Coordinator {
 	infos := make([]pluginInfo, 0, len(plugins))
 	for _, p := range plugins {
-		if p == nil || !p.Manifest().Enabled {
+		if p == nil {
 			continue
 		}
 		infos = append(infos, pluginInfo{plugin: p, manifest: p.Manifest()})
 	}
 	return &Coordinator{plugins: infos, publish: publish}
+}
+
+// SetPlugins replaces the plugins used by future searches and refreshes the
+// current query so a settings change takes effect immediately.
+func (c *Coordinator) SetPlugins(plugins []plugin.Plugin) {
+	infos := make([]pluginInfo, 0, len(plugins))
+	for _, p := range plugins {
+		if p == nil {
+			continue
+		}
+		infos = append(infos, pluginInfo{plugin: p, manifest: p.Manifest()})
+	}
+	c.mu.Lock()
+	query := ""
+	if c.current != nil {
+		query = c.current.request.Query
+	}
+	c.plugins = infos
+	c.mu.Unlock()
+	c.Search(query)
 }
 
 // QueryChanged schedules a search after the input has been idle for 100ms.

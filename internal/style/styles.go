@@ -13,6 +13,7 @@ const (
 	IconSize             = 28
 )
 
+// Search page styles.
 var (
 	Page         = s.Of(s.Width(s.Fill), s.Height(s.Fill))
 	Search       = s.Of(s.Direction(s.Horizontal), s.Padding(16, 18), s.Gap(12), s.Align(s.Center))
@@ -27,12 +28,16 @@ var (
 	Row          = s.Of(s.Direction(s.Horizontal), s.Padding(6, 10), s.Gap(12), s.Align(s.Center), s.Radius(8), s.Width(s.Fill))
 	// The chosen row shows the accent whether the list or the search field
 	// has the focus: the field takes the keys.
-	RowChosen            = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
-	Icon                 = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
-	Names                = s.Of(s.Grow(1), s.Gap(1))
-	Name                 = s.SingleLine(true)
-	Place                = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
-	RowStyle             = s.Of(s.Padding(0), s.Background(s.Transparent))
+	RowChosen = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
+	Icon      = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
+	Names     = s.Of(s.Grow(1), s.Gap(1))
+	Name      = s.SingleLine(true)
+	Place     = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
+	RowStyle  = s.Of(s.Padding(0), s.Background(s.Transparent))
+)
+
+// Settings page styles.
+var (
 	SettingsPage         = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch))
 	SettingsSidebar      = s.Of(s.Width(220), s.NoShrink(true), s.Padding(12, 0), s.Gap(8), s.Background(s.Palette.Surface))
 	SettingsSidebarTitle = s.Of(s.FontWeight(s.Bold), s.Padding(4, 8))

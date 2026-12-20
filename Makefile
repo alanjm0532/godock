@@ -1,9 +1,9 @@
 GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 
-.PHONY: check fmt lint test vet upgrade
+.PHONY: check fmt lint test vet i18n upgrade
 
-check: lint test
+check: lint test i18n
 
 fmt:
 	gofmt -w $$(find . -type f -name '*.go' -not -path './.git/*')
@@ -14,6 +14,9 @@ lint:
 
 test:
 	CGO_ENABLED=0 $(GO) test ./...
+
+i18n:
+	$(GO) tool mygo i18n check -generated .
 
 vet:
 	$(GO) tool mygo vet .

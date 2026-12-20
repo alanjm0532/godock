@@ -1,4 +1,4 @@
-package launcher
+package app
 
 import (
 	"bytes"
@@ -6,16 +6,18 @@ import (
 	"image/color"
 	"image/draw"
 	"image/png"
-	"runtime"
 
+	"github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
-// icon returns an app's icon, drawn for the sharpest display the first time
-// it shows (a few milliseconds), and kept.
-func (l *Launcher) icon(app mygo.InstalledApp) *ui.Bitmap {
-	if b, ok := l.icons[app.Path]; ok {
+func (l *Launcher) icon(path string) *ui.Bitmap {
+	if path == "" {
+		return nil
+	}
+	if b, ok := l.icons[path]; ok {
 		return b
 	}
 	scale := 1.0
@@ -23,19 +25,19 @@ func (l *Launcher) icon(app mygo.InstalledApp) *ui.Bitmap {
 		scale = max(scale, d.ScaleFactor)
 	}
 	var bitmap *ui.Bitmap
-	if data, err := mygo.Shell.FileIcon(app.Path, int(iconSize*scale)); err == nil {
+	if data, err := mygo.Shell.FileIcon(path, int(style.IconSize*scale)); err == nil {
 		bitmap, _ = ui.DecodeBitmap(data)
 	}
-	l.icons[app.Path] = bitmap
+	l.icons[path] = bitmap
 	return bitmap
 }
 
-// trayIcon draws a magnifying glass, black on transparent for macOS to
-// tint, blue elsewhere to show on light and dark taskbars alike.
+// trayIcon draws a magnifying glass, black on transparent for macOS to tint,
+// blue elsewhere to show on light and dark taskbars alike.
 func trayIcon() []byte {
 	img := image.NewNRGBA(image.Rect(0, 0, 32, 32))
 	ink := color.NRGBA{R: 79, G: 124, B: 255, A: 255}
-	if runtime.GOOS == "darwin" {
+	if util.IsDarwin() {
 		ink = color.NRGBA{A: 255}
 	}
 	for y := range 32 {
@@ -46,7 +48,7 @@ func trayIcon() []byte {
 			}
 		}
 	}
-	for i := range 8 { // the handle
+	for i := range 8 {
 		draw.Draw(img, image.Rect(20+i, 20+i, 23+i, 23+i), image.NewUniform(ink), image.Point{}, draw.Src)
 	}
 	var b bytes.Buffer

@@ -1,6 +1,8 @@
 # GoDock
 
-GoDock 是一个使用 MyGo 原生界面实现的应用启动器。
+GoDock 是一个使用 MyGo 原生界面实现的通用搜索入口。
+
+搜索窗口由宿主负责输入、调度、聚合、排序和展示。应用启动功能作为内置的 `apps` 插件注册。插件可以在后台持续返回结果，窗口会随着结果到达而增量刷新。
 
 ## 开发
 
@@ -30,5 +32,23 @@ make upgrade
 
 - `cmd/godock` 是应用启动入口
 - `cmd/upgrade` 是版本升级和发布工具
-- `internal/launcher` 包含启动器的状态、界面和系统集成逻辑
+- `pkg/plugin` 是插件协议和结果模型
+- `internal/app` 是搜索宿主、窗口和插件注册中心
+- `internal/app/coordinator.go` 负责并发搜索、取消旧请求和增量聚合
+- `internal/plugins/launcher` 是应用启动插件
 - `resources` 包含应用资源
+
+## 插件搜索模型
+
+插件通过 `Search` 接收搜索请求，并使用 `ResultSink` 返回结果。插件可以多次调用 `Add`、`Update` 和 `Remove`，直到 `Search` 返回。用户输入新内容时，宿主会取消旧搜索会话，并丢弃旧会话晚到的结果。
+
+插件执行动作时，宿主把选中的结果和动作 ID 交回原插件处理。插件不直接操作窗口或 UI signal。
+
+## Internationalization
+
+Translations are stored in `locales` using MyGo's ARB catalogs. The source language is English and Simplified Chinese is included. Regenerate typed accessors after changing a catalog:
+
+```bash
+go tool mygo generate .
+go tool mygo i18n check -generated .
+```

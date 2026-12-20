@@ -1,0 +1,57 @@
+{
+  "@@locale": "en",
+  "searchPlaceholder": "Search apps, files, commands",
+  "@searchPlaceholder": {
+    "description": "Placeholder and accessibility label for the main search field."
+  },
+  "searching": "Searching…",
+  "@searching": {
+    "description": "Shown while one or more plugins are still searching."
+  },
+  "noResults": "No results found",
+  "@noResults": {
+    "description": "Shown when the search has no matching results."
+  },
+  "shortcutShowHide": "{shortcut} to show or hide",
+  "@shortcutShowHide": {
+    "description": "Keyboard shortcut hint in the footer.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "Alt+Shift+Space"
+      }
+    }
+  },
+  "keyboardHints": "↑↓ Choose   ↵ Open   esc Close",
+  "@keyboardHints": {
+    "description": "Keyboard controls shown in the search window footer."
+  },
+  "openLauncher": "Open Launcher",
+  "@openLauncher": {
+    "description": "System tray menu item that opens the search window."
+  },
+  "openAtLogin": "Open at Login",
+  "@openAtLogin": {
+    "description": "System tray menu item for launching GoDock at login."
+  },
+  "applicationOpen": "Open",
+  "applicationLauncherDescription": "Search and launch installed applications",
+  "@applicationOpen": {
+    "description": "Primary action for an installed application result."
+  },
+  "@applicationLauncherDescription": {
+    "description": "Description of the built-in application launcher plugin."
+  },
+  "trayToolTip": "Launcher",
+  "systemLocation": "System",
+  "@systemLocation": {
+    "description": "Prefix for an application located in a system directory."
+  },
+  "applicationLocation": "App",
+  "@applicationLocation": {
+    "description": "Fallback location label for a Windows application."
+  },
+  "@trayToolTip": {
+    "description": "Tooltip shown for the GoDock system tray icon."
+  }
+}

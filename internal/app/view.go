@@ -46,9 +46,7 @@ func (l *App) view() {
 		})
 		ui.Divider()
 		ui.Box().Style(appstyle.ResultsBox).Children(func() {
-			l.list = ui.List(l.results, func(result pluginapi.Result) string {
-				return resultKey(result)
-			}, l.row).Select(l.chosen).RowLabel(func(result pluginapi.Result) string {
+			l.list = ui.List(l.results, resultKey, l.row).Select(l.chosen).RowLabel(func(result pluginapi.Result) string {
 				return result.Display.Title
 			}).RowStyle(appstyle.RowStyle).OnActivate(func(pluginapi.Result) { l.open() }).Style(appstyle.List)
 			ui.Show(func() bool { return len(l.results.Get()) == 0 }, func() {

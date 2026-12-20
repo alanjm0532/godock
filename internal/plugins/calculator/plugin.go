@@ -41,6 +41,8 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 	}
 	value, err := evaluate(expression)
 	if err != nil {
+		// Invalid expressions are ignored because calculator search is optional.
+		//nolint:nilerr // an invalid expression is not a plugin failure
 		return nil
 	}
 	priority := p.Manifest().Priority

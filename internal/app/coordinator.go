@@ -3,6 +3,7 @@ package app
 import (
 	"cmp"
 	"context"
+	"errors"
 	"log"
 	"slices"
 	"strconv"
@@ -213,7 +214,7 @@ func (c *Coordinator) finished(generation uint64, pluginID string, err error) {
 		c.mu.Unlock()
 		return
 	}
-	if err != nil && err != context.Canceled {
+	if err != nil && !errors.Is(err, context.Canceled) {
 		c.current.errors = append(c.current.errors, pluginID+": "+err.Error())
 		log.Printf("plugin %s search: %v", pluginID, err)
 	}

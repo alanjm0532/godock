@@ -12,8 +12,14 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	if !mygo.App.RequestSingleInstanceLock() {
-		return // the running launcher shows itself (OnSecondInstance)
+		return nil // the running launcher shows itself (OnSecondInstance)
 	}
 	mygo.App.SetName(constants.AppName)
 	cleanupLogging, err := util.Setup()
@@ -32,7 +38,5 @@ func main() {
 	mygo.App.OnWindowAllClosed(func() {}) // keep running without windows
 	mygo.App.OnSecondInstance(func([]string, string) { l.Show() })
 	mygo.App.WhenReady(l.Ready)
-	if err = mygo.App.Run(); err != nil {
-		log.Fatal(err)
-	}
+	return mygo.App.Run()
 }

@@ -43,8 +43,7 @@ func upgrade() error {
 		return errors.New("HEAD is detached, so the branch to push cannot be determined")
 	}
 
-	configPath := filepath.Join(root, configFile)
-	config, err := os.ReadFile(configPath)
+	config, err := os.ReadFile(configFile)
 	if err != nil {
 		return fmt.Errorf("read %s: %w", configFile, err)
 	}
@@ -74,7 +73,7 @@ func upgrade() error {
 	}
 
 	updated := versionPattern.ReplaceAllString(string(config), "${1}"+nextVersion+"${3}")
-	if err = writeFileAtomically(configPath, []byte(updated)); err != nil {
+	if err = writeFileAtomically(configFile, []byte(updated)); err != nil {
 		return fmt.Errorf("update %s: %w", configFile, err)
 	}
 
@@ -96,10 +95,11 @@ func upgrade() error {
 }
 
 func gitOutput(args ...string) (string, error) {
-	command := exec.Command("git", args...)
+	command := exec.Command("git", args...) //nolint:gosec // arguments are fixed by the upgrade workflow
 	output, err := command.Output()
 	if err != nil {
-		if exitError, ok := err.(*exec.ExitError); ok && len(exitError.Stderr) > 0 {
+		var exitError *exec.ExitError
+		if errors.As(err, &exitError) && len(exitError.Stderr) > 0 {
 			return "", fmt.Errorf("git %s: %s", strings.Join(args, " "), strings.TrimSpace(string(exitError.Stderr)))
 		}
 		return "", fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
@@ -108,7 +108,7 @@ func gitOutput(args ...string) (string, error) {
 }
 
 func runGit(args ...string) error {
-	command := exec.Command("git", args...)
+	command := exec.Command("git", args...) //nolint:gosec // arguments are fixed by the upgrade workflow
 	command.Stdout = os.Stdout
 	command.Stderr = os.Stderr
 	if err := command.Run(); err != nil {

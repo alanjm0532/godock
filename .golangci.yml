@@ -1,1 +1,13 @@
 version: "2"
+
+linters:
+  enable:
+    - errorlint
+    - nilerr
+    - gocritic
+    - gosec
+    - loggercheck
+    - modernize
+    - copyloopvar
+    - intrange
+    - durationcheck

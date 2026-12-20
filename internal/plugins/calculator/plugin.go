@@ -9,12 +9,14 @@ import (
 	"strings"
 
 	"github.com/expr-lang/expr"
+	"github.com/expr-lang/expr/ast"
+	"github.com/expr-lang/expr/parser"
 
 	calculatorLocales "github.com/alanjm0532/godock/internal/plugins/calculator/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 )
 
-// Plugin evaluates search queries using the expr language.
+// Plugin evaluates arithmetic expressions using the expr language.
 type Plugin struct{}
 
 func New() *Plugin { return &Plugin{} }
@@ -39,6 +41,10 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 	if expression == "" {
 		return nil
 	}
+	tree, err := parser.Parse(expression)
+	if err != nil || !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
+		return nil
+	}
 	value, err := evaluate(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
@@ -60,12 +66,41 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 	return nil
 }
 
+func isAllowedExpression(node ast.Node) bool {
+	switch node := node.(type) {
+	case *ast.IntegerNode, *ast.FloatNode:
+		return true
+	case *ast.UnaryNode:
+		return (node.Operator == "+" || node.Operator == "-") && isAllowedExpression(node.Node)
+	case *ast.BinaryNode:
+		switch node.Operator {
+		case "+", "-", "*", "/", "%":
+			return isAllowedExpression(node.Left) && isAllowedExpression(node.Right)
+		default:
+			return false
+		}
+	default:
+		return false
+	}
+}
+
+func isSingleNumber(node ast.Node) bool {
+	switch node := node.(type) {
+	case *ast.IntegerNode, *ast.FloatNode:
+		return true
+	case *ast.UnaryNode:
+		return (node.Operator == "+" || node.Operator == "-") && isSingleNumber(node.Node)
+	default:
+		return false
+	}
+}
+
 func (p *Plugin) Execute(context.Context, plugin.ExecuteRequest) error {
 	return fmt.Errorf("calculator results do not have actions")
 }
 
-// evaluate uses expr for parsing and evaluation. The calculator has no
-// environment, so expressions that reference variables are rejected by expr.
+// evaluate uses expr for parsing and evaluation after the expression has been
+// restricted to the calculator's arithmetic syntax.
 func evaluate(input string) (float64, error) {
 	result, err := expr.Eval(input, nil)
 	if err != nil {

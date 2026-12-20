@@ -263,6 +263,7 @@ func (c *Coordinator) snapshotLocked(s *session) Snapshot {
 		return Snapshot{Results: slices.Clone(s.previous), Loading: true, Errors: slices.Clone(s.errors)}
 	}
 	all := c.resultsLocked(s)
+	// Higher result scores come first. Plugin priority breaks score ties.
 	slices.SortStableFunc(all, func(a, b plugin.Result) int {
 		if result := cmp.Compare(b.Score, a.Score); result != 0 {
 			return result
@@ -271,7 +272,7 @@ func (c *Coordinator) snapshotLocked(s *session) Snapshot {
 		if result := cmp.Compare(pb, pa); result != 0 {
 			return result
 		}
-		return cmp.Compare(a.Title, b.Title)
+		return 0
 	})
 	return Snapshot{Results: all, Loading: s.loading, Errors: slices.Clone(s.errors)}
 }

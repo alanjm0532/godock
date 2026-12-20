@@ -91,11 +91,13 @@ func toResult(app rankedApp) plugin.Result {
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
 		PluginID:  "launcher",
-		Title:     app.app.Name,
-		Subtitle:  where(app.app),
-		Icon:      plugin.SystemIcon(app.app.Path),
-		Score:     1 - float64(app.rank)*0.2,
-		Action:    plugin.Action{ID: "open", Title: launcherLocales.ApplicationOpen()},
+		Display: plugin.Display{
+			Title:    app.app.Name,
+			Subtitle: where(app.app),
+			Icon:     plugin.SystemIcon(app.app.Path),
+		},
+		Score:  1 - float64(app.rank)*0.2,
+		Action: plugin.Action{ID: "open", Title: launcherLocales.ApplicationOpen()},
 		Payload: launcherPayload{
 			Path: app.app.Path,
 			Name: app.app.Name,

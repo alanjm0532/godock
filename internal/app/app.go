@@ -167,6 +167,6 @@ func (l *App) open() {
 	}
 	l.hide()
 	if err := l.registry.Execute(context.Background(), pluginapi.ExecuteRequest{Result: result, ActionID: actionID}); err != nil {
-		log.Printf("execute %s result %s: %v", result.PluginID, result.Title, err)
+		log.Printf("execute %s result %s: %v", result.PluginID, result.Display.Title, err)
 	}
 }

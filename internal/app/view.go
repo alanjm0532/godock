@@ -49,7 +49,7 @@ func (l *App) view() {
 			l.list = ui.List(l.results, func(result pluginapi.Result) string {
 				return resultKey(result)
 			}, l.row).Select(l.chosen).RowLabel(func(result pluginapi.Result) string {
-				return result.Title
+				return result.Display.Title
 			}).RowStyle(appstyle.RowStyle).OnActivate(func(pluginapi.Result) { l.open() }).Style(appstyle.List)
 			ui.Show(func() bool { return len(l.results.Get()) == 0 }, func() {
 				ui.Text(func() string {
@@ -69,15 +69,18 @@ func (l *App) view() {
 }
 
 func (l *App) row(result pluginapi.Result, r ui.ListRow) {
+	display := result.Display
 	ui.Row().Style(appstyle.SelectedRow(r.Selected)).Children(func() {
-		if bitmap := l.iconOf(result.Icon); bitmap != nil {
+		if bitmap := l.iconOf(display.Icon); bitmap != nil {
 			ui.Image(bitmap).Style(appstyle.Icon)
 		} else {
-			ui.Avatar(result.Title, nil).Style(appstyle.Icon)
+			ui.Avatar(display.Title, nil).Style(appstyle.Icon)
 		}
 		ui.Column().Style(appstyle.Names).Children(func() {
-			ui.Text(result.Title).Style(appstyle.Name)
-			ui.Text(result.Subtitle).Style(appstyle.Place)
+			ui.Text(display.Title).Style(appstyle.Name)
+			if display.Mode != pluginapi.DisplayModeSingleLine {
+				ui.Text(display.Subtitle).Style(appstyle.Place)
+			}
 		})
 	})
 }

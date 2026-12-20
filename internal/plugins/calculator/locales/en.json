@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "calculatorName": "Calculator",
+  "@calculatorName": {
+    "description": "Name of the arithmetic calculator plugin."
+  },
+  "calculatorDescription": "Evaluate expressions and show numeric results",
+  "@calculatorDescription": {
+    "description": "Description of the built-in calculator plugin."
+  }
+}

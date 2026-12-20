@@ -25,7 +25,8 @@ func (l *Launcher) setTrayMenu() {
 
 func (l *Launcher) setUpTray() {
 	var err error
-	l.tray, err = mygo.NewTray(mygo.TrayOptions{Icon: trayIcon(), IconIsTemplate: true, ToolTip: locales.TrayToolTip()})
+	icon, template := trayIcon()
+	l.tray, err = mygo.NewTray(mygo.TrayOptions{Icon: icon, IconIsTemplate: template, ToolTip: locales.TrayToolTip()})
 	if err != nil {
 		log.Print("no tray icon: ", err)
 		return

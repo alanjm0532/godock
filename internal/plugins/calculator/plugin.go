@@ -43,6 +43,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 	if err != nil {
 		return nil
 	}
+	priority := p.Manifest().Priority
 
 	sink.Add(plugin.Result{
 		ID:        expression,
@@ -52,7 +53,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 			Title: expression + " = " + strconv.FormatFloat(value, 'g', -1, 64),
 			Icon:  icon(),
 		},
-		Score: calculatorScore(value),
+		Score: plugin.ScoreWithPriority(calculatorScore(value), priority),
 	})
 	return nil
 }

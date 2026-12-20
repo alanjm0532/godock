@@ -50,13 +50,14 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 	if request.Limit > 0 && len(results) > request.Limit {
 		results = results[:request.Limit]
 	}
+	priority := p.Manifest().Priority
 	for _, ranked := range results {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		default:
 		}
-		sink.Add(toResult(ranked))
+		sink.Add(toResult(ranked, priority))
 	}
 	return nil
 }
@@ -86,7 +87,7 @@ type rankedApp struct {
 	rank int
 }
 
-func toResult(app rankedApp) plugin.Result {
+func toResult(app rankedApp, priority int) plugin.Result {
 	return plugin.Result{
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
@@ -96,7 +97,7 @@ func toResult(app rankedApp) plugin.Result {
 			Subtitle: where(app.app),
 			Icon:     plugin.SystemIcon(app.app.Path),
 		},
-		Score:  1 - float64(app.rank)*0.2,
+		Score:  plugin.ScoreWithPriority(1-float64(app.rank)*0.2, priority),
 		Action: plugin.Action{ID: "open", Title: launcherLocales.ApplicationOpen()},
 		Payload: launcherPayload{
 			Path: app.app.Path,

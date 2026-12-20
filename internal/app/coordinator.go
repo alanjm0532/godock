@@ -263,16 +263,9 @@ func (c *Coordinator) snapshotLocked(s *session) Snapshot {
 		return Snapshot{Results: slices.Clone(s.previous), Loading: true, Errors: slices.Clone(s.errors)}
 	}
 	all := c.resultsLocked(s)
-	// Higher result scores come first. Plugin priority breaks score ties.
+	// Priority has already been packed into Score when each result was emitted.
 	slices.SortStableFunc(all, func(a, b plugin.Result) int {
-		if result := cmp.Compare(b.Score, a.Score); result != 0 {
-			return result
-		}
-		pa, pb := c.priority(a.PluginID), c.priority(b.PluginID)
-		if result := cmp.Compare(pb, pa); result != 0 {
-			return result
-		}
-		return 0
+		return cmp.Compare(b.Score, a.Score)
 	})
 	return Snapshot{Results: all, Loading: s.loading, Errors: slices.Clone(s.errors)}
 }
@@ -293,15 +286,6 @@ func (c *Coordinator) currentResultCountLocked(s *session) int {
 		count += len(results)
 	}
 	return count
-}
-
-func (c *Coordinator) priority(id string) int {
-	for _, info := range c.plugins {
-		if info.manifest.ID == id {
-			return info.manifest.Priority
-		}
-	}
-	return 0
 }
 
 func formatRequestID(generation uint64) string {

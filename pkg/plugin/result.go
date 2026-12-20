@@ -1,5 +1,7 @@
 package plugin
 
+import "math"
+
 // DisplayMode controls how a result is laid out in the host window.
 type DisplayMode uint8
 
@@ -30,6 +32,30 @@ type Result struct {
 	Score     float64
 	Action    Action
 	Payload   any
+}
+
+const (
+	scoreScale   = 1_000_000
+	scoreBits    = 32
+	priorityBits = 16
+)
+
+// ScoreWithPriority combines a plugin result score and its manifest priority.
+// Plugins should use this when creating a result so the host can sort results
+// using the generated score alone.
+func ScoreWithPriority(scoreValue float64, priorityValue int) float64 {
+	score := int64(math.Round(scoreValue * scoreScale))
+	maxScore := int64(1<<(scoreBits-1)) - 1
+	minScore := -int64(1 << (scoreBits - 1))
+	score = max(min(score, maxScore), minScore)
+
+	maxPriority := (1 << (priorityBits - 1)) - 1
+	minPriority := -(1 << (priorityBits - 1))
+	priority := max(min(priorityValue, maxPriority), minPriority)
+
+	scorePart := uint64(score - minScore)
+	priorityPart := uint64(priority - minPriority)
+	return float64((scorePart << priorityBits) | priorityPart)
 }
 
 // PayloadAs reads a plugin-owned payload with a compile-time type.

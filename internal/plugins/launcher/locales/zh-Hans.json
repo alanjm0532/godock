@@ -1,0 +1,8 @@
+{
+  "@@locale": "zh-Hans",
+  "launcherName": "启动器",
+  "applicationOpen": "打开",
+  "applicationLauncherDescription": "搜索并启动已安装的应用",
+  "systemLocation": "系统",
+  "applicationLocation": "应用"
+}

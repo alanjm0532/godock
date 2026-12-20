@@ -34,23 +34,7 @@
   "@openAtLogin": {
     "description": "System tray menu item for launching GoDock at login."
   },
-  "applicationOpen": "Open",
-  "applicationLauncherDescription": "Search and launch installed applications",
-  "@applicationOpen": {
-    "description": "Primary action for an installed application result."
-  },
-  "@applicationLauncherDescription": {
-    "description": "Description of the built-in application launcher plugin."
-  },
   "trayToolTip": "Launcher",
-  "systemLocation": "System",
-  "@systemLocation": {
-    "description": "Prefix for an application located in a system directory."
-  },
-  "applicationLocation": "App",
-  "@applicationLocation": {
-    "description": "Fallback location label for a Windows application."
-  },
   "@trayToolTip": {
     "description": "Tooltip shown for the GoDock system tray icon."
   }

@@ -146,38 +146,6 @@ func (msgs Messages) OpenAtLogin() string {
 	return Catalog.Format(msgs.locale, "openAtLogin", nil)
 }
 
-// ApplicationOpen says "Open"
-// in the language the app shows.
-//
-// Primary action for an installed application result.
-func ApplicationOpen() string {
-	return Catalog.Say("applicationOpen", nil)
-}
-
-// ApplicationOpen says "Open"
-// in the language of msgs.
-//
-// Primary action for an installed application result.
-func (msgs Messages) ApplicationOpen() string {
-	return Catalog.Format(msgs.locale, "applicationOpen", nil)
-}
-
-// ApplicationLauncherDescription says "Search and launch installed applications"
-// in the language the app shows.
-//
-// Description of the built-in application launcher plugin.
-func ApplicationLauncherDescription() string {
-	return Catalog.Say("applicationLauncherDescription", nil)
-}
-
-// ApplicationLauncherDescription says "Search and launch installed applications"
-// in the language of msgs.
-//
-// Description of the built-in application launcher plugin.
-func (msgs Messages) ApplicationLauncherDescription() string {
-	return Catalog.Format(msgs.locale, "applicationLauncherDescription", nil)
-}
-
 // TrayToolTip says "Launcher"
 // in the language the app shows.
 //
@@ -192,36 +160,4 @@ func TrayToolTip() string {
 // Tooltip shown for the GoDock system tray icon.
 func (msgs Messages) TrayToolTip() string {
 	return Catalog.Format(msgs.locale, "trayToolTip", nil)
-}
-
-// SystemLocation says "System"
-// in the language the app shows.
-//
-// Prefix for an application located in a system directory.
-func SystemLocation() string {
-	return Catalog.Say("systemLocation", nil)
-}
-
-// SystemLocation says "System"
-// in the language of msgs.
-//
-// Prefix for an application located in a system directory.
-func (msgs Messages) SystemLocation() string {
-	return Catalog.Format(msgs.locale, "systemLocation", nil)
-}
-
-// ApplicationLocation says "App"
-// in the language the app shows.
-//
-// Fallback location label for a Windows application.
-func ApplicationLocation() string {
-	return Catalog.Say("applicationLocation", nil)
-}
-
-// ApplicationLocation says "App"
-// in the language of msgs.
-//
-// Fallback location label for a Windows application.
-func (msgs Messages) ApplicationLocation() string {
-	return Catalog.Format(msgs.locale, "applicationLocation", nil)
 }

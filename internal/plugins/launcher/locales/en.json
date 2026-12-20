@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "launcherName": "Launcher",
+  "@launcherName": {
+    "description": "Name of the installed-application launcher plugin."
+  },
+  "applicationOpen": "Open",
+  "@applicationOpen": {
+    "description": "Primary action for an installed application result."
+  },
+  "applicationLauncherDescription": "Search and launch installed applications",
+  "@applicationLauncherDescription": {
+    "description": "Description of the built-in application launcher plugin."
+  },
+  "systemLocation": "System",
+  "@systemLocation": {
+    "description": "Prefix for an application located in a system directory."
+  },
+  "applicationLocation": "App",
+  "@applicationLocation": {
+    "description": "Fallback location label for a Windows application."
+  }
+}

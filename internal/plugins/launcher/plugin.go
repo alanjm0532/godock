@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alanjm0532/godock/locales"
+	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 )
@@ -33,9 +33,9 @@ func New() *Plugin { return &Plugin{} }
 func (p *Plugin) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:          "launcher",
-		Name:        locales.OpenLauncher(),
+		Name:        launcherLocales.LauncherName(),
 		Version:     "1.0.0",
-		Description: locales.ApplicationLauncherDescription(),
+		Description: launcherLocales.ApplicationLauncherDescription(),
 		Priority:    100,
 		Enabled:     true,
 	}
@@ -95,7 +95,7 @@ func toResult(app rankedApp) plugin.Result {
 		Subtitle:  where(app.app),
 		Icon:      plugin.SystemIcon(app.app.Path),
 		Score:     1 - float64(app.rank)*0.2,
-		Actions:   []plugin.Action{{ID: "open", Title: locales.ApplicationOpen(), Primary: true}},
+		Actions:   []plugin.Action{{ID: "open", Title: launcherLocales.ApplicationOpen(), Primary: true}},
 		Payload: launcherPayload{
 			Path: app.app.Path,
 			Name: app.app.Name,

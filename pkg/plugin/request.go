@@ -6,5 +6,4 @@ type SearchRequest struct {
 	Query     string
 	RequestID string
 	Limit     int
-	Locale    string
 }

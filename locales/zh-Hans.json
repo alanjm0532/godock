@@ -7,9 +7,5 @@
   "keyboardHints": "↑↓ 选择   ↵ 打开   esc 关闭",
   "openLauncher": "打开启动器",
   "openAtLogin": "开机启动",
-  "applicationOpen": "打开",
-  "applicationLauncherDescription": "搜索并启动已安装的应用",
-  "trayToolTip": "启动器",
-  "systemLocation": "系统",
-  "applicationLocation": "应用"
+  "trayToolTip": "启动器"
 }

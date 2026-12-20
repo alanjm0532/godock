@@ -56,7 +56,7 @@ make upgrade
 
 ## Internationalization
 
-Translations are stored in `locales` using MyGo's ARB catalogs. The source language is English and Simplified Chinese is included. Regenerate typed accessors after changing a catalog:
+Host translations are stored in `locales` using MyGo's ARB catalogs. Plugin-specific translations live beside their plugin, such as `internal/plugins/launcher/locales`. The source language is English and Simplified Chinese is included. Regenerate the host accessors after changing `locales`:
 
 ```bash
 go tool mygo generate .

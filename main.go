@@ -6,6 +6,7 @@ import (
 	"github.com/alanjm0532/godock/internal/app"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/updater"
 )
@@ -14,11 +15,17 @@ func main() {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return // the running launcher shows itself (OnSecondInstance)
 	}
+	mygo.App.SetName(constants.AppName)
+	cleanupLogging, err := util.Setup()
+	if err != nil {
+		log.Printf("初始化日志失败: %v", err)
+	} else {
+		defer cleanupLogging()
+	}
 	registry := app.NewRegistry()
 	plugins.RegisterBuiltins(registry)
 	l := app.New(registry)
 	mygo.Use(updater.Plugin)
-	mygo.App.SetName(constants.AppName)
 	// No Dock icon or app switcher entry (macOS): a bundle says so with
 	// LSUIElement in mygo.config.ts' macos.infoPlist, from the start.
 	mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)

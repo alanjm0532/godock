@@ -15,6 +15,12 @@ import (
 const cacheTTL = 30 * time.Second
 
 // Plugin searches installed applications and launches the selected one.
+type launcherPayload struct {
+	Path string
+	Name string
+	ID   string
+}
+
 type Plugin struct {
 	mu       sync.Mutex
 	apps     []mygo.InstalledApp
@@ -62,12 +68,16 @@ func (p *Plugin) Execute(ctx context.Context, request plugin.ExecuteRequest) err
 	if request.ActionID != "open" {
 		return fmt.Errorf("unknown action %q", request.ActionID)
 	}
-	path, _ := request.Result.Payload["path"].(string)
+	payload, ok := plugin.PayloadAs[launcherPayload](request.Result)
+	if !ok {
+		return fmt.Errorf("application result has invalid payload")
+	}
+	path := payload.Path
 	if path == "" {
 		return fmt.Errorf("application result has no path")
 	}
-	name, _ := request.Result.Payload["name"].(string)
-	id, _ := request.Result.Payload["id"].(string)
+	name := payload.Name
+	id := payload.ID
 	return mygo.Shell.LaunchApp(mygo.InstalledApp{Path: path, Name: name, ID: id})
 }
 
@@ -78,17 +88,18 @@ type rankedApp struct {
 
 func toResult(app rankedApp) plugin.Result {
 	return plugin.Result{
-		Key:      app.app.Path,
-		PluginID: "launcher",
-		Title:    app.app.Name,
-		Subtitle: where(app.app),
-		Icon:     plugin.SystemIcon(app.app.Path),
-		Score:    1 - float64(app.rank)*0.2,
-		Actions:  []plugin.Action{{ID: "open", Title: locales.ApplicationOpen(), Primary: true}},
-		Payload: map[string]any{
-			"path": app.app.Path,
-			"name": app.app.Name,
-			"id":   app.app.ID,
+		ID:        app.app.Path,
+		UniqueKey: app.app.Path,
+		PluginID:  "launcher",
+		Title:     app.app.Name,
+		Subtitle:  where(app.app),
+		Icon:      plugin.SystemIcon(app.app.Path),
+		Score:     1 - float64(app.rank)*0.2,
+		Actions:   []plugin.Action{{ID: "open", Title: locales.ApplicationOpen(), Primary: true}},
+		Payload: launcherPayload{
+			Path: app.app.Path,
+			Name: app.app.Name,
+			ID:   app.app.ID,
 		},
 	}
 }

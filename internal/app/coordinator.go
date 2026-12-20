@@ -164,7 +164,8 @@ func (c *Coordinator) emit(generation uint64, pluginID string, result plugin.Res
 		return
 	}
 	result.PluginID = pluginID
-	if result.Key == "" {
+	identity := result.UniqueKey
+	if identity == "" {
 		c.mu.Unlock()
 		return
 	}
@@ -175,9 +176,9 @@ func (c *Coordinator) emit(generation uint64, pluginID string, result plugin.Res
 	}
 	switch mode {
 	case eventAdd, eventUpdate:
-		results[result.Key] = result
+		results[identity] = result
 	case eventRemove:
-		delete(results, result.Key)
+		delete(results, identity)
 	}
 	if c.current.replaced {
 		c.scheduleLocked(generation)
@@ -329,5 +330,5 @@ func (s *sink) Update(result plugin.Result) {
 }
 
 func (s *sink) Remove(key string) {
-	s.coordinator.emit(s.generation, s.pluginID, plugin.Result{Key: key}, eventRemove)
+	s.coordinator.emit(s.generation, s.pluginID, plugin.Result{UniqueKey: key}, eventRemove)
 }

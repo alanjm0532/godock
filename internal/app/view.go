@@ -22,7 +22,7 @@ func (l *Launcher) view() {
 		} else {
 			l.chosen.Set("")
 		}
-	}, nil)
+	}, equalResults)
 	vibrant := c.Vibrancy()
 	c.Root().Style(appstyle.RootBackground(vibrant))
 

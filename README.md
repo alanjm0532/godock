@@ -44,6 +44,10 @@ make upgrade
 
 插件执行动作时，宿主把选中的结果和动作 ID 交回原插件处理。插件不直接操作窗口或 UI signal。
 
+插件结果的 `UniqueKey` 由插件定义，用来判断新增、更新和删除的是不是同一个结果。每个可展示结果都必须提供 `UniqueKey`，`ID` 作为结果自身的业务标识继续保留。
+
+`Payload` 保存插件自己的动作数据。`Result` 不能整体做成泛型，因为宿主要同时聚合不同插件的结果。插件可以使用 `plugin.PayloadAs[T](result)` 以泛型方式读取自己的 payload。
+
 插件结果的 `Icon` 支持三种来源：
 
 - `plugin.SystemIcon(path)` 读取系统应用图标

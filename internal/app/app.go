@@ -34,12 +34,25 @@ type Launcher struct {
 	iconOf      func(pluginapi.Icon) *ui.Bitmap
 }
 
+// equalResults compares the stable identity of each result.
+func equalResults(a, b []pluginapi.Result) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].PluginID != b[i].PluginID || a[i].UniqueKey != b[i].UniqueKey {
+			return false
+		}
+	}
+	return true
+}
+
 // New creates the search host with the supplied plugin registry.
 func New(registry *Registry) *Launcher {
 	l := &Launcher{
 		registry: registry,
 		query:    ui.NewSignal(""),
-		results:  ui.NewSignalFunc[[]pluginapi.Result](nil, nil),
+		results:  ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
 		loading:  ui.NewSignal(false),
 		chosen:   ui.NewSignal(""),
 		icons:    map[string]*ui.Bitmap{},
@@ -126,7 +139,7 @@ func (l *Launcher) applySnapshot(snapshot Snapshot) {
 }
 
 func resultKey(result pluginapi.Result) string {
-	return result.PluginID + ":" + result.Key
+	return result.PluginID + ":" + result.UniqueKey
 }
 
 func (l *Launcher) move(by int) {

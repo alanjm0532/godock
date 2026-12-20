@@ -18,7 +18,7 @@ func main() {
 	mygo.App.SetName(constants.AppName)
 	cleanupLogging, err := util.Setup()
 	if err != nil {
-		log.Printf("初始化日志失败: %v", err)
+		log.Printf("init log err: %v", err)
 	} else {
 		defer cleanupLogging()
 	}

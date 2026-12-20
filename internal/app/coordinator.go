@@ -104,14 +104,7 @@ func (c *Coordinator) QueryChanged(query string) {
 	c.generation++
 	generation := c.generation
 	c.debounce = time.AfterFunc(inputDebounceDelay, func() {
-		c.mu.Lock()
-		if c.generation != generation {
-			c.mu.Unlock()
-			return
-		}
-		c.debounce = nil
-		c.mu.Unlock()
-		c.Search(query)
+		c.search(query, generation)
 	})
 	c.mu.Unlock()
 }
@@ -119,7 +112,18 @@ func (c *Coordinator) QueryChanged(query string) {
 // Search starts a search immediately. It is used when the window opens or
 // when a non-input event, such as a language change, needs a fresh search.
 func (c *Coordinator) Search(query string) {
+	c.search(query, 0)
+}
+
+func (c *Coordinator) search(query string, expectedGeneration uint64) {
 	c.mu.Lock()
+	if expectedGeneration != 0 {
+		if c.generation != expectedGeneration {
+			c.mu.Unlock()
+			return
+		}
+		c.debounce = nil
+	}
 	if c.debounce != nil {
 		c.debounce.Stop()
 		c.debounce = nil
@@ -180,7 +184,7 @@ func (c *Coordinator) run(ctx context.Context, generation uint64, request plugin
 
 func (c *Coordinator) emit(generation uint64, pluginID string, result plugin.Result, mode eventMode) {
 	c.mu.Lock()
-	if c.current == nil || c.current.generation != generation {
+	if c.generation != generation || c.current == nil || c.current.generation != generation {
 		c.mu.Unlock()
 		return
 	}
@@ -210,7 +214,7 @@ func (c *Coordinator) emit(generation uint64, pluginID string, result plugin.Res
 func (c *Coordinator) finished(generation uint64, pluginID string, err error) {
 	var snapshot *Snapshot
 	c.mu.Lock()
-	if c.current == nil || c.current.generation != generation {
+	if c.generation != generation || c.current == nil || c.current.generation != generation {
 		c.mu.Unlock()
 		return
 	}
@@ -236,7 +240,7 @@ func (c *Coordinator) finished(generation uint64, pluginID string, err error) {
 func (c *Coordinator) replaceAfterDelay(generation uint64) {
 	var snapshot *Snapshot
 	c.mu.Lock()
-	if c.current == nil || c.current.generation != generation || c.current.replaced {
+	if c.generation != generation || c.current == nil || c.current.generation != generation || c.current.replaced {
 		c.mu.Unlock()
 		return
 	}
@@ -267,7 +271,7 @@ func (c *Coordinator) scheduleLocked(generation uint64) {
 	time.AfterFunc(snapshotDelay, func() {
 		var snapshot Snapshot
 		c.mu.Lock()
-		if c.current == nil || c.current.generation != generation {
+		if c.generation != generation || c.current == nil || c.current.generation != generation {
 			c.mu.Unlock()
 			return
 		}

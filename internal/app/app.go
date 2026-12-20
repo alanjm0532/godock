@@ -25,7 +25,6 @@ type App struct {
 	settingsWin *mygo.Window
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
-	loading     *ui.Signal[bool]
 	chosen      *ui.Signal[string]
 	list        *ui.ListElement[pluginapi.Result, string]
 	input       ui.Element
@@ -53,7 +52,6 @@ func New(registry *Registry) *App {
 		registry: registry,
 		query:    ui.NewSignal(""),
 		results:  ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
-		loading:  ui.NewSignal(false),
 		chosen:   ui.NewSignal(""),
 		icons:    map[string]*ui.Bitmap{},
 	}
@@ -123,7 +121,6 @@ func (l *App) Ready() {
 func (l *App) applySnapshot(snapshot Snapshot) {
 	update := func() {
 		l.results.Set(snapshot.Results)
-		l.loading.Set(snapshot.Loading)
 	}
 	if l.panel == nil {
 		update()

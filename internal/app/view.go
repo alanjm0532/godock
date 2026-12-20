@@ -50,12 +50,7 @@ func (l *App) view() {
 				return result.Display.Title
 			}).RowStyle(appstyle.RowStyle).OnActivate(func(pluginapi.Result) { l.open() }).Style(appstyle.List)
 			ui.Show(func() bool { return len(l.results.Get()) == 0 }, func() {
-				ui.Text(func() string {
-					if l.loading.Get() {
-						return locales.Searching()
-					}
-					return locales.NoResults()
-				}).Style(appstyle.Empty)
+				ui.Text(locales.NoResults()).Style(appstyle.Empty)
 			})
 		})
 		ui.Divider()

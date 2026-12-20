@@ -2,6 +2,7 @@ package app
 
 import (
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
@@ -13,7 +14,7 @@ var searchIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg"
 func (l *Launcher) view() {
 	c := ui.Current()
 	ui.WatchFunc(l.query.Get, func(query, _ string) {
-		l.coordinator.Search(query)
+		l.coordinator.QueryChanged(query)
 	}, func(a, b string) bool { return a == b })
 	ui.WatchFunc(l.results.Get, func(results, _ []pluginapi.Result) {
 		if len(results) > 0 {
@@ -61,7 +62,7 @@ func (l *Launcher) view() {
 		})
 		ui.Divider()
 		ui.Row().Style(appstyle.Footer).Children(func() {
-			ui.Text(func() string { return locales.ShortcutShowHide(keys(l.shortcut)) }).Style(appstyle.HintExpanded)
+			ui.Text(func() string { return locales.ShortcutShowHide(util.Keys(l.shortcut)) }).Style(appstyle.HintExpanded)
 			ui.Text(locales.KeyboardHints).Style(appstyle.Hint)
 		})
 	})

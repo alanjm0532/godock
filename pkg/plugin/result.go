@@ -12,7 +12,7 @@ type Result struct {
 	Subtitle  string
 	Icon      Icon
 	Score     float64
-	Actions   []Action
+	Action    Action
 	Payload   any
 }
 

@@ -5,7 +5,6 @@ type Action struct {
 	ID       string
 	Title    string
 	Shortcut string
-	Primary  bool
 }
 
 // ExecuteRequest asks the owning plugin to perform an action for a result.

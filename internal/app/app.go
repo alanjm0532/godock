@@ -161,16 +161,7 @@ func (l *App) open() {
 		return
 	}
 	result := results[i]
-	actionID := ""
-	for _, action := range result.Actions {
-		if action.Primary {
-			actionID = action.ID
-			break
-		}
-		if actionID == "" {
-			actionID = action.ID
-		}
-	}
+	actionID := result.Action.ID
 	if actionID == "" {
 		return
 	}

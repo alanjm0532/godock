@@ -46,7 +46,7 @@ func (l *App) icon(source plugin.Icon) *ui.Bitmap {
 	return bitmap
 }
 
-// trayIcon returns a platform-appropriate magnifying glass image.
+// trayIcon returns a platform-appropriate GoDock icon.
 func trayIcon() ([]byte, bool) {
 	if util.IsDarwin() {
 		return trayIconTemplate, true

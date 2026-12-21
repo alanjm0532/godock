@@ -8,6 +8,7 @@ require (
 	entgo.io/ent v0.14.6
 	github.com/egoist/mygo v1.0.0-beta.14
 	github.com/expr-lang/expr v1.18.2
+	github.com/google/uuid v1.6.0
 	go.uber.org/zap v1.28.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 	modernc.org/sqlite v1.64.0
@@ -25,7 +26,6 @@ require (
 	github.com/go-openapi/inflect v0.19.0 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/google/go-cmp v0.6.0 // indirect
-	github.com/google/uuid v1.6.0 // indirect
 	github.com/hashicorp/hcl/v2 v2.18.1 // indirect
 	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

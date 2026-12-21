@@ -3,14 +3,13 @@ package app
 import (
 	"cmp"
 	"context"
-	"errors"
-	"log"
 	"slices"
-	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/alanjm0532/godock/pkg/plugin"
+	"github.com/google/uuid"
 )
 
 const inputDebounceDelay = 100 * time.Millisecond
@@ -23,13 +22,13 @@ type pluginInfo struct {
 // Coordinator runs all registered plugins for a query, then publishes one
 // complete, sorted result list.
 type Coordinator struct {
-	mu         sync.Mutex
-	plugins    []pluginInfo
-	cancel     context.CancelFunc
-	debounce   *time.Timer
-	query      string
-	generation uint64
-	publish    func([]plugin.Result)
+	mu        sync.Mutex
+	plugins   []pluginInfo
+	cancel    context.CancelFunc
+	debounce  *time.Timer
+	query     string
+	requestID uuid.UUID
+	publish   func([]plugin.Result)
 }
 
 func NewCoordinator(plugins []plugin.Plugin, publish func([]plugin.Result)) *Coordinator {
@@ -67,10 +66,10 @@ func (c *Coordinator) QueryChanged(query string) {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	c.generation++
-	generation := c.generation
+	requestID := uuid.New()
+	c.requestID = requestID
 	c.debounce = time.AfterFunc(inputDebounceDelay, func() {
-		c.search(query, generation)
+		c.search(query, requestID)
 	})
 	c.mu.Unlock()
 }
@@ -78,12 +77,12 @@ func (c *Coordinator) QueryChanged(query string) {
 // Search starts a search immediately. It is used when the window opens or
 // when a non-input event, such as a language change, needs a fresh search.
 func (c *Coordinator) Search(query string) {
-	c.search(query, 0)
+	c.search(query, uuid.Nil)
 }
 
-func (c *Coordinator) search(query string, expectedGeneration uint64) {
+func (c *Coordinator) search(query string, expectedRequestID uuid.UUID) {
 	c.mu.Lock()
-	if expectedGeneration != 0 && c.generation != expectedGeneration {
+	if expectedRequestID != uuid.Nil && c.requestID != expectedRequestID {
 		c.mu.Unlock()
 		return
 	}
@@ -94,38 +93,36 @@ func (c *Coordinator) search(query string, expectedGeneration uint64) {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	if expectedGeneration == 0 {
-		c.generation++
+	requestID := expectedRequestID
+	if requestID == uuid.Nil {
+		requestID = uuid.New()
+		c.requestID = requestID
 	}
-	generation := c.generation
-	plugins := slices.Clone(c.plugins)
+	plugins := c.plugins
 	ctx, cancel := context.WithCancel(context.Background())
 	c.query = query
 	c.cancel = cancel
 	c.mu.Unlock()
 
 	results := make([][]plugin.Result, len(plugins))
-	errorsByPlugin := make([]error, len(plugins))
 	request := plugin.SearchRequest{
-		Query:     query,
-		RequestID: formatRequestID(generation),
+		Query:     strings.TrimSpace(query),
+		RequestID: requestID,
 		Limit:     100,
 	}
 	var waitGroup sync.WaitGroup
-	waitGroup.Add(len(plugins))
 	for i, info := range plugins {
+		if request.Query == "" && !info.manifest.SearchEmptyQuery {
+			continue
+		}
+		waitGroup.Add(1)
 		go func(i int, info pluginInfo) {
 			defer waitGroup.Done()
-			results[i], errorsByPlugin[i] = info.plugin.Search(ctx, request)
+			results[i] = info.plugin.Search(ctx, request)
 		}(i, info)
 	}
 	waitGroup.Wait()
 
-	for i, err := range errorsByPlugin {
-		if err != nil && !errors.Is(err, context.Canceled) {
-			log.Printf("plugin %s search: %v", plugins[i].manifest.ID, err)
-		}
-	}
 	if ctx.Err() != nil {
 		return
 	}
@@ -145,7 +142,7 @@ func (c *Coordinator) search(query string, expectedGeneration uint64) {
 	})
 
 	c.mu.Lock()
-	if c.generation != generation {
+	if c.requestID != requestID {
 		c.mu.Unlock()
 		return
 	}
@@ -169,9 +166,5 @@ func (c *Coordinator) Close() {
 	}
 	c.debounce = nil
 	c.cancel = nil
-	c.generation++
-}
-
-func formatRequestID(generation uint64) string {
-	return "search-" + strconv.FormatUint(generation, 10)
+	c.requestID = uuid.Nil
 }

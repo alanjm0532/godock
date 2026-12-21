@@ -77,12 +77,16 @@ func (c *Coordinator) QueryChanged(query string) {
 // Search starts a search immediately. It is used when the window opens or
 // when a non-input event, such as a language change, needs a fresh search.
 func (c *Coordinator) Search(query string) {
-	c.search(query, uuid.Nil)
+	c.mu.Lock()
+	requestID := uuid.New()
+	c.requestID = requestID
+	c.mu.Unlock()
+	c.search(query, requestID)
 }
 
-func (c *Coordinator) search(query string, expectedRequestID uuid.UUID) {
+func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	c.mu.Lock()
-	if expectedRequestID != uuid.Nil && c.requestID != expectedRequestID {
+	if c.requestID != requestID {
 		c.mu.Unlock()
 		return
 	}
@@ -92,11 +96,6 @@ func (c *Coordinator) search(query string, expectedRequestID uuid.UUID) {
 	}
 	if c.cancel != nil {
 		c.cancel()
-	}
-	requestID := expectedRequestID
-	if requestID == uuid.Nil {
-		requestID = uuid.New()
-		c.requestID = requestID
 	}
 	plugins := c.plugins
 	ctx, cancel := context.WithCancel(context.Background())

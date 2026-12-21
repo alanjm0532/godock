@@ -1,9 +1,13 @@
 package app
 
 import (
+	"context"
+	"encoding/json"
 	"log"
+	"path/filepath"
 
 	"github.com/alanjm0532/godock/internal/constants"
+	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/locales"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
@@ -18,20 +22,100 @@ type settingsState struct {
 	pluginEnable map[string]*ui.Signal[bool]
 }
 
-func (l *App) loadSettings() {
+const (
+	mainSettingsKey = "app"
+)
+
+type mainSettings struct {
+	OpenAtLogin  bool            `json:"openAtLogin"`
+	Shortcut     string          `json:"shortcut"`
+	PluginEnable map[string]bool `json:"pluginEnable"`
+}
+
+func (m *mainSettings) newDefaultSetting() error {
 	shortcut, err := ui.ParseKeyShortcut(constants.ToggleShortcut)
 	if err != nil {
-		log.Printf("parse default shortcut: %v", err)
+		return err
+	}
+	m.OpenAtLogin = false
+	m.Shortcut = shortcut.Accelerator()
+	m.PluginEnable = make(map[string]bool)
+	return nil
+}
+
+func (l *App) loadSettings() {
+	ctx := context.Background()
+	values, err := l.store.LoadAll(ctx)
+	if err != nil {
+		log.Fatal("load settings: ", err)
+	}
+	mainSetting := new(mainSettings)
+	needSaveMainSetting := false
+	if raw, ok := values[mainSettingsKey]; ok {
+		if err = json.Unmarshal(raw, mainSetting); err != nil {
+			log.Fatal("decode main settings: ", err)
+		}
+	} else {
+		if err = mainSetting.newDefaultSetting(); err != nil {
+			log.Fatal("create default settings: ", err)
+		}
+		needSaveMainSetting = true
+	}
+	if mainSetting.PluginEnable == nil {
+		mainSetting.PluginEnable = make(map[string]bool, len(l.registry.Plugins()))
+		needSaveMainSetting = true
+	}
+	shortcut, err := ui.ParseKeyShortcut(mainSetting.Shortcut)
+	if err != nil {
+		log.Fatal("parse shortcut: ", err)
 	}
 	l.settings = &settingsState{
 		selected:     ui.NewSignal("general"),
-		openAtLogin:  ui.NewSignal(mygo.App.OpenAtLogin()),
+		openAtLogin:  ui.NewSignal(mainSetting.OpenAtLogin),
 		shortcut:     ui.NewSignal(shortcut),
-		pluginEnable: map[string]*ui.Signal[bool]{},
+		pluginEnable: make(map[string]*ui.Signal[bool], len(l.registry.Plugins())),
 	}
 	for _, p := range l.registry.Plugins() {
 		manifest := p.Manifest()
-		l.settings.pluginEnable[manifest.ID] = ui.NewSignal(manifest.Enabled)
+		enabled, ok := mainSetting.PluginEnable[manifest.ID]
+		if !ok {
+			enabled = true
+			mainSetting.PluginEnable[manifest.ID] = enabled
+			needSaveMainSetting = true
+		}
+		l.registry.SetEnabled(manifest.ID, enabled)
+		l.settings.pluginEnable[manifest.ID] = ui.NewSignal(enabled)
+	}
+	if needSaveMainSetting {
+		l.saveMainSettings()
+	}
+	l.dispatchPluginSettings(values)
+}
+
+func (l *App) openStore() {
+	dir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		log.Fatal("resolve settings directory: ", err)
+	}
+	l.store, err = storage.Open(filepath.Join(dir, storage.DatabaseFileName), mygo.IsDev())
+	if err != nil {
+		log.Fatal("open settings database: ", err)
+	}
+}
+
+func (l *App) dispatchPluginSettings(values map[string]json.RawMessage) {
+	for _, p := range l.registry.Plugins() {
+		loader, ok := p.(pluginapi.SettingsLoader)
+		if !ok {
+			continue
+		}
+		raw, ok := values[p.Manifest().ID]
+		if !ok {
+			continue
+		}
+		if err := loader.LoadSettings(raw); err != nil {
+			log.Printf("load settings for plugin %s: %v", p.Manifest().ID, err)
+		}
 	}
 }
 
@@ -50,6 +134,7 @@ func (l *App) registerInitialShortcut() {
 			if cut != requested {
 				if fallback, parseErr := ui.ParseKeyShortcut(cut); parseErr == nil {
 					l.settings.shortcut.Set(fallback)
+					l.saveMainSettings()
 				}
 			}
 			return
@@ -83,6 +168,7 @@ func (l *App) updateShortcut() {
 		}
 	}
 	l.shortcut = requested
+	l.saveMainSettings()
 	l.setTrayMenu()
 }
 
@@ -142,6 +228,8 @@ func (l *App) generalSettings() {
 				if err := mygo.App.SetOpenAtLogin(l.settings.openAtLogin.Peek()); err != nil {
 					log.Printf("set open at login: %v", err)
 					l.settings.openAtLogin.Set(mygo.App.OpenAtLogin())
+				} else {
+					l.saveMainSettings()
 				}
 				l.setTrayMenu()
 			})
@@ -177,7 +265,25 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 		})
 		ui.Switch(enabled, "").Label(manifest.Name).OnChange(func() {
 			l.registry.SetEnabled(manifest.ID, enabled.Peek())
+			l.saveMainSettings()
 			l.coordinator.SetPlugins(l.registry.EnabledPlugins())
 		})
 	})
+}
+
+func (l *App) saveMainSettings() {
+	if l.store == nil {
+		return
+	}
+	main := mainSettings{
+		OpenAtLogin:  l.settings.openAtLogin.Peek(),
+		Shortcut:     l.settings.shortcut.Peek().Accelerator(),
+		PluginEnable: make(map[string]bool, len(l.settings.pluginEnable)),
+	}
+	for id, enabled := range l.settings.pluginEnable {
+		main.PluginEnable[id] = enabled.Peek()
+	}
+	if err := l.store.Set(context.Background(), mainSettingsKey, main); err != nil {
+		log.Printf("save main settings: %v", err)
+	}
 }

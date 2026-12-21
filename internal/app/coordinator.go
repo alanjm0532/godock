@@ -13,50 +13,30 @@ import (
 	"github.com/alanjm0532/godock/pkg/plugin"
 )
 
-const (
-	inputDebounceDelay  = 100 * time.Millisecond
-	snapshotDelay       = 30 * time.Millisecond
-	initialReplaceDelay = 100 * time.Millisecond
-)
-
-// Snapshot is the host's current view of all plugin results.
-type Snapshot struct {
-	Results []plugin.Result
-	Loading bool
-	Errors  []string
-}
+const inputDebounceDelay = 100 * time.Millisecond
 
 type pluginInfo struct {
 	plugin   plugin.Plugin
 	manifest plugin.Manifest
 }
 
-type session struct {
-	generation     uint64
-	request        plugin.SearchRequest
-	previous       []plugin.Result
-	results        map[string]map[string]plugin.Result
-	errors         []string
-	remaining      int
-	loading        bool
-	replaced       bool
-	snapshotQueued bool
-}
-
-// Coordinator runs all registered plugins for each query and publishes
-// incremental, aggregated snapshots to the host window.
+// Coordinator runs all registered plugins for a query, then publishes one
+// complete, sorted result list.
 type Coordinator struct {
 	mu         sync.Mutex
 	plugins    []pluginInfo
-	current    *session
 	cancel     context.CancelFunc
 	debounce   *time.Timer
+	query      string
 	generation uint64
-	visible    []plugin.Result
-	publish    func(Snapshot)
+	publish    func([]plugin.Result)
 }
 
-func NewCoordinator(plugins []plugin.Plugin, publish func(Snapshot)) *Coordinator {
+func NewCoordinator(plugins []plugin.Plugin, publish func([]plugin.Result)) *Coordinator {
+	return &Coordinator{plugins: pluginInfos(plugins), publish: publish}
+}
+
+func pluginInfos(plugins []plugin.Plugin) []pluginInfo {
 	infos := make([]pluginInfo, 0, len(plugins))
 	for _, p := range plugins {
 		if p == nil {
@@ -64,37 +44,23 @@ func NewCoordinator(plugins []plugin.Plugin, publish func(Snapshot)) *Coordinato
 		}
 		infos = append(infos, pluginInfo{plugin: p, manifest: p.Manifest()})
 	}
-	return &Coordinator{plugins: infos, publish: publish}
+	return infos
 }
 
 // SetPlugins replaces the plugins used by future searches and refreshes the
 // current query so a settings change takes effect immediately.
 func (c *Coordinator) SetPlugins(plugins []plugin.Plugin) {
-	infos := make([]pluginInfo, 0, len(plugins))
-	for _, p := range plugins {
-		if p == nil {
-			continue
-		}
-		infos = append(infos, pluginInfo{plugin: p, manifest: p.Manifest()})
-	}
 	c.mu.Lock()
-	query := ""
-	if c.current != nil {
-		query = c.current.request.Query
-	}
-	c.plugins = infos
+	c.plugins = pluginInfos(plugins)
+	query := c.query
 	c.mu.Unlock()
 	c.Search(query)
 }
 
 // QueryChanged schedules a search after the input has been idle for 100ms.
-// The currently visible result list remains in place while the timer runs.
 func (c *Coordinator) QueryChanged(query string) {
 	c.mu.Lock()
-	if c.debounce == nil && c.current != nil && c.current.generation == c.generation && c.current.request.Query == query {
-		c.mu.Unlock()
-		return
-	}
+	c.query = query
 	if c.debounce != nil {
 		c.debounce.Stop()
 	}
@@ -117,12 +83,9 @@ func (c *Coordinator) Search(query string) {
 
 func (c *Coordinator) search(query string, expectedGeneration uint64) {
 	c.mu.Lock()
-	if expectedGeneration != 0 {
-		if c.generation != expectedGeneration {
-			c.mu.Unlock()
-			return
-		}
-		c.debounce = nil
+	if expectedGeneration != 0 && c.generation != expectedGeneration {
+		c.mu.Unlock()
+		return
 	}
 	if c.debounce != nil {
 		c.debounce.Stop()
@@ -131,38 +94,73 @@ func (c *Coordinator) search(query string, expectedGeneration uint64) {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	c.cancel = cancel
-	c.generation++
+	if expectedGeneration == 0 {
+		c.generation++
+	}
 	generation := c.generation
-	previous := slices.Clone(c.visible)
-	s := &session{
-		generation: generation,
-		request: plugin.SearchRequest{
-			Query:     query,
-			RequestID: formatRequestID(generation),
-			Limit:     100,
-		},
-		previous:  previous,
-		results:   make(map[string]map[string]plugin.Result),
-		remaining: len(c.plugins),
-		loading:   len(c.plugins) > 0,
-	}
-	c.current = s
-	initial := c.snapshotLocked(s)
+	plugins := slices.Clone(c.plugins)
+	ctx, cancel := context.WithCancel(context.Background())
+	c.query = query
+	c.cancel = cancel
 	c.mu.Unlock()
-	c.publish(initial)
 
-	if len(c.plugins) > 0 {
-		time.AfterFunc(initialReplaceDelay, func() { c.replaceAfterDelay(generation) })
+	results := make([][]plugin.Result, len(plugins))
+	errorsByPlugin := make([]error, len(plugins))
+	request := plugin.SearchRequest{
+		Query:     query,
+		RequestID: formatRequestID(generation),
+		Limit:     100,
 	}
-	for _, info := range c.plugins {
-		go c.run(ctx, generation, s.request, info)
+	var waitGroup sync.WaitGroup
+	waitGroup.Add(len(plugins))
+	for i, info := range plugins {
+		go func(i int, info pluginInfo) {
+			defer waitGroup.Done()
+			results[i], errorsByPlugin[i] = info.plugin.Search(ctx, request)
+		}(i, info)
 	}
+	waitGroup.Wait()
+
+	for i, err := range errorsByPlugin {
+		if err != nil && !errors.Is(err, context.Canceled) {
+			log.Printf("plugin %s search: %v", plugins[i].manifest.ID, err)
+		}
+	}
+	if ctx.Err() != nil {
+		return
+	}
+
+	all := make([]plugin.Result, 0)
+	for i, pluginResults := range results {
+		for _, result := range pluginResults {
+			if result.UniqueKey == "" {
+				continue
+			}
+			result.PluginID = plugins[i].manifest.ID
+			all = append(all, result)
+		}
+	}
+	slices.SortStableFunc(all, func(a, b plugin.Result) int {
+		return cmp.Compare(b.Score, a.Score)
+	})
+
+	c.mu.Lock()
+	if c.generation != generation {
+		c.mu.Unlock()
+		return
+	}
+	c.cancel = nil
+	if c.publish != nil {
+		// Keep the state lock while publishing so a newer query cannot render
+		// before this completed search has been committed.
+		c.publish(all)
+	}
+	c.mu.Unlock()
 }
 
 func (c *Coordinator) Close() {
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	if c.debounce != nil {
 		c.debounce.Stop()
 	}
@@ -171,174 +169,9 @@ func (c *Coordinator) Close() {
 	}
 	c.debounce = nil
 	c.cancel = nil
-	c.current = nil
 	c.generation++
-	c.mu.Unlock()
-}
-
-func (c *Coordinator) run(ctx context.Context, generation uint64, request plugin.SearchRequest, info pluginInfo) {
-	sink := &sink{coordinator: c, generation: generation, pluginID: info.manifest.ID}
-	err := info.plugin.Search(ctx, request, sink)
-	c.finished(generation, info.manifest.ID, err)
-}
-
-func (c *Coordinator) emit(generation uint64, pluginID string, result plugin.Result, mode eventMode) {
-	c.mu.Lock()
-	if c.generation != generation || c.current == nil || c.current.generation != generation {
-		c.mu.Unlock()
-		return
-	}
-	result.PluginID = pluginID
-	identity := result.UniqueKey
-	if identity == "" {
-		c.mu.Unlock()
-		return
-	}
-	results := c.current.results[pluginID]
-	if results == nil {
-		results = map[string]plugin.Result{}
-		c.current.results[pluginID] = results
-	}
-	switch mode {
-	case eventAdd, eventUpdate:
-		results[identity] = result
-	case eventRemove:
-		delete(results, identity)
-	}
-	if c.current.replaced {
-		c.scheduleLocked(generation)
-	}
-	c.mu.Unlock()
-}
-
-func (c *Coordinator) finished(generation uint64, pluginID string, err error) {
-	var snapshot *Snapshot
-	c.mu.Lock()
-	if c.generation != generation || c.current == nil || c.current.generation != generation {
-		c.mu.Unlock()
-		return
-	}
-	if err != nil && !errors.Is(err, context.Canceled) {
-		c.current.errors = append(c.current.errors, pluginID+": "+err.Error())
-		log.Printf("plugin %s search: %v", pluginID, err)
-	}
-	if c.current.remaining > 0 {
-		c.current.remaining--
-	}
-	c.current.loading = c.current.remaining > 0
-	if !c.current.replaced && !c.current.loading {
-		snapshot = c.replaceLocked(c.current)
-	} else if c.current.replaced {
-		c.scheduleLocked(generation)
-	}
-	c.mu.Unlock()
-	if snapshot != nil {
-		c.publish(*snapshot)
-	}
-}
-
-func (c *Coordinator) replaceAfterDelay(generation uint64) {
-	var snapshot *Snapshot
-	c.mu.Lock()
-	if c.generation != generation || c.current == nil || c.current.generation != generation || c.current.replaced {
-		c.mu.Unlock()
-		return
-	}
-	if c.currentResultCountLocked(c.current) > 0 || !c.current.loading {
-		snapshot = c.replaceLocked(c.current)
-	}
-	c.mu.Unlock()
-	if snapshot != nil {
-		c.publish(*snapshot)
-	}
-}
-
-func (c *Coordinator) replaceLocked(s *session) *Snapshot {
-	if s.replaced {
-		return nil
-	}
-	s.replaced = true
-	snapshot := c.snapshotLocked(s)
-	c.visible = slices.Clone(snapshot.Results)
-	return &snapshot
-}
-
-func (c *Coordinator) scheduleLocked(generation uint64) {
-	if c.current == nil || c.current.generation != generation || !c.current.replaced || c.current.snapshotQueued {
-		return
-	}
-	c.current.snapshotQueued = true
-	time.AfterFunc(snapshotDelay, func() {
-		var snapshot Snapshot
-		c.mu.Lock()
-		if c.generation != generation || c.current == nil || c.current.generation != generation {
-			c.mu.Unlock()
-			return
-		}
-		c.current.snapshotQueued = false
-		snapshot = c.snapshotLocked(c.current)
-		c.visible = slices.Clone(snapshot.Results)
-		c.mu.Unlock()
-		c.publish(snapshot)
-	})
-}
-
-func (c *Coordinator) snapshotLocked(s *session) Snapshot {
-	if !s.replaced && s.loading {
-		return Snapshot{Results: slices.Clone(s.previous), Loading: true, Errors: slices.Clone(s.errors)}
-	}
-	all := c.resultsLocked(s)
-	// Priority has already been packed into Score when each result was emitted.
-	slices.SortStableFunc(all, func(a, b plugin.Result) int {
-		return cmp.Compare(b.Score, a.Score)
-	})
-	return Snapshot{Results: all, Loading: s.loading, Errors: slices.Clone(s.errors)}
-}
-
-func (c *Coordinator) resultsLocked(s *session) []plugin.Result {
-	all := make([]plugin.Result, 0)
-	for _, info := range c.plugins {
-		for _, result := range s.results[info.manifest.ID] {
-			all = append(all, result)
-		}
-	}
-	return all
-}
-
-func (c *Coordinator) currentResultCountLocked(s *session) int {
-	count := 0
-	for _, results := range s.results {
-		count += len(results)
-	}
-	return count
 }
 
 func formatRequestID(generation uint64) string {
 	return "search-" + strconv.FormatUint(generation, 10)
-}
-
-type eventMode uint8
-
-const (
-	eventAdd eventMode = iota
-	eventUpdate
-	eventRemove
-)
-
-type sink struct {
-	coordinator *Coordinator
-	generation  uint64
-	pluginID    string
-}
-
-func (s *sink) Add(result plugin.Result) {
-	s.coordinator.emit(s.generation, s.pluginID, result, eventAdd)
-}
-
-func (s *sink) Update(result plugin.Result) {
-	s.coordinator.emit(s.generation, s.pluginID, result, eventUpdate)
-}
-
-func (s *sink) Remove(key string) {
-	s.coordinator.emit(s.generation, s.pluginID, plugin.Result{UniqueKey: key}, eventRemove)
 }

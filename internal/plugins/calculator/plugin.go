@@ -32,33 +32,33 @@ func (p *Plugin) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink plugin.ResultSink) error {
+func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]plugin.Result, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return nil, err
 	}
 
 	expression := strings.TrimSpace(request.Query)
 	if expression == "" {
-		return nil
+		return nil, nil
 	}
 	tree, err := parser.Parse(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
 		//nolint:nilerr // an invalid expression is not a plugin failure
-		return nil
+		return nil, nil
 	}
 	if !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
-		return nil
+		return nil, nil
 	}
 	value, err := evaluate(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
 		//nolint:nilerr // an invalid expression is not a plugin failure
-		return nil
+		return nil, nil
 	}
 	priority := p.Manifest().Priority
 
-	sink.Add(plugin.Result{
+	return []plugin.Result{{
 		ID:        expression,
 		UniqueKey: expression,
 		Display: plugin.Display{
@@ -67,8 +67,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 			Icon:  icon(),
 		},
 		Score: plugin.ScoreWithPriority(calculatorScore(value), priority),
-	})
-	return nil
+	}}, nil
 }
 
 func isAllowedExpression(node ast.Node) bool {

@@ -7,14 +7,6 @@ import "context"
 // selected by the user.
 type Plugin interface {
 	Manifest() Manifest
-	Search(context.Context, SearchRequest, ResultSink) error
+	Search(context.Context, SearchRequest) ([]Result, error)
 	Execute(context.Context, ExecuteRequest) error
-}
-
-// ResultSink receives results while a plugin is still searching. Plugins may
-// emit results in any order and may update or remove an emitted result.
-type ResultSink interface {
-	Add(Result)
-	Update(Result)
-	Remove(resultID string)
 }

@@ -89,7 +89,7 @@ func (l *App) toggle() {
 func (l *App) Ready() {
 	l.openStore()
 	l.loadSettings()
-	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applySnapshot)
+	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applyResults)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
 		Title:         constants.WindowTitle,
 		Panel:         true,
@@ -126,9 +126,9 @@ func (l *App) Ready() {
 	}
 }
 
-func (l *App) applySnapshot(snapshot Snapshot) {
+func (l *App) applyResults(results []pluginapi.Result) {
 	update := func() {
-		l.results.Set(snapshot.Results)
+		l.results.Set(results)
 	}
 	if l.panel == nil {
 		update()

@@ -41,25 +41,21 @@ func (p *Plugin) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink plugin.ResultSink) error {
+func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]plugin.Result, error) {
 	apps, err := p.installedApps(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	results := filter(apps, request.Query)
 	if request.Limit > 0 && len(results) > request.Limit {
 		results = results[:request.Limit]
 	}
 	priority := p.Manifest().Priority
+	output := make([]plugin.Result, 0, len(results))
 	for _, ranked := range results {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		sink.Add(toResult(ranked, priority))
+		output = append(output, toResult(ranked, priority))
 	}
-	return nil
+	return output, nil
 }
 
 func (p *Plugin) Execute(ctx context.Context, request plugin.ExecuteRequest) error {

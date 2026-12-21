@@ -42,7 +42,12 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest, sink 
 		return nil
 	}
 	tree, err := parser.Parse(expression)
-	if err != nil || !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
+	if err != nil {
+		// Invalid expressions are ignored because calculator search is optional.
+		//nolint:nilerr // an invalid expression is not a plugin failure
+		return nil
+	}
+	if !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
 		return nil
 	}
 	value, err := evaluate(expression)

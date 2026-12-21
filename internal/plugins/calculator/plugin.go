@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"strconv"
-	"strings"
 
 	"github.com/expr-lang/expr"
 	"github.com/expr-lang/expr/ast"
@@ -23,38 +22,32 @@ func New() *Plugin { return &Plugin{} }
 
 func (p *Plugin) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:          "calculator",
-		Name:        calculatorLocales.CalculatorName(),
-		Version:     "1.0.0",
-		Description: calculatorLocales.CalculatorDescription(),
-		Priority:    200,
-		Enabled:     true,
+		ID:               "calculator",
+		Name:             calculatorLocales.CalculatorName(),
+		Version:          "1.0.0",
+		Description:      calculatorLocales.CalculatorDescription(),
+		Priority:         200,
+		Enabled:          true,
+		SearchEmptyQuery: false,
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]plugin.Result, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-
-	expression := strings.TrimSpace(request.Query)
-	if expression == "" {
-		return nil, nil
-	}
+func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+	expression := request.Query
 	tree, err := parser.Parse(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
 		//nolint:nilerr // an invalid expression is not a plugin failure
-		return nil, nil
+		return nil
 	}
 	if !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
-		return nil, nil
+		return nil
 	}
 	value, err := evaluate(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
 		//nolint:nilerr // an invalid expression is not a plugin failure
-		return nil, nil
+		return nil
 	}
 	priority := p.Manifest().Priority
 
@@ -67,7 +60,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]pl
 			Icon:  icon(),
 		},
 		Score: plugin.ScoreWithPriority(calculatorScore(value), priority),
-	}}, nil
+	}}
 }
 
 func isAllowedExpression(node ast.Node) bool {

@@ -9,7 +9,7 @@ import (
 )
 
 func filter(apps []mygo.InstalledApp, query string) []rankedApp {
-	q := strings.ToLower(strings.TrimSpace(query))
+	q := strings.ToLower(query)
 	found := make([]rankedApp, 0, len(apps))
 	for _, app := range apps {
 		if r := rank(strings.ToLower(app.Name), q); r >= 0 {

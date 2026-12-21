@@ -7,6 +7,6 @@ import "context"
 // selected by the user.
 type Plugin interface {
 	Manifest() Manifest
-	Search(context.Context, SearchRequest) ([]Result, error)
+	Search(context.Context, SearchRequest) []Result
 	Execute(context.Context, ExecuteRequest) error
 }

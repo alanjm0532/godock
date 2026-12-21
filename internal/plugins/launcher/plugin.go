@@ -32,19 +32,20 @@ func New() *Plugin { return &Plugin{} }
 
 func (p *Plugin) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:          "launcher",
-		Name:        launcherLocales.LauncherName(),
-		Version:     "1.0.0",
-		Description: launcherLocales.ApplicationLauncherDescription(),
-		Priority:    100,
-		Enabled:     true,
+		ID:               "launcher",
+		Name:             launcherLocales.LauncherName(),
+		Version:          "1.0.0",
+		Description:      launcherLocales.ApplicationLauncherDescription(),
+		Priority:         100,
+		Enabled:          true,
+		SearchEmptyQuery: true,
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]plugin.Result, error) {
+func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	apps, err := p.installedApps(ctx)
 	if err != nil {
-		return nil, err
+		return nil
 	}
 	results := filter(apps, request.Query)
 	if request.Limit > 0 && len(results) > request.Limit {
@@ -55,7 +56,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) ([]pl
 	for _, ranked := range results {
 		output = append(output, toResult(ranked, priority))
 	}
-	return output, nil
+	return output
 }
 
 func (p *Plugin) Execute(ctx context.Context, request plugin.ExecuteRequest) error {

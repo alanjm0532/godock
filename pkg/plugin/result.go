@@ -57,10 +57,10 @@ func ScoreWithPriority(scoreValue float64, priorityValue int) float64 {
 		scaledScore = minScore
 	}
 	score := int64(clamp(scaledScore, minScore, maxScore))
-	priority := clamp(priorityValue, minPriority, maxPriority)
+	priority := clamp(int64(priorityValue), int64(minPriority), int64(maxPriority))
 
-	scorePart := uint64(score - minScore)
-	priorityPart := uint64(priority - minPriority)
+	scorePart := score - minScore
+	priorityPart := priority - int64(minPriority)
 	return float64((scorePart << priorityBits) | priorityPart)
 }
 

@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/alanjm0532/godock/internal/constants"
+	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
@@ -22,6 +23,7 @@ type App struct {
 	registry    *Registry
 	coordinator *Coordinator
 	settings    *settingsState
+	store       *storage.Store
 	settingsWin *mygo.Window
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
@@ -85,6 +87,7 @@ func (l *App) toggle() {
 // Ready creates the window, registers system integrations and optionally
 // shows the launcher when the application was started by the user.
 func (l *App) Ready() {
+	l.openStore()
 	l.loadSettings()
 	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applySnapshot)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
@@ -108,7 +111,12 @@ func (l *App) Ready() {
 		l.panel.Hide()
 	})
 	l.panel.OnBlur(l.panel.Hide)
-	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { l.coordinator.Close() })
+	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
+		l.coordinator.Close()
+		if err := l.store.Close(); err != nil {
+			log.Printf("close settings database: %v", err)
+		}
+	})
 	mygo.App.OnLocaleChanged(func(string) { l.coordinator.Search(l.query.Peek()) })
 
 	l.registerInitialShortcut()

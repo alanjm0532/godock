@@ -1,7 +1,7 @@
 GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 
-.PHONY: check fmt lint test vet i18n upgrade
+.PHONY: check fmt lint test vet i18n ent upgrade
 
 check: lint test i18n
 
@@ -17,6 +17,9 @@ test:
 
 i18n:
 	$(GO) tool mygo i18n check -generated .
+
+ent:
+	$(GO) run entgo.io/ent/cmd/ent generate --feature sql/upsert ./internal/storage/ent/schema
 
 vet:
 	$(GO) tool mygo vet .

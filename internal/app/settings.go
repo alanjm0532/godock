@@ -1,10 +1,12 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"log"
 	"path/filepath"
+	"slices"
 
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
@@ -119,6 +121,21 @@ func (l *App) dispatchPluginSettings(values map[string]json.RawMessage) {
 	}
 }
 
+func (l *App) savePluginSettings(p pluginapi.Plugin) {
+	saver, ok := p.(pluginapi.SettingsSaver)
+	if !ok || l.store == nil {
+		return
+	}
+	value, err := saver.SettingsData()
+	if err != nil {
+		log.Printf("read settings for plugin %s: %v", p.Manifest().ID, err)
+		return
+	}
+	if err = l.store.Set(context.Background(), p.Manifest().ID, value); err != nil {
+		log.Printf("save settings for plugin %s: %v", p.Manifest().ID, err)
+	}
+}
+
 func (l *App) registerInitialShortcut() {
 	requested := l.settings.shortcut.Peek().Accelerator()
 	candidates := []string{requested}
@@ -204,10 +221,9 @@ func (l *App) settingsView() {
 		})
 		ui.Column().Style(appstyle.SettingsContent).Children(func() {
 			ui.Dynamic(func() {
-				switch l.settings.selected.Get() {
-				case "plugins":
+				if l.settings.selected.Get() == "plugins" {
 					l.pluginsSettings()
-				default:
+				} else {
 					l.generalSettings()
 				}
 			})
@@ -248,8 +264,12 @@ func (l *App) generalSettings() {
 func (l *App) pluginsSettings() {
 	ui.Text(locales.Plugins()).Style(appstyle.SettingsTitle)
 	ui.Text(locales.PluginsDescription()).Style(appstyle.SettingsSubtitle)
-	ui.Column().Style(appstyle.SettingsGroup).Children(func() {
-		for _, p := range l.registry.Plugins() {
+	ui.Column().Style(appstyle.SettingsPluginList).Children(func() {
+		plugins := l.registry.Plugins()
+		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
+			return cmp.Compare(b.Manifest().Priority, a.Manifest().Priority)
+		})
+		for _, p := range plugins {
 			l.pluginSettingRow(p)
 		}
 	})
@@ -258,15 +278,26 @@ func (l *App) pluginsSettings() {
 func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 	manifest := p.Manifest()
 	enabled := l.settings.pluginEnable[manifest.ID]
-	ui.Row().Style(appstyle.SettingsRow).Children(func() {
-		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-			ui.Text(manifest.Name).Style(appstyle.SettingsLabel)
-			ui.Text(locales.PluginVersion(manifest.Version)).Style(appstyle.SettingsDescription)
+	view, configurable := p.(pluginapi.SettingsView)
+	ui.Column().Style(appstyle.SettingsPluginSection).Children(func() {
+		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+				ui.Text(manifest.Name).Style(appstyle.SettingsLabel)
+				ui.Text(manifest.Description).Style(appstyle.SettingsDescription)
+			})
+			ui.Switch(enabled, "").Label(manifest.Name).OnChange(func() {
+				l.registry.SetEnabled(manifest.ID, enabled.Peek())
+				l.saveMainSettings()
+				l.coordinator.SetPlugins(l.registry.EnabledPlugins())
+			})
 		})
-		ui.Switch(enabled, "").Label(manifest.Name).OnChange(func() {
-			l.registry.SetEnabled(manifest.ID, enabled.Peek())
-			l.saveMainSettings()
-			l.coordinator.SetPlugins(l.registry.EnabledPlugins())
+		if !configurable {
+			return
+		}
+		ui.Show(func() bool { return enabled.Get() }, func() {
+			ui.Column().Style(appstyle.SettingsPluginOptions).Children(func() {
+				view.RenderSettings(pluginapi.SettingsContext{Save: func() { l.savePluginSettings(p) }})
+			})
 		})
 	})
 }

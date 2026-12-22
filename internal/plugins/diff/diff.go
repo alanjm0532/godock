@@ -14,7 +14,10 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 )
 
-const priority = 1000
+const (
+	manifestPriority = 100
+	resultScore      = 1000
+)
 
 type Diff struct {
 	mu    sync.Mutex
@@ -53,7 +56,7 @@ func (p *Diff) Manifest() plugin.Manifest {
 		Name:             diffLocales.DiffName(),
 		Version:          "1.0.0",
 		Description:      diffLocales.DiffDescription(),
-		Priority:         priority,
+		Priority:         manifestPriority,
 		Enabled:          true,
 		SearchEmptyQuery: false,
 	}
@@ -76,7 +79,7 @@ func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 			Title:    diffLocales.DiffName(),
 			Subtitle: diffLocales.DiffDescription(),
 		},
-		Score:      plugin.ScoreWithPriority(1000, p.Manifest().Priority),
+		Score:      plugin.ScoreWithPriority(resultScore, p.Manifest().Priority),
 		Executable: true,
 	}}
 }

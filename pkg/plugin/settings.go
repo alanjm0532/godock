@@ -7,3 +7,22 @@ import "encoding/json"
 type SettingsLoader interface {
 	LoadSettings(json.RawMessage) error
 }
+
+// SettingsContext gives a plugin-owned settings view access to host actions.
+// Save persists the plugin's current settings when a control changes.
+type SettingsContext struct {
+	Save func()
+}
+
+// SettingsView lets a plugin render its own settings controls in the host's
+// settings window. The method is called while the settings view is being
+// built, so plugins can use the normal MyGo UI APIs.
+type SettingsView interface {
+	RenderSettings(SettingsContext)
+}
+
+// SettingsSaver provides the value written under the plugin's storage key.
+// It is usually implemented together with SettingsLoader and SettingsView.
+type SettingsSaver interface {
+	SettingsData() (any, error)
+}

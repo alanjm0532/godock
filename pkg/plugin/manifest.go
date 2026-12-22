@@ -8,6 +8,5 @@ type Manifest struct {
 	Description      string
 	Icon             string
 	Priority         int
-	Enabled          bool
 	SearchEmptyQuery bool
 }

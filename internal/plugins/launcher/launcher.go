@@ -37,7 +37,6 @@ func (p *Launcher) Manifest() plugin.Manifest {
 		Version:          "1.0.0",
 		Description:      launcherLocales.ApplicationLauncherDescription(),
 		Priority:         100,
-		Enabled:          true,
 		SearchEmptyQuery: true,
 	}
 }

@@ -34,7 +34,7 @@ func (r *Registry) Register(p plugin.Plugin) error {
 		return fmt.Errorf("plugin %q is already registered", manifest.ID)
 	}
 	r.plugins[manifest.ID] = p
-	r.enabled[manifest.ID] = manifest.Enabled
+	r.enabled[manifest.ID] = true
 	r.order = append(r.order, manifest.ID)
 	return nil
 }

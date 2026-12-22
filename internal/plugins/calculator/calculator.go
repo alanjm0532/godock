@@ -27,7 +27,6 @@ func (p *Calculator) Manifest() plugin.Manifest {
 		Version:          "1.0.0",
 		Description:      calculatorLocales.CalculatorDescription(),
 		Priority:         200,
-		Enabled:          true,
 		SearchEmptyQuery: false,
 	}
 }

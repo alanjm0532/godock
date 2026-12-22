@@ -25,16 +25,17 @@ type Display struct {
 
 // Result is the data rendered by the host window. ID is the plugin's result
 // identifier. UniqueKey is the required stable plugin-defined identity used to decide when
-// two results represent the same item. Payload is private plugin data passed
-// back unchanged when an action is executed.
+// two results represent the same item. Executable marks whether the host can
+// execute the result's primary operation. Payload is private plugin data passed
+// back unchanged when the result is executed.
 type Result struct {
-	ID        string
-	UniqueKey string
-	PluginID  string
-	Display   Display
-	Score     float64
-	Action    Action
-	Payload   any
+	ID         string
+	UniqueKey  string
+	PluginID   string
+	Display    Display
+	Score      float64
+	Executable bool
+	Payload    any
 }
 
 const (

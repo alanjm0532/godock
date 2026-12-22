@@ -127,22 +127,19 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 		icon = iconForEngine(engine)
 	}
 	return []plugin.Result{{
-		ID:        destination,
-		UniqueKey: destination,
-		PluginID:  "browser",
-		Display:   plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
-		Score:     plugin.ScoreWithPriority(1, p.Manifest().Priority),
-		Action:    plugin.Action{ID: "open", Title: browserLocales.Open()},
-		Payload:   browserPayload{URL: destination},
+		ID:         destination,
+		UniqueKey:  destination,
+		PluginID:   "browser",
+		Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
+		Score:      plugin.ScoreWithPriority(1, p.Manifest().Priority),
+		Executable: true,
+		Payload:    browserPayload{URL: destination},
 	}}
 }
 
 func (p *Browser) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
-	}
-	if request.ActionID != "open" {
-		return fmt.Errorf("unknown action %q", request.ActionID)
 	}
 	payload, ok := plugin.PayloadAs[browserPayload](request.Result)
 	if !ok || payload.URL == "" {

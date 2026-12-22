@@ -63,9 +63,6 @@ func (p *Launcher) Execute(ctx context.Context, request plugin.ExecuteRequest) e
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if request.ActionID != "open" {
-		return fmt.Errorf("unknown action %q", request.ActionID)
-	}
 	payload, ok := plugin.PayloadAs[launcherPayload](request.Result)
 	if !ok {
 		return fmt.Errorf("application result has invalid payload")
@@ -94,8 +91,8 @@ func toResult(app rankedApp, priority int) plugin.Result {
 			Subtitle: where(app.app),
 			Icon:     plugin.SystemIcon(app.app.Path),
 		},
-		Score:  plugin.ScoreWithPriority(1-float64(app.rank)*0.2, priority),
-		Action: plugin.Action{ID: "open", Title: launcherLocales.ApplicationOpen()},
+		Score:      plugin.ScoreWithPriority(1-float64(app.rank)*0.2, priority),
+		Executable: true,
 		Payload: launcherPayload{
 			Path: app.app.Path,
 			Name: app.app.Name,

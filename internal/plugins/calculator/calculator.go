@@ -16,11 +16,11 @@ import (
 )
 
 // Plugin evaluates arithmetic expressions using the expr language.
-type Plugin struct{}
+type Calculator struct{}
 
-func New() *Plugin { return &Plugin{} }
+func New() *Calculator { return &Calculator{} }
 
-func (p *Plugin) Manifest() plugin.Manifest {
+func (p *Calculator) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               "calculator",
 		Name:             calculatorLocales.CalculatorName(),
@@ -32,7 +32,7 @@ func (p *Plugin) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Calculator) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	expression := request.Query
 	tree, err := parser.Parse(expression)
 	if err != nil {
@@ -92,7 +92,7 @@ func isSingleNumber(node ast.Node) bool {
 	}
 }
 
-func (p *Plugin) Execute(context.Context, plugin.ExecuteRequest) error {
+func (p *Calculator) Execute(context.Context, plugin.ExecuteRequest) error {
 	return fmt.Errorf("calculator results do not have actions")
 }
 

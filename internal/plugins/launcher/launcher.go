@@ -21,16 +21,16 @@ type launcherPayload struct {
 	ID   string
 }
 
-type Plugin struct {
+type Launcher struct {
 	mu       sync.Mutex
 	apps     []mygo.InstalledApp
 	loadedAt time.Time
 	loading  chan struct{}
 }
 
-func New() *Plugin { return &Plugin{} }
+func New() *Launcher { return &Launcher{} }
 
-func (p *Plugin) Manifest() plugin.Manifest {
+func (p *Launcher) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               "launcher",
 		Name:             launcherLocales.LauncherName(),
@@ -42,7 +42,7 @@ func (p *Plugin) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	apps, err := p.installedApps(ctx)
 	if err != nil {
 		return nil
@@ -59,7 +59,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plu
 	return output
 }
 
-func (p *Plugin) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Launcher) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -104,7 +104,7 @@ func toResult(app rankedApp, priority int) plugin.Result {
 	}
 }
 
-func (p *Plugin) installedApps(ctx context.Context) ([]mygo.InstalledApp, error) {
+func (p *Launcher) installedApps(ctx context.Context) ([]mygo.InstalledApp, error) {
 	p.mu.Lock()
 	if time.Since(p.loadedAt) < cacheTTL && p.apps != nil {
 		apps := append([]mygo.InstalledApp(nil), p.apps...)

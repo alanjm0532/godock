@@ -64,7 +64,7 @@ func iconForEngine(engine Engine) plugin.Icon {
 }
 
 // Plugin opens a URL directly, or opens a search URL using the selected engine.
-type Plugin struct {
+type Browser struct {
 	mu            sync.RWMutex
 	engines       []Engine
 	defaultEngine Engine
@@ -74,9 +74,9 @@ type Plugin struct {
 	settingIcons  map[string]*ui.Bitmap
 }
 
-func New() *Plugin {
+func New() *Browser {
 	engines := defaultEngines()
-	return &Plugin{
+	return &Browser{
 		engines:       engines,
 		defaultEngine: engines[0],
 		engineSignal:  ui.NewSignalFunc(append([]Engine(nil), engines...), equalEngines),
@@ -95,7 +95,7 @@ func defaultEngines() []Engine {
 	}
 }
 
-func (p *Plugin) Manifest() plugin.Manifest {
+func (p *Browser) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               "browser",
 		Name:             browserLocales.BrowserName(),
@@ -107,7 +107,7 @@ func (p *Plugin) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	query := request.Query
 	destination, direct := buildDestination(query)
 	engine := Engine{}
@@ -137,7 +137,7 @@ func (p *Plugin) Search(ctx context.Context, request plugin.SearchRequest) []plu
 	}}
 }
 
-func (p *Plugin) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Browser) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -169,7 +169,7 @@ func expandTemplate(template, query string) string {
 	return strings.Replace(template, "%s", encoded, 1)
 }
 
-func (p *Plugin) LoadSettings(raw json.RawMessage) error {
+func (p *Browser) LoadSettings(raw json.RawMessage) error {
 	if len(raw) == 0 {
 		return nil
 	}
@@ -186,7 +186,7 @@ func (p *Plugin) LoadSettings(raw json.RawMessage) error {
 	return nil
 }
 
-func (p *Plugin) SettingsData() (any, error) {
+func (p *Browser) SettingsData() (any, error) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	custom := make([]Engine, 0, len(p.engines))
@@ -198,7 +198,7 @@ func (p *Plugin) SettingsData() (any, error) {
 	return settings{DefaultEngine: p.defaultEngine, Engines: custom}, nil
 }
 
-func (p *Plugin) RenderSettings(ctx plugin.SettingsContext) {
+func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 	ui.Dynamic(func() {
 		ui.Text(browserLocales.BrowserSettingsDescription()).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
@@ -229,7 +229,7 @@ func (p *Plugin) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Plugin) engineSelector(ctx plugin.SettingsContext) {
+func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
 	sel := ui.SelectBase(p.defaultSignal)
 	sel.Trigger.Style(appstyle.SettingsEngineSelect).Label(browserLocales.DefaultSearchEngine()).Children(func() {
 		ui.Image(func() ui.ImageSource {
@@ -256,7 +256,7 @@ func (p *Plugin) engineSelector(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Plugin) settingBitmap(engine Engine) *ui.Bitmap {
+func (p *Browser) settingBitmap(engine Engine) *ui.Bitmap {
 	if bitmap := p.settingIcons[engine.ID]; bitmap != nil {
 		return bitmap
 	}
@@ -269,7 +269,7 @@ func (p *Plugin) settingBitmap(engine Engine) *ui.Bitmap {
 	return bitmap
 }
 
-func (p *Plugin) engineByID(id string) Engine {
+func (p *Browser) engineByID(id string) Engine {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	for _, engine := range p.engines {
@@ -280,7 +280,7 @@ func (p *Plugin) engineByID(id string) Engine {
 	return Engine{}
 }
 
-func (p *Plugin) engineName(id string) string {
+func (p *Browser) engineName(id string) string {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	for _, engine := range p.engines {
@@ -291,7 +291,7 @@ func (p *Plugin) engineName(id string) string {
 	return id
 }
 
-func (p *Plugin) engineRow(engine Engine, ctx plugin.SettingsContext) {
+func (p *Browser) engineRow(engine Engine, ctx plugin.SettingsContext) {
 	if engine.BuiltIn {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
@@ -328,7 +328,7 @@ func (p *Plugin) engineRow(engine Engine, ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Plugin) draft(engine Engine) *engineDraft {
+func (p *Browser) draft(engine Engine) *engineDraft {
 	if draft := p.drafts[engine.ID]; draft != nil {
 		return draft
 	}
@@ -337,7 +337,7 @@ func (p *Plugin) draft(engine Engine) *engineDraft {
 	return draft
 }
 
-func (p *Plugin) setDefault(id string) {
+func (p *Browser) setDefault(id string) {
 	p.mu.Lock()
 	for _, engine := range p.engines {
 		if engine.ID == id {
@@ -348,7 +348,7 @@ func (p *Plugin) setDefault(id string) {
 	p.mu.Unlock()
 }
 
-func (p *Plugin) updateEngine(id, name, template string) {
+func (p *Browser) updateEngine(id, name, template string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for i := range p.engines {
@@ -360,7 +360,7 @@ func (p *Plugin) updateEngine(id, name, template string) {
 	}
 }
 
-func (p *Plugin) addEngine() {
+func (p *Browser) addEngine() {
 	p.mu.Lock()
 	id := "custom-" + uuid.NewString()
 	engine := Engine{ID: id, Name: browserLocales.CustomSearchEngine(), Template: "https://example.com/search?q=%s"}
@@ -370,7 +370,7 @@ func (p *Plugin) addEngine() {
 	p.engineSignal.Set(engines)
 }
 
-func (p *Plugin) removeEngine(id string) {
+func (p *Browser) removeEngine(id string) {
 	p.mu.Lock()
 	if len(p.engines) <= 1 {
 		p.mu.Unlock()
@@ -400,7 +400,7 @@ func (p *Plugin) removeEngine(id string) {
 	p.engineSignal.Set(engines)
 }
 
-func (p *Plugin) setState(engines []Engine, selected string) {
+func (p *Browser) setState(engines []Engine, selected string) {
 	p.mu.Lock()
 	p.engines = append([]Engine(nil), engines...)
 	p.defaultEngine = Engine{}

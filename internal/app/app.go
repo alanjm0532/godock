@@ -160,12 +160,11 @@ func (l *App) open() {
 		return
 	}
 	result := results[i]
-	actionID := result.Action.ID
-	if actionID == "" {
+	if !result.Executable {
 		return
 	}
 	l.hide()
-	if err := l.registry.Execute(context.Background(), pluginapi.ExecuteRequest{Result: result, ActionID: actionID}); err != nil {
+	if err := l.registry.Execute(context.Background(), pluginapi.ExecuteRequest{Result: result}); err != nil {
 		log.Printf("execute %s result %s: %v", result.PluginID, result.Display.Title, err)
 	}
 }

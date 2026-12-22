@@ -2,9 +2,10 @@
 
 ## Style directory conventions
 
-- Keep all MyGo UI style attributes, style compositions, and interface dimensions in `internal/style`.
-- Business packages should use exported styles from `internal/style` instead of defining style variables in window, plugin, or platform files.
-- Add new interface styles to `internal/style/styles.go` first.
+- Keep shared MyGo UI style attributes, style compositions, and interface dimensions in `internal/style`.
+- Plugin-specific styles and dimensions belong in the plugin's own directory, such as `internal/plugins/diff/style.go`.
+- Business packages should use exported shared styles from `internal/style`; plugin packages may use their local styles for plugin-only windows and views.
+- Add new shared interface styles to `internal/style/styles.go` first.
 
 ## Internationalization conventions
 

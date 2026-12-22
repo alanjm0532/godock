@@ -306,6 +306,38 @@ func (msgs Messages) RecordShortcut() string {
 	return Catalog.Format(msgs.locale, "recordShortcut", nil)
 }
 
+// CheckForUpdates says "Check for Updates"
+// in the language the app shows.
+//
+// Button label for checking for an application update.
+func CheckForUpdates() string {
+	return Catalog.Say("checkForUpdates", nil)
+}
+
+// CheckForUpdates says "Check for Updates"
+// in the language of msgs.
+//
+// Button label for checking for an application update.
+func (msgs Messages) CheckForUpdates() string {
+	return Catalog.Format(msgs.locale, "checkForUpdates", nil)
+}
+
+// CheckForUpdatesDescription says "Check whether a newer version of GoDock is available."
+// in the language the app shows.
+//
+// Description for the check for updates setting.
+func CheckForUpdatesDescription() string {
+	return Catalog.Say("checkForUpdatesDescription", nil)
+}
+
+// CheckForUpdatesDescription says "Check whether a newer version of GoDock is available."
+// in the language of msgs.
+//
+// Description for the check for updates setting.
+func (msgs Messages) CheckForUpdatesDescription() string {
+	return Catalog.Format(msgs.locale, "checkForUpdatesDescription", nil)
+}
+
 // PluginsDescription says "Choose which plugins participate in search results."
 // in the language the app shows.
 //

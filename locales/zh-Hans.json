@@ -17,6 +17,8 @@
   "activationShortcut": "唤起快捷键",
   "activationShortcutDescription": "按下快捷键显示或隐藏启动器。",
   "recordShortcut": "录制快捷键",
+  "checkForUpdates": "检查更新",
+  "checkForUpdatesDescription": "检查 GoDock 是否有新版本可用。",
   "pluginsDescription": "选择参与搜索结果的插件。",
   "pluginVersion": "版本 {version}"
 }

@@ -74,6 +74,14 @@
   "@recordShortcut": {
     "description": "Placeholder shown by the shortcut recorder."
   },
+  "checkForUpdates": "Check for Updates",
+  "@checkForUpdates": {
+    "description": "Button label for checking for an application update."
+  },
+  "checkForUpdatesDescription": "Check whether a newer version of GoDock is available.",
+  "@checkForUpdatesDescription": {
+    "description": "Description for the check for updates setting."
+  },
   "pluginsDescription": "Choose which plugins participate in search results.",
   "@pluginsDescription": {
     "description": "Description shown on the plugin settings page."

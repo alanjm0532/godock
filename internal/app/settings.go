@@ -14,6 +14,7 @@ import (
 	"github.com/alanjm0532/godock/locales"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -257,6 +258,14 @@ func (l *App) generalSettings() {
 				ui.Text(locales.ActivationShortcutDescription()).Style(appstyle.SettingsDescription)
 			})
 			ui.ShortcutRecorder(l.settings.shortcut).Placeholder(locales.RecordShortcut()).Label(locales.ActivationShortcut()).OnChange(l.updateShortcut)
+		})
+		ui.Divider()
+		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+				ui.Text(locales.CheckForUpdates()).Style(appstyle.SettingsLabel)
+				ui.Text(locales.CheckForUpdatesDescription()).Style(appstyle.SettingsDescription)
+			})
+			ui.Button(locales.CheckForUpdates()).OnClick(updater.CheckForUpdates)
 		})
 	})
 }

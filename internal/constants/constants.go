@@ -2,6 +2,7 @@ package constants
 
 const (
 	AppName         = "GoDock"
+	AppIdentifier   = "com.alanjm0532.godock"
 	WindowTitle     = AppName
 	PlatformDarwin  = "darwin"
 	PlatformWindows = "windows"

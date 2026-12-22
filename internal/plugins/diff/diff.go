@@ -19,6 +19,13 @@ const (
 	resultScore      = 1000
 )
 
+var searchKeywords = map[string]struct{}{
+	"di":   {},
+	"df":   {},
+	"dif":  {},
+	"diff": {},
+}
+
 type Diff struct {
 	mu    sync.Mutex
 	win   *mygo.Window
@@ -62,11 +69,8 @@ func (p *Diff) Manifest() plugin.Manifest {
 }
 
 func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	if err := ctx.Err(); err != nil {
-		return nil
-	}
-	query := strings.ToLower(strings.TrimSpace(request.Query))
-	if query != "diff" && query != strings.ToLower(diffLocales.DiffName()) {
+	query := strings.ToLower(request.Query)
+	if _, ok := searchKeywords[query]; !ok && query != strings.ToLower(diffLocales.DiffName()) {
 		return nil
 	}
 	return []plugin.Result{{

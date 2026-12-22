@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const inputDebounceDelay = 100 * time.Millisecond
+const inputDebounceDelay = 150 * time.Millisecond
 
 type pluginInfo struct {
 	plugin   plugin.Plugin

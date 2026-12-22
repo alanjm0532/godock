@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/egoist/mygo"
 )
 
@@ -12,12 +13,20 @@ func filter(apps []mygo.InstalledApp, query string) []rankedApp {
 	q := strings.ToLower(query)
 	found := make([]rankedApp, 0, len(apps))
 	for _, app := range apps {
+		if isSelf(app) {
+			continue
+		}
 		if r := rank(strings.ToLower(app.Name), q); r >= 0 {
 			found = append(found, rankedApp{app: app, rank: r})
 		}
 	}
 	slices.SortStableFunc(found, func(a, b rankedApp) int { return cmp.Compare(a.rank, b.rank) })
 	return found
+}
+
+func isSelf(app mygo.InstalledApp) bool {
+	id := strings.TrimSuffix(strings.ToLower(app.ID), ".desktop")
+	return id == strings.ToLower(constants.AppIdentifier) || strings.EqualFold(app.Name, constants.AppName)
 }
 
 func rank(name, query string) int {

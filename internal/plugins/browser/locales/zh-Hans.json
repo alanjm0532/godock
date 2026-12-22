@@ -1,0 +1,23 @@
+{
+  "@@locale": "zh-Hans",
+  "browserName": "浏览器",
+  "browserDescription": "打开网址并搜索网页",
+  "openURL": "打开网址",
+  "searchWeb": "搜索网页",
+  "open": "打开",
+  "search": "搜索",
+  "google": "谷歌",
+  "bing": "必应",
+  "gpt": "GPT",
+  "baidu": "百度",
+  "browserSettingsDescription": "选择默认搜索引擎，并管理此插件可用的搜索引擎。",
+  "defaultSearchEngine": "默认搜索引擎",
+  "defaultSearchEngineDescription": "非网址搜索会使用此搜索引擎打开。",
+  "searchEngines": "搜索引擎",
+  "addSearchEngine": "添加搜索引擎",
+  "remove": "移除",
+  "engineName": "名称",
+  "engineTemplate": "搜索网址模板",
+  "engineTemplatePlaceholder": "https://example.com/search?q=%s",
+  "customSearchEngine": "自定义搜索引擎"
+}

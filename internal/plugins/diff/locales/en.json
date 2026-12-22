@@ -1,0 +1,43 @@
+{
+  "@@locale": "en",
+  "diffName": "Diff",
+  "@diffName": {
+    "description": "Name of the text comparison plugin."
+  },
+  "diffDescription": "Compare two texts side by side",
+  "@diffDescription": {
+    "description": "Description of the built-in text comparison plugin."
+  },
+  "open": "Open",
+  "@open": {
+    "description": "Primary action for a diff result."
+  },
+  "original": "Original",
+  "@original": {
+    "description": "Label for the original side of the comparison."
+  },
+  "compare": "Compare",
+  "@compare": {
+    "description": "Label for the comparison side."
+  },
+  "initialOriginal": "This is the original text.",
+  "@initialOriginal": {
+    "description": "Initial one-line content in the original editor."
+  },
+  "initialCompare": "This is the original text.\nThis is the compared text.",
+  "@initialCompare": {
+    "description": "Initial two-line content in the comparison editor."
+  },
+  "diffViewerLabel": "Text differences",
+  "@diffViewerLabel": {
+    "description": "Accessibility label for the diff viewer."
+  },
+  "diffViewerTitle": "Diff Viewer",
+  "@diffViewerTitle": {
+    "description": "Window title for the diff viewer."
+  },
+  "editHint": "edit either side; change markers update as you type",
+  "@editHint": {
+    "description": "Hint shown below the diff viewer."
+  }
+}

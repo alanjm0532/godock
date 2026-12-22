@@ -1,0 +1,13 @@
+{
+  "@@locale": "zh-Hans",
+  "diffName": "比较",
+  "diffDescription": "并排比较两段文本",
+  "open": "打开",
+  "original": "原始",
+  "compare": "对比",
+  "initialOriginal": "这是原始内容",
+  "initialCompare": "这是原始内容\n这是对比后的内容",
+  "diffViewerLabel": "文本差异",
+  "diffViewerTitle": "差异查看器",
+  "editHint": "两侧都可以编辑，差异标记会实时更新"
+}

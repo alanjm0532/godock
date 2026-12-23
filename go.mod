@@ -9,8 +9,8 @@ require (
 	github.com/egoist/mygo v1.0.0-beta.14
 	github.com/expr-lang/expr v1.18.2
 	github.com/google/uuid v1.6.0
-	golang.org/x/sys v0.51.0
 	go.uber.org/zap v1.28.0
+	golang.org/x/sys v0.51.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 	modernc.org/sqlite v1.64.0
 )

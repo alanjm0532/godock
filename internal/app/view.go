@@ -5,7 +5,6 @@ import (
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
-	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,8 +33,6 @@ func (l *App) view() {
 	ui.Shortcut(0, ui.KeyDown, func() { l.move(1) })
 	ui.Shortcut(0, ui.KeyUp, func() { l.move(-1) })
 	ui.Shortcut(0, ui.KeyEnter, l.open)
-	ui.Shortcut(ui.Cmd, ui.KeyQ, mygo.App.Quit)
-
 	ui.Column().Style(appstyle.Page).Children(func() {
 		ui.Row().Style(appstyle.Search).Children(func() {
 			ui.Icon(appstyle.SearchIcon).Style(appstyle.Glass)

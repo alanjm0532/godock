@@ -1,0 +1,16 @@
+{
+  "@@locale": "zh-Hans",
+  "jsonName": "JSON 格式化",
+  "jsonDescription": "格式化和压缩 JSON",
+  "formatJSON": "格式化 JSON",
+  "jsonViewerTitle": "JSON 格式化",
+  "jsonEditorLabel": "JSON 编辑器",
+  "reformat": "重新格式化",
+  "collapseAll": "折叠全部",
+  "expandAll": "展开全部",
+  "copyCompact": "压缩 JSON 并复制",
+  "copyEscaped": "压缩转义 JSON 并复制",
+  "copied": "已复制",
+  "copyFailed": "复制 JSON 失败",
+  "invalidJSON": "JSON 格式无效"
+}

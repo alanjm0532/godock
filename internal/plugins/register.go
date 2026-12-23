@@ -7,21 +7,24 @@ import (
 	browserplugin "github.com/alanjm0532/godock/internal/plugins/browser"
 	calculatorplugin "github.com/alanjm0532/godock/internal/plugins/calculator"
 	diffplugin "github.com/alanjm0532/godock/internal/plugins/diff"
+	jsonformatterplugin "github.com/alanjm0532/godock/internal/plugins/jsonformatter"
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
+	"github.com/alanjm0532/godock/pkg/plugin"
 )
 
-// RegisterBuiltins registers first-party plugins during application startup.
+var builtinPluginFactories = []func() plugin.Plugin{
+	func() plugin.Plugin { return diffplugin.New() },
+	func() plugin.Plugin { return browserplugin.New() },
+	func() plugin.Plugin { return calculatorplugin.New() },
+	func() plugin.Plugin { return jsonformatterplugin.New() },
+	func() plugin.Plugin { return launcherplugin.New() },
+}
+
 func RegisterBuiltins(registry *app.Registry) {
-	if err := registry.Register(diffplugin.New()); err != nil {
-		log.Printf("register diff plugin: %v", err)
-	}
-	if err := registry.Register(browserplugin.New()); err != nil {
-		log.Printf("register browser plugin: %v", err)
-	}
-	if err := registry.Register(calculatorplugin.New()); err != nil {
-		log.Printf("register calculator plugin: %v", err)
-	}
-	if err := registry.Register(launcherplugin.New()); err != nil {
-		log.Printf("register launcher plugin: %v", err)
+	for _, factory := range builtinPluginFactories {
+		p := factory()
+		if err := registry.Register(p); err != nil {
+			log.Printf("register plugin %s: %v", p.Manifest().ID, err)
+		}
 	}
 }

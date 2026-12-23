@@ -23,6 +23,7 @@ type recentFilePayload struct {
 }
 
 const recentFileDisplayLimit = 3
+const recentFileLoadLimit = 20
 
 var recentFileIndexes = [...]int{4, 9, 10}
 

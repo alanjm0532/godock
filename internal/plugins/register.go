@@ -10,7 +10,6 @@ import (
 	jsonformatterplugin "github.com/alanjm0532/godock/internal/plugins/jsonformatter"
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
 	recentfilesplugin "github.com/alanjm0532/godock/internal/plugins/recentfiles"
-	requestplugin "github.com/alanjm0532/godock/internal/plugins/request"
 	"github.com/alanjm0532/godock/pkg/plugin"
 )
 
@@ -19,7 +18,6 @@ var builtinPluginFactories = []func() plugin.Plugin{
 	func() plugin.Plugin { return browserplugin.New() },
 	func() plugin.Plugin { return calculatorplugin.New() },
 	func() plugin.Plugin { return jsonformatterplugin.New() },
-	func() plugin.Plugin { return requestplugin.New() },
 	func() plugin.Plugin { return launcherplugin.New() },
 	func() plugin.Plugin { return recentfilesplugin.New() },
 }

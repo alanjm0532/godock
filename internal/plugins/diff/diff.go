@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	manifestPriority = 100
+	manifestPriority = 200
 )
 
 var searchKeywords = map[string]struct{}{

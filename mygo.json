@@ -1,7 +1,7 @@
 {
   "name": "GoDock",
   "identifier": "com.alanjm0532.godock",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "out": "build",
   "updates": {
     "publicKey": "rPtPe05lNbHs4yZqOxmTYtqjqGM12IIyJ13TzhrJnXY=",

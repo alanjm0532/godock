@@ -23,7 +23,7 @@ var (
 	List          = s.Of(s.Grow(1), s.Padding(6), s.Background(s.Transparent))
 	Empty         = s.Of(s.Position(s.Absolute), s.Top(6), s.Left(6), s.Padding(16), s.TextColor(s.Palette.TextMuted))
 	Footer        = s.Of(s.Direction(s.Horizontal), s.Padding(8, 16), s.Gap(16))
-	FooterActions = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(6))
+	FooterActions = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(4))
 	Hint          = s.Of(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 	HintExpanded  = s.Of(Hint, s.Grow(1))
 	FooterButton  = s.Of(s.Width(24), s.Height(24), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))

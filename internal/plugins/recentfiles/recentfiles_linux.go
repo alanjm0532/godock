@@ -38,7 +38,7 @@ func loadRecentFiles() []recentFile {
 	if err != nil {
 		return nil
 	}
-	data, err := os.ReadFile(filepath.Join(home, ".local", "share", "recently-used.xbel"))
+	data, err := os.ReadFile(filepath.Join(home, ".local", "share", "recently-used.xbel")) //nolint:gosec // The path is fixed under the current user's home directory.
 	if err != nil {
 		return nil
 	}
@@ -93,10 +93,7 @@ func appendBookmarks(entries *[]parsedRecentFile, bookmarks []xbelBookmark) {
 		if visited.IsZero() {
 			visited = parseXBELTime(bookmark.Added)
 		}
-		*entries = append(*entries, parsedRecentFile{
-			recentFile: recentFile{Path: path, Name: filepath.Base(path)},
-			visited:    visited,
-		})
+		*entries = append(*entries, parsedRecentFile{recentFile{Path: path, Name: filepath.Base(path)}, visited})
 	}
 }
 

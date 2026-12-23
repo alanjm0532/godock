@@ -142,9 +142,7 @@ func (p *Launcher) StartSettingsTimer(save func()) {
 	done := make(chan struct{})
 	p.ticker = ticker
 	p.done = done
-	p.wait.Add(1)
-	go func() {
-		defer p.wait.Done()
+	p.wait.Go(func() {
 		for {
 			select {
 			case <-ticker.C:
@@ -153,7 +151,7 @@ func (p *Launcher) StartSettingsTimer(save func()) {
 				return
 			}
 		}
-	}()
+	})
 }
 
 func (p *Launcher) StopSettingsTimer() {

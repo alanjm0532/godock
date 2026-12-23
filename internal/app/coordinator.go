@@ -127,7 +127,9 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	}
 
 	all := make([]plugin.Result, 0)
+	priorities := make(map[string]int, len(plugins))
 	for i, pluginResults := range results {
+		priorities[plugins[i].manifest.ID] = plugins[i].manifest.Priority
 		for _, result := range pluginResults {
 			if result.UniqueKey == "" {
 				continue
@@ -137,7 +139,10 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 		}
 	}
 	slices.SortStableFunc(all, func(a, b plugin.Result) int {
-		return cmp.Compare(b.Score, a.Score)
+		if indexOrder := cmp.Compare(a.Index, b.Index); indexOrder != 0 {
+			return indexOrder
+		}
+		return cmp.Compare(priorities[b.PluginID], priorities[a.PluginID])
 	})
 
 	c.mu.Lock()

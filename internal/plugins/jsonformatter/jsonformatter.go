@@ -19,7 +19,6 @@ import (
 
 const (
 	manifestPriority = 180
-	resultScore      = 1000
 	windowWidth      = 1000
 	windowHeight     = 700
 )
@@ -74,7 +73,7 @@ func (p *JSONFormatter) result(query, text string) []plugin.Result {
 			Subtitle: query,
 			Icon:     icon(),
 		},
-		Score:      plugin.ScoreWithPriority(resultScore, p.Manifest().Priority),
+		Index:      0,
 		Executable: true,
 		Payload:    jsonPayload{Text: text},
 	}}

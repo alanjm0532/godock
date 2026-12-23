@@ -68,10 +68,9 @@ func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []p
 	if request.Limit > 0 && len(results) > request.Limit {
 		results = results[:request.Limit]
 	}
-	priority := p.Manifest().Priority
 	output := make([]plugin.Result, 0, len(results))
 	for _, ranked := range results {
-		output = append(output, toResult(ranked, priority))
+		output = append(output, toResult(ranked))
 	}
 	return output
 }
@@ -188,7 +187,7 @@ type rankedApp struct {
 	rank int
 }
 
-func toResult(app rankedApp, priority int) plugin.Result {
+func toResult(app rankedApp) plugin.Result {
 	return plugin.Result{
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
@@ -198,7 +197,7 @@ func toResult(app rankedApp, priority int) plugin.Result {
 			Subtitle: where(app.app),
 			Icon:     plugin.SystemIcon(app.app.Path),
 		},
-		Score:      plugin.ScoreWithPriority(1-float64(app.rank)*0.2, priority),
+		Index:      app.rank,
 		Executable: true,
 		Payload: launcherPayload{
 			Path: app.app.Path,

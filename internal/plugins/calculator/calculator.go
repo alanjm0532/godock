@@ -4,7 +4,6 @@ package calculator
 import (
 	"context"
 	"fmt"
-	"math"
 	"strconv"
 
 	"github.com/expr-lang/expr"
@@ -48,8 +47,6 @@ func (p *Calculator) Search(ctx context.Context, request plugin.SearchRequest) [
 		//nolint:nilerr // an invalid expression is not a plugin failure
 		return nil
 	}
-	priority := p.Manifest().Priority
-
 	return []plugin.Result{{
 		ID:        expression,
 		UniqueKey: expression,
@@ -58,7 +55,7 @@ func (p *Calculator) Search(ctx context.Context, request plugin.SearchRequest) [
 			Title: expression + " = " + strconv.FormatFloat(value, 'g', -1, 64),
 			Icon:  icon(),
 		},
-		Score: plugin.ScoreWithPriority(calculatorScore(value), priority),
+		Index: 0,
 	}}
 }
 
@@ -118,11 +115,4 @@ func formatNumber(result any) (float64, error) {
 	default:
 		return 0, fmt.Errorf("unsupported calculator result type: %T", result)
 	}
-}
-
-func calculatorScore(value float64) float64 {
-	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return -100
-	}
-	return 100
 }

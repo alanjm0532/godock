@@ -16,7 +16,6 @@ import (
 
 const (
 	manifestPriority = 100
-	resultScore      = 1000
 )
 
 var searchKeywords = map[string]struct{}{
@@ -82,7 +81,7 @@ func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 			Title: diffLocales.DiffName(),
 			Icon:  icon(),
 		},
-		Score:      plugin.ScoreWithPriority(resultScore, p.Manifest().Priority),
+		Index:      0,
 		Executable: true,
 	}}
 }

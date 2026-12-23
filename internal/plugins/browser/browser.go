@@ -130,7 +130,7 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 		UniqueKey:  destination,
 		PluginID:   "browser",
 		Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
-		Score:      plugin.ScoreWithPriority(1, p.Manifest().Priority),
+		Index:      0,
 		Executable: true,
 		Payload:    browserPayload{URL: destination},
 	}}

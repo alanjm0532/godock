@@ -9,6 +9,7 @@ import (
 	diffplugin "github.com/alanjm0532/godock/internal/plugins/diff"
 	jsonformatterplugin "github.com/alanjm0532/godock/internal/plugins/jsonformatter"
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
+	recentfilesplugin "github.com/alanjm0532/godock/internal/plugins/recentfiles"
 	"github.com/alanjm0532/godock/pkg/plugin"
 )
 
@@ -18,6 +19,7 @@ var builtinPluginFactories = []func() plugin.Plugin{
 	func() plugin.Plugin { return calculatorplugin.New() },
 	func() plugin.Plugin { return jsonformatterplugin.New() },
 	func() plugin.Plugin { return launcherplugin.New() },
+	func() plugin.Plugin { return recentfilesplugin.New() },
 }
 
 func RegisterBuiltins(registry *app.Registry) {

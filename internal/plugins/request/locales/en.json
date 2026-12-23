@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "requestName": "Request",
+  "requestDescription": "Send HTTP requests from URLs and curl commands",
+  "requestWindowTitle": "HTTP Request",
+  "method": "Method",
+  "url": "URL",
+  "headers": "Headers",
+  "headersPlaceholder": "One header per line, for example Authorization: Bearer token",
+  "body": "Body",
+  "bodyPlaceholder": "Request body",
+  "send": "Send",
+  "response": "Response",
+  "ready": "Ready",
+  "sending": "Sending...",
+  "responseStatus": "Status {status} · {duration}",
+  "requestFailed": "Request failed: {err}",
+  "invalidHeaders": "Invalid header: {value}",
+  "invalidRequest": "The request URL is invalid"
+}

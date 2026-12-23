@@ -139,27 +139,11 @@ func (l *App) savePluginSettings(p pluginapi.Plugin) {
 
 func (l *App) registerInitialShortcut() {
 	requested := l.settings.shortcut.Peek().Accelerator()
-	candidates := []string{requested}
-	if requested == constants.ToggleShortcut {
-		candidates = append(candidates, constants.ToggleShortcutFallback)
+	if err := mygo.GlobalShortcut.Register(requested, l.toggle); err != nil {
+		log.Printf("shortcut %s: %v", requested, err)
+		return
 	}
-	for _, cut := range candidates {
-		if cut == "" {
-			continue
-		}
-		if err := mygo.GlobalShortcut.Register(cut, l.toggle); err == nil {
-			l.shortcut = cut
-			if cut != requested {
-				if fallback, parseErr := ui.ParseKeyShortcut(cut); parseErr == nil {
-					l.settings.shortcut.Set(fallback)
-					l.saveMainSettings()
-				}
-			}
-			return
-		} else {
-			log.Printf("shortcut %s: %v", cut, err)
-		}
-	}
+	l.shortcut = requested
 }
 
 func (l *App) updateShortcut() {

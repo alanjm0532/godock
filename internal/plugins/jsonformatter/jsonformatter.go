@@ -71,6 +71,7 @@ func (p *JSONFormatter) result(query, text string) []plugin.Result {
 			Mode:     plugin.DisplayModeSingleLine,
 			Title:    jsonLocales.FormatJSON(),
 			Subtitle: query,
+			Icon:     icon(),
 		},
 		Score:      plugin.ScoreWithPriority(resultScore, p.Manifest().Priority),
 		Executable: true,

@@ -151,11 +151,10 @@ func buildDestination(query string) (string, bool) {
 	if parsed, err := url.Parse(query); err == nil && parsed.Host != "" {
 		return query, true
 	}
-	// Add a scheme only for validation. Keep the user's original input so the
-	// system browser can resolve it.
+	// Desktop URI handlers require a scheme for bare domains.
 	parsed, err := url.Parse("https://" + query)
 	if err == nil && parsed.Host != "" && strings.Contains(parsed.Hostname(), ".") {
-		return query, true
+		return parsed.String(), true
 	}
 	return "", false
 }
@@ -359,7 +358,7 @@ func (p *Browser) updateEngine(id, name, template string) {
 func (p *Browser) addEngine() {
 	p.mu.Lock()
 	id := "custom-" + uuid.NewString()
-	engine := Engine{ID: id, Name: browserLocales.CustomSearchEngine(), Template: "https://example.com/search?q=%s"}
+	engine := Engine{ID: id, Name: browserLocales.CustomSearchEngine(), Template: "https://www.google.com/search?q=%s"}
 	p.engines = append(p.engines, engine)
 	engines := append([]Engine(nil), p.engines...)
 	p.mu.Unlock()

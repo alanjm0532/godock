@@ -36,7 +36,7 @@
   "@engineName": { "description": "Label and placeholder for a search engine name." },
   "engineTemplate": "Search URL template",
   "@engineTemplate": { "description": "Label for a search URL template." },
-  "engineTemplatePlaceholder": "https://example.com/search?q=%s",
+  "engineTemplatePlaceholder": "https://www.google.com/search?q=%s",
   "@engineTemplatePlaceholder": { "description": "Placeholder showing the search URL template format." },
   "customSearchEngine": "Custom search engine",
   "@customSearchEngine": { "description": "Default name for a newly added custom engine." }

@@ -69,8 +69,8 @@ func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []p
 		results = results[:request.Limit]
 	}
 	output := make([]plugin.Result, 0, len(results))
-	for _, ranked := range results {
-		output = append(output, toResult(ranked))
+	for index, ranked := range results {
+		output = append(output, toResult(ranked, index))
 	}
 	return output
 }
@@ -187,7 +187,7 @@ type rankedApp struct {
 	rank int
 }
 
-func toResult(app rankedApp) plugin.Result {
+func toResult(app rankedApp, index int) plugin.Result {
 	return plugin.Result{
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
@@ -197,7 +197,7 @@ func toResult(app rankedApp) plugin.Result {
 			Subtitle: where(app.app),
 			Icon:     plugin.SystemIcon(app.app.Path),
 		},
-		Index:      app.rank,
+		Index:      index,
 		Executable: true,
 		Payload: launcherPayload{
 			Path: app.app.Path,

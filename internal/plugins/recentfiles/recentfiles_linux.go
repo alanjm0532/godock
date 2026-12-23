@@ -33,8 +33,6 @@ type parsedRecentFile struct {
 	visited time.Time
 }
 
-const recentFileLoadLimit = 20
-
 func loadRecentFiles() []recentFile {
 	home, err := os.UserHomeDir()
 	if err != nil {

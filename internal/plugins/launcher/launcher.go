@@ -3,7 +3,9 @@ package launcher
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -24,8 +26,18 @@ type launcherPayload struct {
 type Launcher struct {
 	mu       sync.Mutex
 	apps     []mygo.InstalledApp
+	recent   []string
+	saved    []string
 	loadedAt time.Time
 	loading  chan struct{}
+	ticker   *time.Ticker
+	done     chan struct{}
+	wait     sync.WaitGroup
+	save     func()
+}
+
+type launcherSettings struct {
+	Recent []string `json:"recent"`
 }
 
 func New() *Launcher { return &Launcher{} }
@@ -46,7 +58,13 @@ func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []p
 	if err != nil {
 		return nil
 	}
-	results := filter(apps, request.Query)
+	p.mu.Lock()
+	recent := append([]string(nil), p.recent...)
+	p.mu.Unlock()
+	results := filter(apps, request.Query, recent)
+	if request.Query == "" && len(results) > 10 {
+		results = results[:10]
+	}
 	if request.Limit > 0 && len(results) > request.Limit {
 		results = results[:request.Limit]
 	}
@@ -72,7 +90,97 @@ func (p *Launcher) Execute(ctx context.Context, request plugin.ExecuteRequest) e
 	}
 	name := payload.Name
 	id := payload.ID
-	return mygo.Shell.LaunchApp(mygo.InstalledApp{Path: path, Name: name, ID: id})
+	if err := mygo.Shell.LaunchApp(mygo.InstalledApp{Path: path, Name: name, ID: id}); err != nil {
+		return err
+	}
+	p.recordRecent(path)
+	return nil
+}
+
+func (p *Launcher) recordRecent(path string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	updated := []string{path}
+	for _, recentPath := range p.recent {
+		if recentPath != path {
+			updated = append(updated, recentPath)
+		}
+	}
+	if len(updated) > 10 {
+		updated = updated[:10]
+	}
+	p.recent = updated
+}
+
+func (p *Launcher) LoadSettings(raw json.RawMessage) error {
+	var settings launcherSettings
+	if err := json.Unmarshal(raw, &settings); err != nil {
+		return err
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.recent = append([]string(nil), settings.Recent...)
+	if len(p.recent) > 10 {
+		p.recent = p.recent[:10]
+	}
+	p.saved = append([]string(nil), p.recent...)
+	return nil
+}
+
+func (p *Launcher) SettingsData() (any, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	recent := append([]string(nil), p.recent...)
+	if len(recent) > 10 {
+		recent = recent[:10]
+	}
+	return launcherSettings{Recent: recent}, nil
+}
+
+func (p *Launcher) StartSettingsTimer(save func()) {
+	p.save = save
+	ticker := time.NewTicker(time.Minute)
+	done := make(chan struct{})
+	p.ticker = ticker
+	p.done = done
+	p.wait.Add(1)
+	go func() {
+		defer p.wait.Done()
+		for {
+			select {
+			case <-ticker.C:
+				p.saveIfChanged()
+			case <-done:
+				return
+			}
+		}
+	}()
+}
+
+func (p *Launcher) StopSettingsTimer() {
+	if p.ticker == nil {
+		return
+	}
+	p.ticker.Stop()
+	close(p.done)
+	p.wait.Wait()
+	p.ticker = nil
+	p.done = nil
+	p.saveIfChanged()
+}
+
+func (p *Launcher) saveIfChanged() {
+	p.mu.Lock()
+	recent := append([]string(nil), p.recent...)
+	saved := append([]string(nil), p.saved...)
+	p.mu.Unlock()
+	if slices.Equal(recent, saved) {
+		return
+	}
+	p.save()
+	p.mu.Lock()
+	p.saved = recent
+	p.mu.Unlock()
 }
 
 type rankedApp struct {

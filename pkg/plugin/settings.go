@@ -26,3 +26,9 @@ type SettingsView interface {
 type SettingsSaver interface {
 	SettingsData() (any, error)
 }
+
+// SettingsTimer lets a plugin schedule its own settings persistence.
+type SettingsTimer interface {
+	StartSettingsTimer(func())
+	StopSettingsTimer()
+}

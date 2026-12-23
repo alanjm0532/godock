@@ -112,6 +112,7 @@ func (l *App) Ready() {
 	})
 	l.panel.OnBlur(l.panel.Hide)
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
+		l.stopPluginSettingsTimers()
 		l.coordinator.Close()
 		if err := l.store.Close(); err != nil {
 			log.Printf("close settings database: %v", err)
@@ -120,15 +121,43 @@ func (l *App) Ready() {
 	mygo.App.OnLocaleChanged(func(string) { l.coordinator.Search(l.query.Peek()) })
 
 	l.registerInitialShortcut()
+	l.startPluginSettingsTimers()
 	l.setUpTray()
 	if !mygo.App.WasOpenedAtLogin() {
 		l.Show()
 	}
 }
 
+func (l *App) startPluginSettingsTimers() {
+	for _, p := range l.registry.Plugins() {
+		timer, ok := p.(pluginapi.SettingsTimer)
+		if !ok {
+			continue
+		}
+		plugin := p
+		timer.StartSettingsTimer(func() { l.savePluginSettings(plugin) })
+	}
+}
+
+func (l *App) stopPluginSettingsTimers() {
+	for _, p := range l.registry.Plugins() {
+		timer, ok := p.(pluginapi.SettingsTimer)
+		if !ok {
+			continue
+		}
+		timer.StopSettingsTimer()
+	}
+}
+
 func (l *App) applyResults(results []pluginapi.Result) {
 	update := func() {
 		l.results.Set(results)
+		if len(results) > 0 {
+			l.chosen.Set(resultKey(results[0]))
+			if l.list != nil {
+				l.list.ScrollTo(0, 0)
+			}
+		}
 	}
 	if l.panel == nil {
 		update()

@@ -29,29 +29,18 @@ type Diff struct {
 	mu    sync.Mutex
 	win   *mygo.Window
 	state *editor.DiffState
-	left  *editor.State
-	right *editor.State
 }
 
 func New() *Diff {
 	oldBuffer := editor.NewBuffer(diffLocales.InitialOriginal())
 	newBuffer := editor.NewBuffer(diffLocales.InitialCompare())
-	theme := editor.DefaultTheme(ui.LightTheme())
 	return &Diff{
-		state: &editor.DiffState{Old: oldBuffer, New: newBuffer},
-		left: &editor.State{
-			Buffer:       oldBuffer,
-			DiffBase:     newBuffer,
-			ReadOnly:     false,
-			ChangeColumn: true,
-			Theme:        theme,
-		},
-		right: &editor.State{
-			Buffer:       newBuffer,
-			DiffBase:     oldBuffer,
-			ReadOnly:     false,
-			ChangeColumn: true,
-			Theme:        theme,
+		state: &editor.DiffState{
+			Old:              oldBuffer,
+			New:              newBuffer,
+			Layout:           editor.DiffSplit,
+			Editable:         true,
+			EditableOriginal: true,
 		},
 	}
 }
@@ -124,16 +113,11 @@ func (p *Diff) openWindow() {
 
 func (p *Diff) view() {
 	ui.Column().Style(diffPageStyle).Children(func() {
-		ui.Row().Style(diffEditorsStyle).Children(func() {
-			ui.Column().Style(diffPaneStyle).Children(func() {
-				ui.Text(diffLocales.Original()).Style(diffLabelStyle)
-				editor.View(p.left).Style(diffEditorStyle).Label(diffLocales.Original()).Focus()
-			})
-			ui.Column().Style(diffPaneStyle).Children(func() {
-				ui.Text(diffLocales.Compare()).Style(diffLabelStyle)
-				editor.View(p.right).Style(diffEditorStyle).Label(diffLocales.Compare()).Focus()
-			})
+		ui.Row().Style(diffLabelsStyle).Children(func() {
+			ui.Text(diffLocales.Original()).Style(diffLabelStyle)
+			ui.Text(diffLocales.Compare()).Style(diffLabelStyle)
 		})
+		editor.DiffView(p.state).Style(diffViewerStyle)
 		ui.Text(func() string {
 			added, deleted := p.state.Stats()
 			return fmt.Sprintf("+%d −%d · %s", added, deleted, diffLocales.EditHint())

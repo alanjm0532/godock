@@ -78,9 +78,9 @@ func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 		UniqueKey: "open",
 		PluginID:  "diff",
 		Display: plugin.Display{
-			Mode:     plugin.DisplayModeTwoLine,
-			Title:    diffLocales.DiffName(),
-			Subtitle: diffLocales.DiffDescription(),
+			Mode:  plugin.DisplayModeSingleLine,
+			Title: diffLocales.DiffName(),
+			Icon:  icon(),
 		},
 		Score:      plugin.ScoreWithPriority(resultScore, p.Manifest().Priority),
 		Executable: true,

@@ -93,6 +93,17 @@ func (p *Diff) Execute(ctx context.Context, request plugin.ExecuteRequest) error
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.openWindow()
+	return nil
+}
+
+func (p *Diff) OpenWindow() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.openWindow()
+}
+
+func (p *Diff) openWindow() {
 	if p.win == nil {
 		p.win = mygo.NewWindow(mygo.WindowOptions{
 			Title:           diffLocales.DiffViewerTitle(),
@@ -110,7 +121,6 @@ func (p *Diff) Execute(ctx context.Context, request plugin.ExecuteRequest) error
 		})
 	}
 	p.win.Show()
-	return nil
 }
 
 func (p *Diff) view() {

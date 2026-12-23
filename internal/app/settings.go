@@ -291,7 +291,14 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 	ui.Column().Style(appstyle.SettingsPluginSection).Children(func() {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-				ui.Text(manifest.Name).Style(appstyle.SettingsLabel)
+				ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
+					ui.Text(manifest.Name).Style(appstyle.SettingsLabel)
+					if opener, ok := p.(pluginapi.WindowOpener); ok {
+						ui.Button("").Children(func() {
+							ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsWindowIcon)
+						}).Style(appstyle.SettingsWindowButton).Label(manifest.Name).OnClick(opener.OpenWindow)
+					}
+				})
 				ui.Text(manifest.Description).Style(appstyle.SettingsDescription)
 			})
 			ui.Switch(enabled, "").Label(manifest.Name).OnChange(func() {

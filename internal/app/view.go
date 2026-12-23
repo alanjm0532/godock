@@ -9,8 +9,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-var searchIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`))
-
 func (l *App) view() {
 	c := ui.Current()
 	ui.WatchFunc(l.query.Get, func(query, _ string) {
@@ -40,7 +38,7 @@ func (l *App) view() {
 
 	ui.Column().Style(appstyle.Page).Children(func() {
 		ui.Row().Style(appstyle.Search).Children(func() {
-			ui.Icon(searchIcon).Style(appstyle.Glass)
+			ui.Icon(appstyle.SearchIcon).Style(appstyle.Glass)
 			l.input = ui.TextInput(l.query).Placeholder(locales.SearchPlaceholder).OnSubmit(l.open).
 				Label(locales.SearchPlaceholder).Style(appstyle.Input)
 		})

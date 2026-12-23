@@ -122,7 +122,7 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 	title := browserLocales.OpenURL() + " " + query
 	icon := plugin.DataIcon(browserIcon)
 	if !direct {
-		title = engine.Name + browserLocales.Search() + " " + query
+		title = p.engineName(engine.ID) + browserLocales.Search() + " " + query
 		icon = iconForEngine(engine)
 	}
 	return []plugin.Result{{
@@ -242,10 +242,10 @@ func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
 	sel.Popup(func(panel ui.Element) {
 		panel.Style(appstyle.SettingsEnginePopup)
 		for _, engine := range p.engineSignal.Peek() {
-			item := sel.Item(engine.ID).Label(engine.Name).Style(appstyle.SettingsEngineOption)
+			item := sel.Item(engine.ID).Label(func() string { return p.engineName(engine.ID) }).Style(appstyle.SettingsEngineOption)
 			item.Children(func() {
 				ui.Image(p.settingBitmap(engine)).Style(appstyle.SettingsEngineIcon)
-				ui.Text(engine.Name)
+				ui.Text(func() string { return p.engineName(engine.ID) })
 			})
 		}
 	})
@@ -280,6 +280,18 @@ func (p *Browser) engineName(id string) string {
 	defer p.mu.RUnlock()
 	for _, engine := range p.engines {
 		if engine.ID == id {
+			if engine.BuiltIn {
+				switch engine.ID {
+				case "google":
+					return browserLocales.Google()
+				case "bing":
+					return browserLocales.Bing()
+				case "gpt":
+					return browserLocales.GPT()
+				case "baidu":
+					return browserLocales.Baidu()
+				}
+			}
 			return engine.Name
 		}
 	}

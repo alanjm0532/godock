@@ -242,6 +242,86 @@ func (msgs Messages) GeneralSettingsDescription() string {
 	return Catalog.Format(msgs.locale, "generalSettingsDescription", nil)
 }
 
+// Language says "Language"
+// in the language the app shows.
+//
+// Label for the application language setting.
+func Language() string {
+	return Catalog.Say("language", nil)
+}
+
+// Language says "Language"
+// in the language of msgs.
+//
+// Label for the application language setting.
+func (msgs Messages) Language() string {
+	return Catalog.Format(msgs.locale, "language", nil)
+}
+
+// LanguageDescription says "Choose the language used by GoDock."
+// in the language the app shows.
+//
+// Description for the application language setting.
+func LanguageDescription() string {
+	return Catalog.Say("languageDescription", nil)
+}
+
+// LanguageDescription says "Choose the language used by GoDock."
+// in the language of msgs.
+//
+// Description for the application language setting.
+func (msgs Messages) LanguageDescription() string {
+	return Catalog.Format(msgs.locale, "languageDescription", nil)
+}
+
+// LanguageSystem says "System Default"
+// in the language the app shows.
+//
+// Option to follow the system language.
+func LanguageSystem() string {
+	return Catalog.Say("languageSystem", nil)
+}
+
+// LanguageSystem says "System Default"
+// in the language of msgs.
+//
+// Option to follow the system language.
+func (msgs Messages) LanguageSystem() string {
+	return Catalog.Format(msgs.locale, "languageSystem", nil)
+}
+
+// LanguageEnglish says "English"
+// in the language the app shows.
+//
+// English language option.
+func LanguageEnglish() string {
+	return Catalog.Say("languageEnglish", nil)
+}
+
+// LanguageEnglish says "English"
+// in the language of msgs.
+//
+// English language option.
+func (msgs Messages) LanguageEnglish() string {
+	return Catalog.Format(msgs.locale, "languageEnglish", nil)
+}
+
+// LanguageChinese says "简体中文"
+// in the language the app shows.
+//
+// Simplified Chinese language option.
+func LanguageChinese() string {
+	return Catalog.Say("languageChinese", nil)
+}
+
+// LanguageChinese says "简体中文"
+// in the language of msgs.
+//
+// Simplified Chinese language option.
+func (msgs Messages) LanguageChinese() string {
+	return Catalog.Format(msgs.locale, "languageChinese", nil)
+}
+
 // OpenAtLoginDescription says "Start GoDock automatically when you sign in."
 // in the language the app shows.
 //

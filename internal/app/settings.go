@@ -20,6 +20,7 @@ import (
 
 type settingsState struct {
 	selected     *ui.Signal[string]
+	language     *ui.Signal[string]
 	openAtLogin  *ui.Signal[bool]
 	shortcut     *ui.Signal[ui.KeyShortcut]
 	pluginEnable map[string]*ui.Signal[bool]
@@ -74,6 +75,7 @@ func (l *App) loadSettings() {
 	}
 	l.settings = &settingsState{
 		selected:     ui.NewSignal("general"),
+		language:     ui.NewSignal(mygo.App.ChosenLocale()),
 		openAtLogin:  ui.NewSignal(mainSetting.OpenAtLogin),
 		shortcut:     ui.NewSignal(shortcut),
 		pluginEnable: make(map[string]*ui.Signal[bool], len(l.registry.Plugins())),
@@ -222,6 +224,23 @@ func (l *App) generalSettings() {
 	ui.Column().Style(appstyle.SettingsGroup).Children(func() {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+				ui.Text(locales.Language()).Style(appstyle.SettingsLabel)
+				ui.Text(locales.LanguageDescription()).Style(appstyle.SettingsDescription)
+			})
+			ui.SelectNamed(l.settings.language, []string{"", "en", "zh-Hans"}, func(value string) string {
+				switch value {
+				case "en":
+					return locales.LanguageEnglish()
+				case "zh-Hans":
+					return locales.LanguageChinese()
+				default:
+					return locales.LanguageSystem()
+				}
+			}).Label(locales.Language()).Style(appstyle.SettingsSelect)
+		})
+		ui.Divider()
+		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.OpenAtLogin()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.OpenAtLoginDescription()).Style(appstyle.SettingsDescription)
 			})
@@ -251,6 +270,12 @@ func (l *App) generalSettings() {
 			})
 			ui.Button(locales.CheckForUpdates()).OnClick(updater.CheckForUpdates)
 		})
+	})
+	ui.Watch(l.settings.language.Get, func(value, _ string) {
+		if value == mygo.App.ChosenLocale() {
+			return
+		}
+		mygo.App.SetLocale(value)
 	})
 }
 

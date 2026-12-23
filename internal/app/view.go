@@ -51,7 +51,15 @@ func (l *App) view() {
 		ui.Divider()
 		ui.Row().Style(appstyle.Footer).Children(func() {
 			ui.Text(func() string { return locales.ShortcutShowHide(util.Keys(l.shortcut)) }).Style(appstyle.HintExpanded)
-			ui.Text(locales.KeyboardHints).Style(appstyle.Hint)
+			ui.Row().Style(appstyle.FooterActions).Children(func() {
+				ui.Text(locales.KeyboardHints).Style(appstyle.Hint)
+				ui.Button("").Children(func() {
+					ui.Icon(appstyle.SettingsIcon).Style(appstyle.FooterIcon)
+				}).Style(appstyle.FooterButton).Label(locales.OpenSettings()).OnClick(func() {
+					l.hide()
+					l.OpenSettings()
+				})
+			})
 		})
 	})
 }

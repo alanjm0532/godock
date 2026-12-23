@@ -15,17 +15,20 @@ const (
 
 // Search page styles.
 var (
-	Page         = s.Of(s.Width(s.Fill), s.Height(s.Fill))
-	Search       = s.Of(s.Direction(s.Horizontal), s.Padding(16, 18), s.Gap(12), s.Align(s.Center))
-	Glass        = s.Of(s.FontSize(20), s.TextColor(s.Palette.TextMuted))
-	Input        = s.Of(s.Grow(1), s.FontSize(22), s.Background(s.Transparent), s.BorderColor(s.Transparent), s.Focused(s.BorderColor(s.Transparent)))
-	ResultsBox   = s.Of(s.Grow(1), s.Height(0))
-	List         = s.Of(s.Grow(1), s.Padding(6), s.Background(s.Transparent))
-	Empty        = s.Of(s.Position(s.Absolute), s.Top(6), s.Left(6), s.Padding(16), s.TextColor(s.Palette.TextMuted))
-	Footer       = s.Of(s.Direction(s.Horizontal), s.Padding(8, 16), s.Gap(16))
-	Hint         = s.Of(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
-	HintExpanded = s.Of(Hint, s.Grow(1))
-	Row          = s.Of(s.Direction(s.Horizontal), s.Padding(6, 10), s.Gap(12), s.Align(s.Center), s.Radius(8), s.Width(s.Fill))
+	Page          = s.Of(s.Width(s.Fill), s.Height(s.Fill))
+	Search        = s.Of(s.Direction(s.Horizontal), s.Padding(16, 18), s.Gap(12), s.Align(s.Center))
+	Glass         = s.Of(s.FontSize(20), s.TextColor(s.Palette.TextMuted))
+	Input         = s.Of(s.Grow(1), s.FontSize(22), s.Background(s.Transparent), s.BorderColor(s.Transparent), s.Focused(s.BorderColor(s.Transparent)))
+	ResultsBox    = s.Of(s.Grow(1), s.Height(0))
+	List          = s.Of(s.Grow(1), s.Padding(6), s.Background(s.Transparent))
+	Empty         = s.Of(s.Position(s.Absolute), s.Top(6), s.Left(6), s.Padding(16), s.TextColor(s.Palette.TextMuted))
+	Footer        = s.Of(s.Direction(s.Horizontal), s.Padding(8, 16), s.Gap(16))
+	FooterActions = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(6))
+	Hint          = s.Of(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+	HintExpanded  = s.Of(Hint, s.Grow(1))
+	FooterButton  = s.Of(s.Width(24), s.Height(24), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	FooterIcon    = s.Of(s.Width(14), s.Height(14), s.TextColor(s.Palette.TextMuted))
+	Row           = s.Of(s.Direction(s.Horizontal), s.Padding(6, 10), s.Gap(12), s.Align(s.Center), s.Radius(8), s.Width(s.Fill))
 	// The chosen row shows the accent whether the list or the search field
 	// has the focus: the field takes the keys.
 	RowChosen = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
@@ -64,6 +67,7 @@ var (
 	SettingsRowText          = s.Of(s.Grow(1), s.Gap(3))
 	SettingsLabel            = s.Of(s.FontSize(14))
 	SettingsDescription      = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+	SettingsSelect           = s.Of(s.Width(190))
 )
 
 // RootBackground leaves the root transparent while native vibrancy is active.

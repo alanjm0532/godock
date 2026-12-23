@@ -58,6 +58,26 @@
   "@generalSettingsDescription": {
     "description": "Description shown on the general settings page."
   },
+  "language": "Language",
+  "@language": {
+    "description": "Label for the application language setting."
+  },
+  "languageDescription": "Choose the language used by GoDock.",
+  "@languageDescription": {
+    "description": "Description for the application language setting."
+  },
+  "languageSystem": "System Default",
+  "@languageSystem": {
+    "description": "Option to follow the system language."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option."
+  },
+  "languageChinese": "简体中文",
+  "@languageChinese": {
+    "description": "Simplified Chinese language option."
+  },
   "openAtLoginDescription": "Start GoDock automatically when you sign in.",
   "@openAtLoginDescription": {
     "description": "Description for the open-at-login setting."

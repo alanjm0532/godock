@@ -1,5 +1,9 @@
 {
   "@@locale": "zh-Hans",
   "calculatorName": "计算器",
-  "calculatorDescription": "计算表达式并显示数值结果"
+  "calculatorDescription": "计算表达式并显示数值结果",
+  "calculatorFormula": "计算公式",
+  "clearHistory": "清空历史",
+  "clearButton": "清除",
+  "calculationError": "计算错误"
 }

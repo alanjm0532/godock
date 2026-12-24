@@ -7,11 +7,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	browserLocales "github.com/alanjm0532/godock/internal/plugins/browser/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -36,6 +39,8 @@ var baiduIcon []byte
 //go:embed assets/browser.png
 var browserIcon []byte
 
+const maxRecentSearches = 100
+
 type Engine struct {
 	ID       string      `json:"id"`
 	Name     string      `json:"name"`
@@ -45,8 +50,9 @@ type Engine struct {
 }
 
 type settings struct {
-	DefaultEngine Engine   `json:"defaultEngine"`
-	Engines       []Engine `json:"engines"`
+	DefaultEngine  Engine   `json:"defaultEngine"`
+	Engines        []Engine `json:"engines"`
+	RecentSearches []string `json:"recentSearches"`
 }
 
 type engineDraft struct {
@@ -54,7 +60,10 @@ type engineDraft struct {
 	template *ui.Signal[string]
 }
 
-type browserPayload struct{ URL string }
+type browserPayload struct {
+	URL   string
+	Query string
+}
 
 func iconForEngine(engine Engine) plugin.Icon {
 	if !engine.Icon.Empty() {
@@ -65,13 +74,20 @@ func iconForEngine(engine Engine) plugin.Icon {
 
 // Plugin opens a URL directly, or opens a search URL using the selected engine.
 type Browser struct {
-	mu            sync.RWMutex
-	engines       []Engine
-	defaultEngine Engine
-	engineSignal  *ui.Signal[[]Engine]
-	defaultSignal *ui.Signal[string]
-	drafts        map[string]*engineDraft
-	settingIcons  map[string]*ui.Bitmap
+	mu             sync.RWMutex
+	engines        []Engine
+	defaultEngine  Engine
+	engineSignal   *ui.Signal[[]Engine]
+	defaultSignal  *ui.Signal[string]
+	drafts         map[string]*engineDraft
+	settingIcons   map[string]*ui.Bitmap
+	recentSearches []string
+	savedSearches  []string
+	searchCache    *util.PrefixMatchCache
+	ticker         *time.Ticker
+	done           chan struct{}
+	wait           sync.WaitGroup
+	save           func()
 }
 
 func New() *Browser {
@@ -83,6 +99,7 @@ func New() *Browser {
 		defaultSignal: ui.NewSignal(engines[0].ID),
 		drafts:        make(map[string]*engineDraft),
 		settingIcons:  make(map[string]*ui.Bitmap),
+		searchCache:   util.NewPrefixMatchCache(nil),
 	}
 }
 
@@ -110,31 +127,64 @@ func (p *Browser) Manifest() plugin.Manifest {
 func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	query := request.Query
 	destination, direct := buildDestination(query)
-	engine := Engine{}
+	p.mu.RLock()
+	// Keep the engine, history slice and cache from the same state snapshot.
+	engine := p.defaultEngine
+	recentSearches := append([]string(nil), p.recentSearches...)
+	searchCache := p.searchCache
+	p.mu.RUnlock()
+	if !direct && engine.Template == "" {
+		return nil
+	}
 	if !direct {
-		p.mu.RLock()
-		engine = p.defaultEngine
-		p.mu.RUnlock()
-		if engine.Template == "" {
-			return nil
-		}
 		destination = expandTemplate(engine.Template, query)
 	}
 	title := browserLocales.OpenURL() + " " + query
 	icon := plugin.DataIcon(browserIcon)
+	searchQuery := ""
+	results := make([]plugin.Result, 0, 1)
 	if !direct {
-		title = p.engineName(engine.ID) + browserLocales.Search() + " " + query
+		engineTitle := p.engineName(engine.ID) + browserLocales.Search()
+		searchQuery = query
 		icon = iconForEngine(engine)
+		// Prefix matches become reusable history results.
+		for _, match := range searchCache.Match(query) {
+			historyQuery := recentSearches[match.ItemIndex]
+			// The current query already has its own result below.
+			if strings.EqualFold(historyQuery, query) {
+				continue
+			}
+			if request.Limit > 0 && len(results) >= request.Limit-1 {
+				break
+			}
+			if err := ctx.Err(); err != nil {
+				return nil
+			}
+			historyDestination := expandTemplate(engine.Template, historyQuery)
+			results = append(results, plugin.Result{
+				ID:        historyDestination,
+				UniqueKey: "history:" + historyQuery,
+				PluginID:  "browser",
+				Display:   plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: engineTitle + " " + historyQuery, Icon: icon},
+				// Keep history suggestions visible before results from other plugins.
+				Index:      0,
+				Executable: true,
+				Payload:    browserPayload{URL: historyDestination, Query: historyQuery},
+			})
+		}
+		title = engineTitle + " " + query
 	}
-	return []plugin.Result{{
+	// Keep the action for the query itself after the optional history results.
+	results = append(results, plugin.Result{
 		ID:         destination,
 		UniqueKey:  destination,
 		PluginID:   "browser",
 		Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
 		Index:      0,
 		Executable: true,
-		Payload:    browserPayload{URL: destination},
-	}}
+		Payload:    browserPayload{URL: destination, Query: searchQuery},
+	})
+	return results
 }
 
 func (p *Browser) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
@@ -145,7 +195,13 @@ func (p *Browser) Execute(ctx context.Context, request plugin.ExecuteRequest) er
 	if !ok || payload.URL == "" {
 		return fmt.Errorf("browser result has invalid URL")
 	}
-	return mygo.Shell.OpenExternal(payload.URL)
+	if err := mygo.Shell.OpenExternal(payload.URL); err != nil {
+		return err
+	}
+	if payload.Query != "" {
+		p.recordSearch(payload.Query)
+	}
+	return nil
 }
 
 func buildDestination(query string) (string, bool) {
@@ -178,6 +234,12 @@ func (p *Browser) LoadSettings(raw json.RawMessage) error {
 	if !containsEngine(engines, selected.ID) {
 		selected = engines[0]
 	}
+	recentSearches := normalizeSearches(value.RecentSearches)
+	p.mu.Lock()
+	p.recentSearches = recentSearches
+	p.savedSearches = append([]string(nil), recentSearches...)
+	p.searchCache = buildSearchCache(recentSearches)
+	p.mu.Unlock()
 	p.setState(engines, selected.ID)
 	return nil
 }
@@ -191,7 +253,101 @@ func (p *Browser) SettingsData() (any, error) {
 			custom = append(custom, engine)
 		}
 	}
-	return settings{DefaultEngine: p.defaultEngine, Engines: custom}, nil
+	recentSearches := append([]string(nil), p.recentSearches...)
+	return settings{DefaultEngine: p.defaultEngine, Engines: custom, RecentSearches: recentSearches}, nil
+}
+
+func (p *Browser) StartSettingsTimer(save func()) {
+	p.save = save
+	ticker := time.NewTicker(time.Minute)
+	done := make(chan struct{})
+	p.ticker = ticker
+	p.done = done
+	p.wait.Go(func() {
+		for {
+			select {
+			case <-ticker.C:
+				p.saveIfChanged()
+			case <-done:
+				return
+			}
+		}
+	})
+}
+
+func (p *Browser) StopSettingsTimer() {
+	if p.ticker == nil {
+		return
+	}
+	p.ticker.Stop()
+	close(p.done)
+	p.wait.Wait()
+	p.ticker = nil
+	p.done = nil
+	p.saveIfChanged()
+}
+
+func (p *Browser) saveIfChanged() {
+	p.mu.RLock()
+	recentSearches := append([]string(nil), p.recentSearches...)
+	savedSearches := append([]string(nil), p.savedSearches...)
+	p.mu.RUnlock()
+	if slices.Equal(recentSearches, savedSearches) {
+		return
+	}
+	p.save()
+	p.mu.Lock()
+	p.savedSearches = recentSearches
+	p.mu.Unlock()
+}
+
+func (p *Browser) recordSearch(query string) {
+	if _, direct := buildDestination(query); direct {
+		return
+	}
+	p.mu.Lock()
+	updated := []string{query}
+	for _, recentQuery := range p.recentSearches {
+		if recentQuery != query {
+			updated = append(updated, recentQuery)
+		}
+	}
+	if len(updated) > maxRecentSearches {
+		updated = updated[:maxRecentSearches]
+	}
+	p.recentSearches = updated
+	p.searchCache = buildSearchCache(updated)
+	p.mu.Unlock()
+}
+
+func buildSearchCache(searches []string) *util.PrefixMatchCache {
+	keywords := make([][]string, len(searches))
+	for index, search := range searches {
+		keywords[index] = []string{search}
+	}
+	return util.NewPrefixMatchCache(keywords)
+}
+
+func normalizeSearches(searches []string) []string {
+	result := make([]string, 0, len(searches))
+	seen := make(map[string]struct{}, len(searches))
+	for _, search := range searches {
+		if search == "" {
+			continue
+		}
+		if _, direct := buildDestination(search); direct {
+			continue
+		}
+		if _, exists := seen[search]; exists {
+			continue
+		}
+		seen[search] = struct{}{}
+		result = append(result, search)
+		if len(result) == maxRecentSearches {
+			break
+		}
+	}
+	return result
 }
 
 func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {

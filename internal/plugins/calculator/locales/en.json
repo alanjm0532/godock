@@ -7,5 +7,9 @@
   "calculatorDescription": "Evaluate expressions and show numeric results",
   "@calculatorDescription": {
     "description": "Description of the built-in calculator plugin."
-  }
+  },
+  "calculatorFormula": "Formula",
+  "clearHistory": "Clear history",
+  "clearButton": "Clear",
+  "calculationError": "Calculation error"
 }

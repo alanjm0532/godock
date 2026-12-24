@@ -42,7 +42,7 @@ func newDailyLogger(filename string) (*dailyLogger, error) {
 	if err == nil {
 		fileDay := info.ModTime().In(time.Local).Format(logDateLayout)
 		if fileDay != logger.currentDay {
-			if err := logger.logger.Rotate(); err != nil {
+			if err = logger.logger.Rotate(); err != nil {
 				return nil, err
 			}
 		}

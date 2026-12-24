@@ -605,17 +605,17 @@ func writeArchiveEntry(destination string, seen map[string]struct{}, name string
 		return fmt.Errorf("duplicate archive entry %q", name)
 	}
 	seen[name] = struct{}{}
-	path := filepath.Join(destination, filepath.FromSlash(name))
+	archivepath := filepath.Join(destination, filepath.FromSlash(name))
 	if directory {
-		return os.MkdirAll(path, 0o750)
+		return os.MkdirAll(archivepath, 0o750)
 	}
 	if mode&os.ModeSymlink != 0 {
 		return fmt.Errorf("archive entry %q is a symbolic link", name)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+	if err := os.MkdirAll(filepath.Dir(archivepath), 0o750); err != nil {
 		return err
 	}
-	output, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) // #nosec G304 -- path is normalized below the temporary extraction root.
+	output, err := os.OpenFile(archivepath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) // #nosec G304 -- path is normalized below the temporary extraction root.
 	if err != nil {
 		return err
 	}

@@ -97,6 +97,7 @@ type WebPlugins struct {
 	signal  *ui.Signal[[]webPlugin]
 	index   *searchIndex
 	drafts  map[string]*webDraft
+	icons   map[string]*ui.Bitmap
 	windows map[string]*webWindow
 	server  *http.Server
 	baseURL string
@@ -107,6 +108,7 @@ func New() *WebPlugins {
 		signal:  ui.NewSignalFunc[[]webPlugin](nil, equalPlugins),
 		index:   buildSearchIndex(nil),
 		drafts:  make(map[string]*webDraft),
+		icons:   make(map[string]*ui.Bitmap),
 		windows: make(map[string]*webWindow),
 	}
 	dataDir, err := mygo.App.Path(mygo.PathUserData)
@@ -311,29 +313,42 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 	draft := p.draft(item)
 	ui.Column().Style(pluginRowStyle).Children(func() {
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.Text(weblocales.PluginName()).Style(pluginFieldLabelStyle)
-			ui.TextInput(draft.name).Placeholder(weblocales.PluginName()).Style(appstyle.SettingsEngineName)
-			ui.Switch(draft.enabled, "").Label(weblocales.PluginEnabled()).OnChange(func() {
-				p.setEnabled(item.ID, draft.enabled.Peek(), ctx)
-			})
-			ui.Button(weblocales.SaveWebPlugin()).OnClick(func() {
+		ui.Row().Style(pluginSettingsRow).Children(func() {
+			ui.Image(p.pluginBitmap(item)).Style(pluginIconStyle)
+			ui.EditableText(draft.name).Style(pluginNameStyle)
+			ui.Text(weblocales.PluginKeywords()).Style(pluginFieldLabelStyle)
+			ui.TextInput(draft.keywords).Placeholder(weblocales.PluginKeywordsPlaceholder()).Style(pluginKeywordsStyle)
+			ui.Button("").Label(weblocales.SaveWebPlugin()).Tooltip(weblocales.SaveWebPlugin()).Style(pluginActionButton).Children(func() {
+				ui.Icon(savePluginIcon).Style(pluginActionIcon)
+			}).OnClick(func() {
 				p.update(item.ID, draft.name.Peek(), draft.keywords.Peek(), ctx)
 			})
-			ui.Button(weblocales.OpenWebPlugin()).OnClick(func() {
+			ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(pluginActionButton).Children(func() {
+				ui.Icon(openPluginIcon).Style(pluginActionIcon)
+			}).OnClick(func() {
 				if err := p.openWindow(item.ID); err != nil {
 					ui.Current().Toast(err.Error())
 				}
 			})
-			ui.Button(weblocales.RemoveWebPlugin()).OnClick(func() {
+			ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(pluginActionButton).Children(func() {
+				ui.Icon(removePluginIcon).Style(pluginActionIcon)
+			}).OnClick(func() {
 				p.remove(item.ID, ctx)
 			})
-		})
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.Text(weblocales.PluginKeywords()).Style(pluginFieldLabelStyle)
-			ui.TextInput(draft.keywords).Placeholder(weblocales.PluginKeywordsPlaceholder()).Style(pluginKeywordsStyle)
+			ui.Switch(draft.enabled, "").Style(pluginSwitchStyle).Label(weblocales.PluginEnabled()).OnChange(func() {
+				p.setEnabled(item.ID, draft.enabled.Peek(), ctx)
+			})
 		})
 	})
+}
+
+func (p *WebPlugins) pluginBitmap(item webPlugin) *ui.Bitmap {
+	if bitmap, exists := p.icons[item.ID]; exists {
+		return bitmap
+	}
+	bitmap, _ := ui.DecodeBitmap(item.IconPNG)
+	p.icons[item.ID] = bitmap
+	return bitmap
 }
 
 func (p *WebPlugins) draft(item webPlugin) *webDraft {

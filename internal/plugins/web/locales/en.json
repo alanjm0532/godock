@@ -12,7 +12,7 @@
   "@chooseWebPlugin": { "description": "Title of the Web plugin archive picker." },
   "webPluginArchive": "Web plugin archives",
   "@webPluginArchive": { "description": "File filter for Web plugin archives." },
-  "pluginName": "Name",
+  "pluginName": "Plugin name",
   "@pluginName": { "description": "Label and placeholder for a Web plugin name." },
   "pluginKeywords": "Keywords",
   "@pluginKeywords": { "description": "Label for Web plugin exact-match keywords." },

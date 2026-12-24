@@ -6,7 +6,7 @@
   "addWebPlugin": "上传自定义插件",
   "chooseWebPlugin": "选择自定义插件压缩包",
   "webPluginArchive": "自定义插件压缩包",
-  "pluginName": "名称",
+  "pluginName": "插件名称",
   "pluginKeywords": "关键词",
   "pluginKeywordsPlaceholder": "关键词1，关键词2",
   "pluginEnabled": "启用",

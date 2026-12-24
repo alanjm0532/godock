@@ -495,7 +495,7 @@ func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, errors.New("web plugin archive must contain favicon.ico")
 	}
-	if _, err := os.Stat(filepath.Join(temporary, "index.html")); err != nil { // #nosec G304 -- temporary is created under the app data root.
+	if _, err = os.Stat(filepath.Join(temporary, "index.html")); err != nil { // #nosec G304 -- temporary is created under the app data root.
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, errors.New("web plugin archive must contain index.html")
 	}

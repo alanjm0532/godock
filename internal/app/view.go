@@ -33,7 +33,7 @@ func (l *App) view() {
 	ui.Shortcut(0, ui.KeyDown, func() { l.move(1) })
 	ui.Shortcut(0, ui.KeyUp, func() { l.move(-1) })
 	ui.Shortcut(0, ui.KeyEnter, l.open)
-	ui.Column().Style(appstyle.Page).Children(func() {
+	ui.Column().Style(appstyle.Page).DragWindow().Children(func() {
 		ui.Row().Style(appstyle.Search).Children(func() {
 			ui.Icon(appstyle.SearchIcon).Style(appstyle.Glass)
 			l.input = ui.TextInput(l.query).Placeholder(locales.SearchPlaceholder).OnSubmit(l.open).

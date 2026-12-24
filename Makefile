@@ -1,7 +1,8 @@
 GO ?= go
 GOLANGCI_LINT ?= golangci-lint
+PLATFORM ?= $(shell $(GO) env GOOS)/$(shell $(GO) env GOARCH)
 
-.PHONY: check fmt lint test vet i18n ent upgrade
+.PHONY: check fmt lint test vet i18n ent upgrade package
 
 check: lint test i18n
 
@@ -23,6 +24,9 @@ ent:
 
 vet:
 	$(GO) tool mygo vet .
+
+package:
+	$(GO) tool mygo build -platform $(PLATFORM)
 
 upgrade:
 	$(GO) run ./scripts/upgrade

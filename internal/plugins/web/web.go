@@ -25,6 +25,7 @@ import (
 
 	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	mygostyle "github.com/egoist/mygo/style"
@@ -69,18 +70,8 @@ type webDraft struct {
 	enabled  *ui.Signal[bool]
 }
 
-type keywordMatch struct {
-	pluginIndex int
-	keyword     string
-}
-
-type searchNode struct {
-	children map[rune]*searchNode
-	matches  []keywordMatch
-}
-
 type searchIndex struct {
-	root    *searchNode
+	cache   *util.PrefixMatchCache
 	plugins []webPlugin
 }
 
@@ -145,29 +136,15 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 	if index == nil || len(query) == 0 {
 		return nil
 	}
-	node := index.root
-	for _, character := range strings.ToLower(query) {
-		node = node.children[character]
-		if node == nil {
-			return nil
-		}
-	}
-	matched := make(map[int]int)
-	for _, candidate := range node.matches {
+	matches := index.cache.Match(query)
+	matched := make(map[int]int, len(matches))
+	pluginIndexes := make([]int, 0, len(matches))
+	for _, candidate := range matches {
 		if err := ctx.Err(); err != nil {
 			return nil
 		}
-		indexValue, ok := prefixMatch(query, candidate.keyword)
-		if !ok {
-			continue
-		}
-		if previous, exists := matched[candidate.pluginIndex]; !exists || indexValue < previous {
-			matched[candidate.pluginIndex] = indexValue
-		}
-	}
-	pluginIndexes := make([]int, 0, len(matched))
-	for pluginIndex := range matched {
-		pluginIndexes = append(pluginIndexes, pluginIndex)
+		matched[candidate.ItemIndex] = candidate.Score
+		pluginIndexes = append(pluginIndexes, candidate.ItemIndex)
 	}
 	slices.Sort(pluginIndexes)
 	results := make([]plugin.Result, 0)
@@ -186,46 +163,17 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 	return results
 }
 
-func prefixMatch(query, keyword string) (int, bool) {
-	queryRunes := []rune(query)
-	keywordRunes := []rune(keyword)
-	if len(queryRunes) == 0 || len(queryRunes) > len(keywordRunes) {
-		return 0, false
-	}
-	for index, queryRune := range queryRunes {
-		if !strings.EqualFold(string(queryRune), string(keywordRunes[index])) {
-			return 0, false
-		}
-	}
-	if len(queryRunes) == len(keywordRunes) {
-		return 0, true
-	}
-	matchedPercent := len(queryRunes) * 100 / len(keywordRunes)
-	return 100 - matchedPercent, true
-}
-
 func buildSearchIndex(plugins []webPlugin) *searchIndex {
 	snapshot := append([]webPlugin(nil), plugins...)
-	index := &searchIndex{
-		root:    &searchNode{children: make(map[rune]*searchNode)},
-		plugins: snapshot,
-	}
+	keywords := make([][]string, len(snapshot))
 	for pluginIndex, item := range snapshot {
-		if !item.Enabled {
-			continue
+		if item.Enabled {
+			keywords[pluginIndex] = item.Keywords
 		}
-		for _, keyword := range item.Keywords {
-			node := index.root
-			for _, character := range strings.ToLower(keyword) {
-				child := node.children[character]
-				if child == nil {
-					child = &searchNode{children: make(map[rune]*searchNode)}
-					node.children[character] = child
-				}
-				node = child
-				node.matches = append(node.matches, keywordMatch{pluginIndex: pluginIndex, keyword: keyword})
-			}
-		}
+	}
+	index := &searchIndex{
+		cache:   util.NewPrefixMatchCache(keywords),
+		plugins: snapshot,
 	}
 	return index
 }

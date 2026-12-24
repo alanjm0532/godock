@@ -1,16 +1,17 @@
 # Agent instructions
 
-## Style directory conventions
+## MyGo UI styles
 
-- Keep shared MyGo UI style attributes, style compositions, and interface dimensions in `internal/style`.
-- Plugin-specific styles and dimensions belong in the plugin's own directory, such as `internal/plugins/diff/style.go`.
-- Business packages should use exported shared styles from `internal/style`; plugin packages may use their local styles for plugin-only windows and views.
-- Add new shared interface styles to `internal/style/styles.go` first.
+- Keep shared MyGo UI styles, compositions, and dimensions in `internal/style`.
+- Keep plugin-only styles and dimensions in each plugin directory, such as `internal/plugins/diff/style.go`.
+- Use exported shared styles from `internal/style` in business packages.
+- Plugins may define local styles for plugin-only windows and views.
+- Add shared interface styles to `internal/style/styles.go` first.
 
-## Internationalization conventions
+## Internationalization
 
 - Store app messages in MyGo ARB catalogs under `locales`.
-- Keep `locales/en.json` as the source catalog and run `go tool mygo generate .` after changing messages.
-- Store plugin-specific catalogs under the plugin directory, such as `internal/plugins/launcher/locales`.
-- Plugin catalogs use a library catalog and keep their own source and translated messages close to the plugin implementation.
-- Run `go tool mygo i18n check -generated .` before committing catalog or generated-code changes.
+- Keep `locales/en.json` as the source catalog.
+- Keep plugin catalogs beside their implementations, such as `internal/plugins/launcher/locales`, and use library catalogs.
+- Do not edit generated catalog accessors manually.
+- Run catalog generation or checks only when explicitly requested.

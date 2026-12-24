@@ -39,7 +39,13 @@ var baiduIcon []byte
 //go:embed assets/browser.png
 var browserIcon []byte
 
-const maxRecentSearches = 100
+//go:embed assets/history.png
+var historyIcon []byte
+
+const (
+	maxRecentSearches      = 100
+	maxRecentSearchResults = 2
+)
 
 type Engine struct {
 	ID       string      `json:"id"`
@@ -154,6 +160,9 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 			if strings.EqualFold(historyQuery, query) {
 				continue
 			}
+			if len(results) >= maxRecentSearchResults {
+				break
+			}
 			if request.Limit > 0 && len(results) >= request.Limit-1 {
 				break
 			}
@@ -165,7 +174,7 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 				ID:        historyDestination,
 				UniqueKey: "history:" + historyQuery,
 				PluginID:  "browser",
-				Display:   plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: engineTitle + " " + historyQuery, Icon: icon},
+				Display:   plugin.Display{Mode: plugin.DisplayModeTwoLine, Title: historyQuery, Subtitle: engineTitle, Icon: plugin.DataIcon(historyIcon)},
 				// Keep history suggestions visible before results from other plugins.
 				Index:      0,
 				Executable: true,

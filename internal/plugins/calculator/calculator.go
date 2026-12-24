@@ -224,13 +224,7 @@ func (p *Calculator) resizeWindow() {
 	if p.win == nil {
 		return
 	}
-	height := calculatorWindowBaseHeight + len(p.history.Peek())*calculatorHistoryHeight
-	if height < calculatorWindowMinHeight {
-		height = calculatorWindowMinHeight
-	}
-	if height > calculatorWindowMaxHeight {
-		height = calculatorWindowMaxHeight
-	}
+	height := min(max(calculatorWindowBaseHeight+len(p.history.Peek())*calculatorHistoryHeight, calculatorWindowMinHeight), calculatorWindowMaxHeight)
 	p.win.SetSize(calculatorWindowWidth, height)
 }
 

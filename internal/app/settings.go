@@ -192,6 +192,7 @@ func (l *App) OpenSettings() {
 			}
 			e.PreventDefault()
 			l.settingsWin.Hide()
+			l.Show()
 		})
 	}
 	l.settingsWin.Show()

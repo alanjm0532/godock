@@ -102,6 +102,7 @@ func (p *Browser) Manifest() plugin.Manifest {
 		Version:          "1.0.0",
 		Description:      browserLocales.BrowserDescription(),
 		Priority:         150,
+		SettingsPriority: 500,
 		SearchEmptyQuery: false,
 	}
 }

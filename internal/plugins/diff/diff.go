@@ -52,6 +52,7 @@ func (p *Diff) Manifest() plugin.Manifest {
 		Version:          "1.0.0",
 		Description:      diffLocales.DiffDescription(),
 		Priority:         manifestPriority,
+		SettingsPriority: 300,
 		SearchEmptyQuery: false,
 	}
 }

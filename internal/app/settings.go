@@ -285,7 +285,7 @@ func (l *App) pluginsSettings() {
 	ui.Column().Style(appstyle.SettingsPluginList).Children(func() {
 		plugins := l.registry.Plugins()
 		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
-			return cmp.Compare(b.Manifest().Priority, a.Manifest().Priority)
+			return cmp.Compare(b.Manifest().SettingsPriority, a.Manifest().SettingsPriority)
 		})
 		for _, p := range plugins {
 			l.pluginSettingRow(p)

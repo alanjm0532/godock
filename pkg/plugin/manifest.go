@@ -7,6 +7,7 @@ type Manifest struct {
 	Version          string
 	Description      string
 	Icon             string
-	Priority         int
+	Priority         int // search result priority
+	SettingsPriority int // settings page card priority
 	SearchEmptyQuery bool
 }

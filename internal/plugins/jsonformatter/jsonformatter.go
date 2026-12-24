@@ -46,6 +46,7 @@ func (p *JSONFormatter) Manifest() plugin.Manifest {
 		Version:          "1.0.0",
 		Description:      jsonLocales.JSONDescription(),
 		Priority:         manifestPriority,
+		SettingsPriority: 400,
 		SearchEmptyQuery: false,
 	}
 }

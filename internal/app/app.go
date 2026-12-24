@@ -119,6 +119,11 @@ func (l *App) Ready() {
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
 		l.stopPluginSettingsTimers()
 		l.coordinator.Close()
+		for _, p := range l.registry.Plugins() {
+			if closer, ok := p.(interface{ Close() }); ok {
+				closer.Close()
+			}
+		}
 		if err := l.store.Close(); err != nil {
 			log.Printf("close settings database: %v", err)
 		}

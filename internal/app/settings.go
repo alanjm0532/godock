@@ -321,7 +321,14 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 		}
 		ui.Show(func() bool { return enabled.Get() }, func() {
 			ui.Column().Style(appstyle.SettingsPluginOptions).Children(func() {
-				view.RenderSettings(pluginapi.SettingsContext{Save: func() { l.savePluginSettings(p) }})
+				view.RenderSettings(pluginapi.SettingsContext{
+					Save: func() { l.savePluginSettings(p) },
+					Refresh: func() {
+						if l.coordinator != nil {
+							l.coordinator.Search(l.query.Peek())
+						}
+					},
+				})
 			})
 		})
 	})

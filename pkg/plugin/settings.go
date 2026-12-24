@@ -10,8 +10,10 @@ type SettingsLoader interface {
 
 // SettingsContext gives a plugin-owned settings view access to host actions.
 // Save persists the plugin's current settings when a control changes.
+// Refresh asks the host to rerun the current search query.
 type SettingsContext struct {
-	Save func()
+	Save    func()
+	Refresh func()
 }
 
 // SettingsView lets a plugin render its own settings controls in the host's

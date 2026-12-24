@@ -32,8 +32,8 @@ func upgrade() error {
 		return fmt.Errorf("change to repository root: %w", err)
 	}
 
-	if status, err := gitOutput("status", "--porcelain"); err != nil {
-		return fmt.Errorf("check working tree: %w", err)
+	if status, statusErr := gitOutput("status", "--porcelain"); statusErr != nil {
+		return fmt.Errorf("check working tree: %w", statusErr)
 	} else if status != "" {
 		return errors.New("the working tree has uncommitted changes, commit or clean them before upgrading")
 	}

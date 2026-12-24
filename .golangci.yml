@@ -11,3 +11,11 @@ linters:
     - copyloopvar
     - intrange
     - durationcheck
+
+  settings:
+    govet:
+      enable:
+        - shadow
+      settings:
+        shadow:
+          strict: true

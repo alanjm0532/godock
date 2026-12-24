@@ -115,7 +115,7 @@ func New() *WebPlugins {
 		return p
 	}
 	p.root = filepath.Join(dataDir, pluginRootName)
-	if err := os.MkdirAll(p.root, 0o750); err != nil {
+	if err = os.MkdirAll(p.root, 0o750); err != nil {
 		log.Printf("create Web plugin directory: %v", err)
 		return p
 	}
@@ -262,7 +262,7 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 			log.Printf("load Web plugin %s icon: %v", item.ID, err)
 			continue
 		}
-		if _, err := os.Stat(filepath.Join(directory, "index.html")); err != nil {
+		if _, err = os.Stat(filepath.Join(directory, "index.html")); err != nil {
 			log.Printf("load Web plugin %s entry: %v", item.ID, err)
 			continue
 		}
@@ -504,15 +504,15 @@ func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, fmt.Errorf("decode favicon.ico: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(temporary, "favicon.png"), iconPNG, 0o600); err != nil { // #nosec G703 -- temporary is created under the app data root.
+	if err = os.WriteFile(filepath.Join(temporary, "favicon.png"), iconPNG, 0o600); err != nil { // #nosec G703 -- temporary is created under the app data root.
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, fmt.Errorf("save favicon.png: %w", err)
 	}
-	if err := os.RemoveAll(directory); err != nil {
+	if err = os.RemoveAll(directory); err != nil {
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, err
 	}
-	if err := os.Rename(temporary, directory); err != nil {
+	if err = os.Rename(temporary, directory); err != nil {
 		_ = os.RemoveAll(temporary)
 		return webPlugin{}, err
 	}
@@ -534,14 +534,15 @@ func extractZip(source, destination string) error {
 	}
 	defer func() { _ = archive.Close() }()
 	seen := make(map[string]struct{}, len(archive.File))
+	var name string
 	for _, file := range archive.File {
-		name, err := archiveName(file.Name)
+		name, err = archiveName(file.Name)
 		if err != nil {
 			return err
 		}
-		input, err := file.Open()
-		if err != nil {
-			return err
+		input, openErr := file.Open()
+		if openErr != nil {
+			return openErr
 		}
 		err = writeArchiveEntry(destination, seen, name, file.Mode(), file.FileInfo().IsDir(), input)
 		_ = input.Close()
@@ -560,22 +561,25 @@ func extractTar(source, destination string) error {
 	defer func() { _ = input.Close() }()
 	reader := tar.NewReader(input)
 	seen := make(map[string]struct{})
+	var header *tar.Header
+	var name string
 	for {
-		header, err := reader.Next()
+		header, err = reader.Next()
 		if errors.Is(err, io.EOF) {
 			return nil
 		}
 		if err != nil {
 			return fmt.Errorf("read tar archive: %w", err)
 		}
-		name, err := archiveName(header.Name)
+		name, err = archiveName(header.Name)
 		if err != nil {
 			return err
 		}
 		if header.Typeflag != tar.TypeReg && header.Typeflag != tar.TypeDir {
 			return fmt.Errorf("archive entry %q has unsupported type", name)
 		}
-		if err := writeArchiveEntry(destination, seen, name, header.FileInfo().Mode(), header.FileInfo().IsDir(), reader); err != nil {
+		err = writeArchiveEntry(destination, seen, name, header.FileInfo().Mode(), header.FileInfo().IsDir(), reader)
+		if err != nil {
 			return err
 		}
 	}
@@ -647,7 +651,7 @@ func faviconPNG(data []byte) ([]byte, error) {
 		return nil, err
 	}
 	var output bytes.Buffer
-	if err := png.Encode(&output, image); err != nil {
+	if err = png.Encode(&output, image); err != nil {
 		return nil, err
 	}
 	return output.Bytes(), nil
@@ -668,9 +672,9 @@ func equalPlugins(a, b []webPlugin) bool {
 func (p *WebPlugins) startServer() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/plugins/", p.serve)
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		log.Printf("start Web plugin server: %v", err)
+	listener, listenErr := net.Listen("tcp", "127.0.0.1:0")
+	if listenErr != nil {
+		log.Printf("start Web plugin server: %v", listenErr)
 		return
 	}
 	p.baseURL = "http://" + listener.Addr().String()

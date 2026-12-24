@@ -43,7 +43,6 @@ var (
 var (
 	SettingsPage             = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch))
 	SettingsSidebar          = s.Of(s.Width(220), s.NoShrink(true), s.Padding(12, 0), s.Gap(8), s.Background(s.Palette.Surface))
-	SettingsSidebarTitle     = s.Of(s.FontWeight(s.Bold), s.Padding(4, 8))
 	SettingsSidebarList      = s.Of(s.Grow(1))
 	SettingsContent          = s.Of(s.Grow(1), s.MinWidth(0), s.Padding(28, 32), s.Gap(20), s.Overflow(s.Scroll))
 	SettingsPluginLabelRow   = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(3))

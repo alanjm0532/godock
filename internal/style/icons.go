@@ -3,6 +3,10 @@ package style
 import "github.com/egoist/mygo/ui"
 
 var (
+	// GeneralIcon is the sliders symbol used by the general settings section.
+	GeneralIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>`))
+	// PluginsIcon is the layers symbol used by the plugin settings section.
+	PluginsIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18 7.5 4.33a1 1 0 0 1 0 1.74l-7.5 4.33a1.66 1.66 0 0 1-1.66 0l-7.5-4.33a1 1 0 0 1 0-1.74l7.5-4.33a1.66 1.66 0 0 1 1.66 0Z"/><path d="m5 12 7.17 4.14a1.66 1.66 0 0 0 1.66 0L21 12"/><path d="m5 16 7.17 4.14a1.66 1.66 0 0 0 1.66 0L21 16"/></svg>`))
 	// SearchIcon is the search symbol used by the launcher input.
 	SearchIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`))
 	// OpenWindowIcon is the Lucide-style square-arrow-out-up-right symbol.

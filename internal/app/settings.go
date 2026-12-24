@@ -200,10 +200,11 @@ func (l *App) OpenSettings() {
 func (l *App) settingsView() {
 	ui.Row().Style(appstyle.SettingsPage).Children(func() {
 		ui.Column().Style(appstyle.SettingsSidebar).Children(func() {
-			ui.Text(locales.Settings()).Style(appstyle.SettingsSidebarTitle)
 			ui.Sidebar(l.settings.selected, func() {
-				ui.SidebarItem("general", nil, locales.GeneralSettings())
-				ui.SidebarItem("plugins", nil, locales.Plugins())
+				ui.SidebarSection(locales.Settings(), nil, func() {
+					ui.SidebarItem("general", appstyle.GeneralIcon, locales.GeneralSettings())
+					ui.SidebarItem("plugins", appstyle.PluginsIcon, locales.Plugins())
+				})
 			}).Label(locales.Settings()).Style(appstyle.SettingsSidebarList)
 		})
 		ui.Column().Style(appstyle.SettingsContent).Children(func() {

@@ -194,6 +194,22 @@ func (msgs Messages) Settings() string {
 	return Catalog.Format(msgs.locale, "settings", nil)
 }
 
+// Github says "GitHub"
+// in the language the app shows.
+//
+// Link label to the GoDock GitHub repository.
+func Github() string {
+	return Catalog.Say("github", nil)
+}
+
+// Github says "GitHub"
+// in the language of msgs.
+//
+// Link label to the GoDock GitHub repository.
+func (msgs Messages) Github() string {
+	return Catalog.Format(msgs.locale, "github", nil)
+}
+
 // GeneralSettings says "General"
 // in the language the app shows.
 //

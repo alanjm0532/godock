@@ -41,6 +41,9 @@ func New() *Diff {
 			Layout:           editor.DiffSplit,
 			Editable:         true,
 			EditableOriginal: true,
+			Inline:           editor.DiffInlineWord,
+			HunkActions:      true,
+			NoCaretFind:      true,
 		},
 	}
 }
@@ -118,7 +121,7 @@ func (p *Diff) view() {
 			ui.Text(diffLocales.Original()).Style(diffLabelStyle)
 			ui.Text(diffLocales.Compare()).Style(diffLabelStyle)
 		})
-		editor.DiffView(p.state).Style(diffViewerStyle)
+		editor.DiffView(p.state).Style(diffViewerStyle).Label(diffLocales.DiffViewerLabel())
 		ui.Text(func() string {
 			added, deleted := p.state.Stats()
 			return fmt.Sprintf("+%d −%d · %s", added, deleted, diffLocales.EditHint())

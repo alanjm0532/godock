@@ -4,7 +4,7 @@
   "@webPluginsName": { "description": "Name of the uploaded Web plugins manager." },
   "webPluginsDescription": "Open uploaded custom bundles in standalone windows",
   "@webPluginsDescription": { "description": "Description of the uploaded Web plugins manager." },
-  "webPluginsSettingsDescription": "Upload a bundle containing index.html and favicon.ico, then configure its name, keywords and enabled state.",
+  "webPluginsSettingsDescription": "Upload a bundle containing index.html and favicon.ico, then configure its name and enabled state.",
   "@webPluginsSettingsDescription": { "description": "Description shown in uploaded Web plugins settings." },
   "addWebPlugin": "Upload custom plugin",
   "@addWebPlugin": { "description": "Button that imports a Web plugin zip archive." },

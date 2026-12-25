@@ -2,7 +2,7 @@
   "@@locale": "zh-Hans",
   "webPluginsName": "自定义插件",
   "webPluginsDescription": "在独立窗口中打开上传的自定义插件",
-  "webPluginsSettingsDescription": "上传包含 index.html 和 favicon.ico 的压缩包，然后设置名称、关键词和启用状态。",
+  "webPluginsSettingsDescription": "上传包含 index.html 和 favicon.ico 的压缩包，然后设置名称和启用状态。",
   "addWebPlugin": "上传自定义插件",
   "chooseWebPlugin": "选择自定义插件压缩包",
   "webPluginArchive": "自定义插件压缩包",

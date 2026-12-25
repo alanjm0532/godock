@@ -144,6 +144,7 @@ func (p *Calculator) openWindow() {
 			Title:           calculatorLocales.CalculatorName(),
 			Width:           calculatorWindowWidth,
 			Height:          calculatorWindowMinHeight,
+			MinHeight:       calculatorWindowMinHeight,
 			BackgroundColor: "#ffffff",
 			Content:         ui.View(p.view),
 		})

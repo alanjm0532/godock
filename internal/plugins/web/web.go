@@ -43,10 +43,9 @@ const (
 )
 
 type storedPlugin struct {
-	ID       string   `json:"id"`
-	Name     string   `json:"name"`
-	Keywords []string `json:"keywords"`
-	Enabled  *bool    `json:"enabled,omitempty"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Enabled *bool  `json:"enabled,omitempty"`
 }
 
 type settings struct {
@@ -56,7 +55,6 @@ type settings struct {
 type webPlugin struct {
 	ID        string
 	Name      string
-	Keywords  []string
 	Enabled   bool
 	Directory string
 	IconPNG   []byte
@@ -65,9 +63,8 @@ type webPlugin struct {
 type webPayload struct{ ID string }
 
 type webDraft struct {
-	name     *ui.Signal[string]
-	keywords *ui.Signal[string]
-	enabled  *ui.Signal[bool]
+	name    *ui.Signal[string]
+	enabled *ui.Signal[bool]
 }
 
 type searchIndex struct {
@@ -165,14 +162,14 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 
 func buildSearchIndex(plugins []webPlugin) *searchIndex {
 	snapshot := append([]webPlugin(nil), plugins...)
-	keywords := make([][]string, len(snapshot))
+	names := make([][]string, len(snapshot))
 	for pluginIndex, item := range snapshot {
 		if item.Enabled {
-			keywords[pluginIndex] = item.Keywords
+			names[pluginIndex] = []string{item.Name}
 		}
 	}
 	index := &searchIndex{
-		cache:   util.NewPrefixMatchCache(keywords),
+		cache:   util.NewPrefixMatchCache(names),
 		plugins: snapshot,
 	}
 	return index
@@ -219,7 +216,6 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 		loaded = append(loaded, webPlugin{
 			ID:        item.ID,
 			Name:      item.Name,
-			Keywords:  normalizeKeywords(item.Keywords),
 			Enabled:   enabled,
 			Directory: directory,
 			IconPNG:   iconPNG,
@@ -239,7 +235,7 @@ func (p *WebPlugins) SettingsData() (any, error) {
 	items := make([]storedPlugin, 0, len(p.plugins))
 	for _, item := range p.plugins {
 		enabled := item.Enabled
-		items = append(items, storedPlugin{ID: item.ID, Name: item.Name, Keywords: append([]string(nil), item.Keywords...), Enabled: &enabled})
+		items = append(items, storedPlugin{ID: item.ID, Name: item.Name, Enabled: &enabled})
 	}
 	return settings{Plugins: items}, nil
 }
@@ -264,24 +260,25 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 		ui.Row().Style(pluginSettingsRow).Children(func() {
 			ui.Image(p.pluginBitmap(item)).Style(pluginIconStyle)
 			ui.EditableText(draft.name).Style(pluginNameStyle)
-			ui.Text(weblocales.PluginKeywords()).Style(pluginFieldLabelStyle)
-			ui.TextInput(draft.keywords).Placeholder(weblocales.PluginKeywordsPlaceholder()).Style(pluginKeywordsStyle)
-			ui.Button("").Label(weblocales.SaveWebPlugin()).Tooltip(weblocales.SaveWebPlugin()).Style(pluginActionButton).Children(func() {
-				ui.Icon(savePluginIcon).Style(pluginActionIcon)
-			}).OnClick(func() {
-				p.update(item.ID, draft.name.Peek(), draft.keywords.Peek(), ctx)
-			})
-			ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(pluginActionButton).Children(func() {
-				ui.Icon(openPluginIcon).Style(pluginActionIcon)
-			}).OnClick(func() {
-				if err := p.openWindow(item.ID); err != nil {
-					ui.Current().Toast(err.Error())
+			ui.Watch(draft.name.Get, func(name, _ string) {
+				if name == item.Name {
+					return
 				}
+				p.update(item.ID, name, ctx)
 			})
-			ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(pluginActionButton).Children(func() {
-				ui.Icon(removePluginIcon).Style(pluginActionIcon)
-			}).OnClick(func() {
-				p.remove(item.ID, ctx)
+			ui.Row().Style(pluginActionGroup).Children(func() {
+				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(pluginActionButton).Children(func() {
+					ui.Icon(openPluginIcon).Style(pluginActionIcon)
+				}).OnClick(func() {
+					if err := p.openWindow(item.ID); err != nil {
+						ui.Current().Toast(err.Error())
+					}
+				})
+				ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(pluginActionButton).Children(func() {
+					ui.Icon(removePluginIcon).Style(pluginActionIcon)
+				}).OnClick(func() {
+					p.remove(item.ID, ctx)
+				})
 			})
 			ui.Switch(draft.enabled, "").Style(pluginSwitchStyle).Label(weblocales.PluginEnabled()).OnChange(func() {
 				p.setEnabled(item.ID, draft.enabled.Peek(), ctx)
@@ -303,26 +300,16 @@ func (p *WebPlugins) draft(item webPlugin) *webDraft {
 	if draft := p.drafts[item.ID]; draft != nil {
 		return draft
 	}
-	var keywordText strings.Builder
-	for index, keyword := range item.Keywords {
-		if index > 0 {
-			keywordText.WriteString(", ")
-		}
-		keywordText.WriteString(keyword)
-	}
-	draft := &webDraft{name: ui.NewSignal(item.Name), keywords: ui.NewSignal(keywordText.String()), enabled: ui.NewSignal(item.Enabled)}
+	draft := &webDraft{name: ui.NewSignal(item.Name), enabled: ui.NewSignal(item.Enabled)}
 	p.drafts[item.ID] = draft
 	return draft
 }
 
-func (p *WebPlugins) update(id, name, keywords string, ctx plugin.SettingsContext) {
+func (p *WebPlugins) update(id, name string, ctx plugin.SettingsContext) {
 	p.mu.Lock()
 	for index := range p.plugins {
 		if p.plugins[index].ID == id {
 			p.plugins[index].Name = name
-			p.plugins[index].Keywords = normalizeKeywords(strings.FieldsFunc(keywords, func(r rune) bool {
-				return r == ',' || r == '，' || r == '\n' || r == '\r'
-			}))
 			if current := p.windows[id]; current != nil {
 				current.window.SetTitle(name)
 			}
@@ -483,7 +470,6 @@ func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 	return webPlugin{
 		ID:        id,
 		Name:      name,
-		Keywords:  []string{name},
 		Enabled:   true,
 		Directory: directory,
 		IconPNG:   iconPNG,
@@ -586,28 +572,6 @@ func archiveName(name string) (string, error) {
 	return clean, nil
 }
 
-func normalizeKeywords(keywords []string) []string {
-	result := make([]string, 0, len(keywords))
-	for _, keyword := range keywords {
-		keyword = strings.TrimSpace(keyword)
-		if keyword == "" {
-			continue
-		}
-		duplicate := false
-		for _, saved := range result {
-			if strings.EqualFold(keyword, saved) {
-				duplicate = true
-				break
-			}
-		}
-		if duplicate {
-			continue
-		}
-		result = append(result, keyword)
-	}
-	return result
-}
-
 func faviconPNG(data []byte) ([]byte, error) {
 	image, err := ico.Decode(bytes.NewReader(data))
 	if err != nil {
@@ -625,7 +589,7 @@ func equalPlugins(a, b []webPlugin) bool {
 		return false
 	}
 	for index := range a {
-		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].Enabled != b[index].Enabled || !slices.Equal(a[index].Keywords, b[index].Keywords) {
+		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].Enabled != b[index].Enabled {
 			return false
 		}
 	}

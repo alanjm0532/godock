@@ -5,9 +5,9 @@ import s "github.com/egoist/mygo/style"
 const (
 	calculatorWindowWidth      = 640
 	calculatorWindowBaseHeight = 96
-	calculatorWindowMinHeight  = 180
-	calculatorWindowMaxHeight  = 620
 	calculatorHistoryHeight    = 88
+	calculatorWindowMinHeight  = calculatorWindowBaseHeight + calculatorHistoryHeight*3
+	calculatorWindowMaxHeight  = 620
 )
 
 var (

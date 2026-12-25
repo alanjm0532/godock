@@ -25,11 +25,11 @@ type App struct {
 	settings    *settingsState
 	store       *storage.Store
 	settingsWin *mygo.Window
+	searchOpen  *ui.Signal[bool]
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
 	chosen      *ui.Signal[string]
 	list        *ui.ListElement[pluginapi.Result, string]
-	input       ui.Element
 	icons       map[string]*ui.Bitmap
 	hide        func()
 	iconOf      func(pluginapi.Icon) *ui.Bitmap
@@ -51,13 +51,17 @@ func equalResults(a, b []pluginapi.Result) bool {
 // New creates the search host with the supplied plugin registry.
 func New(registry *Registry) *App {
 	l := &App{
-		registry: registry,
-		query:    ui.NewSignal(""),
-		results:  ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
-		chosen:   ui.NewSignal(""),
-		icons:    map[string]*ui.Bitmap{},
+		registry:   registry,
+		searchOpen: ui.NewSignal(false),
+		query:      ui.NewSignal(""),
+		results:    ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
+		chosen:     ui.NewSignal(""),
+		icons:      map[string]*ui.Bitmap{},
 	}
-	l.hide = func() { l.panel.Hide() }
+	l.hide = func() {
+		l.searchOpen.Set(false)
+		l.panel.Hide()
+	}
 	l.iconOf = l.icon
 	mygo.App.OnWindowCreated(func(window *mygo.Window) {
 		if err := window.SetIcon(windowIconTransparent); err != nil {
@@ -77,13 +81,13 @@ func (l *App) Show() {
 	} else {
 		l.query.Set("")
 	}
-	l.input.Focus()
 	l.panel.Show()
+	l.panel.Focus()
 }
 
 func (l *App) toggle() {
 	if l.panel.IsVisible() {
-		l.panel.Hide()
+		l.hide()
 	} else {
 		l.Show()
 	}
@@ -113,9 +117,10 @@ func (l *App) Ready() {
 			return
 		}
 		e.PreventDefault()
-		l.panel.Hide()
+		l.hide()
 	})
-	l.panel.OnBlur(l.panel.Hide)
+	l.panel.OnBlur(l.hide)
+	l.panel.OnFocus(func() { l.searchOpen.Set(true) })
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
 		l.stopPluginSettingsTimers()
 		l.coordinator.Close()

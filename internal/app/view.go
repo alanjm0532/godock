@@ -34,10 +34,12 @@ func (l *App) view() {
 	ui.Shortcut(0, ui.KeyUp, func() { l.move(-1) })
 	ui.Shortcut(0, ui.KeyEnter, l.open)
 	ui.Column().Style(appstyle.Page).DragWindow().Children(func() {
-		ui.Row().Style(appstyle.Search).Children(func() {
-			ui.Icon(appstyle.SearchIcon).Style(appstyle.Glass)
-			l.input = ui.TextInput(l.query).Placeholder(locales.SearchPlaceholder).OnSubmit(l.open).
-				Label(locales.SearchPlaceholder).Style(appstyle.Input)
+		ui.Show(l.searchOpen.Get, func() {
+			ui.Row().Style(appstyle.Search).Children(func() {
+				ui.Icon(appstyle.SearchIcon).Style(appstyle.Glass)
+				ui.TextInput(l.query).Placeholder(locales.SearchPlaceholder).OnSubmit(l.open).
+					Label(locales.SearchPlaceholder).Style(appstyle.Input).AutoFocus()
+			})
 		})
 		ui.Divider()
 		ui.Box().Style(appstyle.ResultsBox).Children(func() {

@@ -45,6 +45,7 @@ const (
 type storedPlugin struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
+	URL     string `json:"url,omitempty"`
 	Enabled *bool  `json:"enabled,omitempty"`
 }
 
@@ -55,6 +56,7 @@ type settings struct {
 type webPlugin struct {
 	ID        string
 	Name      string
+	URL       string
 	Enabled   bool
 	Directory string
 	IconPNG   []byte
@@ -79,25 +81,29 @@ type webWindow struct {
 
 // WebPlugins provides uploaded Web bundles as exact-match search results.
 type WebPlugins struct {
-	mu      sync.RWMutex
-	root    string
-	plugins []webPlugin
-	signal  *ui.Signal[[]webPlugin]
-	index   *searchIndex
-	drafts  map[string]*webDraft
-	icons   map[string]*ui.Bitmap
-	windows map[string]*webWindow
-	server  *http.Server
-	baseURL string
+	mu        sync.RWMutex
+	root      string
+	plugins   []webPlugin
+	signal    *ui.Signal[[]webPlugin]
+	index     *searchIndex
+	drafts    map[string]*webDraft
+	icons     map[string]*ui.Bitmap
+	urlDialog *ui.Signal[bool]
+	urlDraft  *ui.Signal[string]
+	windows   map[string]*webWindow
+	server    *http.Server
+	baseURL   string
 }
 
 func New() *WebPlugins {
 	p := &WebPlugins{
-		signal:  ui.NewSignalFunc[[]webPlugin](nil, equalPlugins),
-		index:   buildSearchIndex(nil),
-		drafts:  make(map[string]*webDraft),
-		icons:   make(map[string]*ui.Bitmap),
-		windows: make(map[string]*webWindow),
+		signal:    ui.NewSignalFunc[[]webPlugin](nil, equalPlugins),
+		index:     buildSearchIndex(nil),
+		drafts:    make(map[string]*webDraft),
+		icons:     make(map[string]*ui.Bitmap),
+		urlDialog: ui.NewSignal(false),
+		urlDraft:  ui.NewSignal(""),
+		windows:   make(map[string]*webWindow),
 	}
 	dataDir, err := mygo.App.Path(mygo.PathUserData)
 	if err != nil {
@@ -199,11 +205,15 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 		if _, err := uuid.Parse(item.ID); err != nil {
 			continue
 		}
-		directory := filepath.Join(p.root, item.ID)
 		enabled := true
 		if item.Enabled != nil {
 			enabled = *item.Enabled
 		}
+		if item.URL != "" {
+			loaded = append(loaded, webPlugin{ID: item.ID, Name: item.Name, URL: item.URL, Enabled: enabled})
+			continue
+		}
+		directory := filepath.Join(p.root, item.ID)
 		iconPNG, err := os.ReadFile(filepath.Join(directory, "favicon.png")) // #nosec G304 -- directory comes from a validated UUID under the app data root.
 		if err != nil {
 			log.Printf("load Web plugin %s icon: %v", item.ID, err)
@@ -235,7 +245,7 @@ func (p *WebPlugins) SettingsData() (any, error) {
 	items := make([]storedPlugin, 0, len(p.plugins))
 	for _, item := range p.plugins {
 		enabled := item.Enabled
-		items = append(items, storedPlugin{ID: item.ID, Name: item.Name, Enabled: &enabled})
+		items = append(items, storedPlugin{ID: item.ID, Name: item.Name, URL: item.URL, Enabled: &enabled})
 	}
 	return settings{Plugins: items}, nil
 }
@@ -246,10 +256,28 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 		ui.Button(weblocales.AddWebPlugin()).OnClick(func() {
 			p.importPlugin(ctx)
 		})
+		ui.Button(weblocales.Catalog.Say("addWebLink", nil)).OnClick(func() {
+			p.urlDraft.Set("")
+			p.urlDialog.Set(true)
+		})
 		ui.Divider()
 		plugins := p.signal.Get()
 		ui.For(plugins, func(item webPlugin) string { return item.ID }, func(item webPlugin) {
 			p.pluginRow(item, ctx)
+		})
+	})
+	ui.Dialog(p.urlDialog, func(panel ui.Element) {
+		add := func() {
+			if err := p.addURLPlugin(p.urlDraft.Peek(), ctx); err != nil {
+				ui.Current().Toast(err.Error())
+				return
+			}
+			p.urlDialog.Set(false)
+		}
+		panel.Label(weblocales.Catalog.Say("webLinkURL", nil)).Style(mygostyle.Gap(12))
+		ui.TextInput(p.urlDraft).Placeholder(weblocales.Catalog.Say("webLinkURLPlaceholder", nil)).OnSubmit(add).AutoFocus().Label(weblocales.Catalog.Say("webLinkURL", nil))
+		ui.Row().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Justify(mygostyle.End)).Children(func() {
+			ui.PrimaryButton(weblocales.Catalog.Say("saveWebLink", nil)).OnClick(add)
 		})
 	})
 }
@@ -258,7 +286,11 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 	draft := p.draft(item)
 	ui.Column().Style(pluginRowStyle).Children(func() {
 		ui.Row().Style(pluginSettingsRow).Children(func() {
-			ui.Image(p.pluginBitmap(item)).Style(pluginIconStyle)
+			if item.URL == "" {
+				ui.Image(p.pluginBitmap(item)).Style(pluginIconStyle)
+			} else {
+				ui.Icon(openPluginIcon).Style(pluginIconStyle)
+			}
 			ui.EditableText(draft.name).Style(pluginNameStyle)
 			ui.Watch(draft.name.Get, func(name, _ string) {
 				if name == item.Name {
@@ -415,6 +447,27 @@ func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 			}
 		})
 	}()
+}
+
+func (p *WebPlugins) addURLPlugin(raw string, ctx plugin.SettingsContext) error {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+	}
+	item := webPlugin{ID: uuid.NewString(), Name: parsed.Hostname(), URL: parsed.String(), Enabled: true}
+	p.mu.Lock()
+	p.plugins = append(p.plugins, item)
+	items := append([]webPlugin(nil), p.plugins...)
+	p.index = buildSearchIndex(items)
+	p.mu.Unlock()
+	p.signal.Set(items)
+	if ctx.Save != nil {
+		ctx.Save()
+	}
+	if ctx.Refresh != nil {
+		ctx.Refresh()
+	}
+	return nil
 }
 
 func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
@@ -589,7 +642,7 @@ func equalPlugins(a, b []webPlugin) bool {
 		return false
 	}
 	for index := range a {
-		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].Enabled != b[index].Enabled {
+		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].URL != b[index].URL || a[index].Enabled != b[index].Enabled {
 			return false
 		}
 	}
@@ -681,13 +734,17 @@ func (p *WebPlugins) openWindow(id string) error {
 	window := current.window
 	view := current.view
 	baseURL := p.baseURL
+	targetURL := item.URL
 	p.mu.Unlock()
 	if view.Peek() == nil {
-		if baseURL == "" {
+		if targetURL == "" && baseURL == "" {
 			return errors.New("web plugin server is unavailable")
 		}
+		if targetURL == "" {
+			targetURL = baseURL + "/plugins/" + id + "/index.html"
+		}
 		webView, err := window.NewWebView(mygo.WebViewOptions{
-			URL:  baseURL + "/plugins/" + id + "/index.html",
+			URL:  targetURL,
 			Page: mygo.PageOptions{Untrusted: true},
 		})
 		if err != nil {

@@ -10,6 +10,7 @@
   "trayToolTip": "启动器",
   "openSettings": "设置",
   "settings": "设置",
+  "github": "GitHub",
   "generalSettings": "通用",
   "plugins": "插件",
   "generalSettingsDescription": "配置 GoDock 的启动方式和启动器唤起方式。",

@@ -46,6 +46,10 @@
   "@settings": {
     "description": "Settings window title."
   },
+  "github": "GitHub",
+  "@github": {
+    "description": "Link label to the GoDock GitHub repository."
+  },
   "generalSettings": "General",
   "@generalSettings": {
     "description": "Sidebar item for general settings."

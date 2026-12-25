@@ -472,16 +472,16 @@ func (p *WebPlugins) addURLPlugin(raw string, ctx plugin.SettingsContext) error 
 
 func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 	if p.root == "" {
-		return webPlugin{}, errors.New("web plugin directory is unavailable")
+		return webPlugin{}, localizedWebPluginError("webPluginDirectoryUnavailable", nil)
 	}
 	id := uuid.NewString()
 	temporary := filepath.Join(p.root, "."+id+".tmp")
 	directory := filepath.Join(p.root, id)
 	if err := os.RemoveAll(temporary); err != nil {
-		return webPlugin{}, err
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
 	}
 	if err := os.MkdirAll(temporary, 0o750); err != nil {
-		return webPlugin{}, err
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
 	}
 	var extractErr error
 	if strings.EqualFold(filepath.Ext(source), ".tar") {
@@ -491,33 +491,41 @@ func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 	}
 	if extractErr != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, extractErr
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", extractErr)
 	}
-	icon, err := os.ReadFile(filepath.Join(temporary, "favicon.ico")) // #nosec G304 -- temporary is created under the app data root.
+	contentRoot, err := findPluginContentRoot(temporary, source)
 	if err != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, errors.New("web plugin archive must contain favicon.ico")
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
 	}
-	if _, err = os.Stat(filepath.Join(temporary, "index.html")); err != nil { // #nosec G304 -- temporary is created under the app data root.
+	icon, err := os.ReadFile(filepath.Join(contentRoot, "favicon.ico")) // #nosec G304 -- temporary is created under the app data root.
+	if err != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, errors.New("web plugin archive must contain index.html")
+		return webPlugin{}, localizedWebPluginError("webPluginMissingFavicon", err)
+	}
+	if _, err = os.Stat(filepath.Join(contentRoot, "index.html")); err != nil { // #nosec G304 -- temporary is created under the app data root.
+		_ = os.RemoveAll(temporary)
+		return webPlugin{}, localizedWebPluginError("webPluginMissingIndex", err)
 	}
 	iconPNG, err := faviconPNG(icon)
 	if err != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, fmt.Errorf("decode favicon.ico: %w", err)
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
 	}
-	if err = os.WriteFile(filepath.Join(temporary, "favicon.png"), iconPNG, 0o600); err != nil { // #nosec G703 -- temporary is created under the app data root.
+	if err = os.WriteFile(filepath.Join(contentRoot, "favicon.png"), iconPNG, 0o600); err != nil { // #nosec G703 -- temporary is created under the app data root.
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, fmt.Errorf("save favicon.png: %w", err)
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
 	}
 	if err = os.RemoveAll(directory); err != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, err
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
 	}
-	if err = os.Rename(temporary, directory); err != nil {
+	if err = os.Rename(contentRoot, directory); err != nil {
 		_ = os.RemoveAll(temporary)
-		return webPlugin{}, err
+		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
+	}
+	if contentRoot != temporary {
+		_ = os.RemoveAll(temporary)
 	}
 	name := strings.TrimSuffix(filepath.Base(source), filepath.Ext(source))
 	return webPlugin{
@@ -529,6 +537,33 @@ func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
 	}, nil
 }
 
+func findPluginContentRoot(temporary, source string) (string, error) {
+	contentRoots := []string{temporary}
+	archiveName := strings.TrimSuffix(filepath.Base(source), filepath.Ext(source))
+	contentRoots = append(contentRoots, filepath.Join(temporary, archiveName))
+	var lastErr error
+	for _, contentRoot := range contentRoots {
+		info, err := os.Stat(filepath.Join(contentRoot, "favicon.ico"))
+		if err == nil && !info.IsDir() {
+			return contentRoot, nil
+		}
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		lastErr = errors.New("favicon.ico is a directory")
+	}
+	return "", localizedWebPluginError("webPluginMissingFavicon", lastErr)
+}
+
+func localizedWebPluginError(key string, cause error) error {
+	message := weblocales.Catalog.Say(key, nil)
+	if cause == nil {
+		return errors.New(message)
+	}
+	return fmt.Errorf("%s: %w", message, cause)
+}
+
 func extractZip(source, destination string) error {
 	archive, err := zip.OpenReader(source)
 	if err != nil {
@@ -538,7 +573,7 @@ func extractZip(source, destination string) error {
 	seen := make(map[string]struct{}, len(archive.File))
 	var name string
 	for _, file := range archive.File {
-		name, err = archiveName(file.Name)
+		name, err = getArchiveName(file.Name)
 		if err != nil {
 			return err
 		}
@@ -573,7 +608,7 @@ func extractTar(source, destination string) error {
 		if err != nil {
 			return fmt.Errorf("read tar archive: %w", err)
 		}
-		name, err = archiveName(header.Name)
+		name, err = getArchiveName(header.Name)
 		if err != nil {
 			return err
 		}
@@ -617,7 +652,7 @@ func writeArchiveEntry(destination string, seen map[string]struct{}, name string
 	return closeErr
 }
 
-func archiveName(name string) (string, error) {
+func getArchiveName(name string) (string, error) {
 	clean := path.Clean(strings.ReplaceAll(name, "\\", "/"))
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.HasPrefix(clean, "/") {
 		return "", fmt.Errorf("invalid archive path %q", name)

@@ -6,7 +6,7 @@ tool github.com/egoist/mygo/cmd/mygo
 
 require (
 	entgo.io/ent v0.14.6
-	github.com/egoist/mygo v1.0.0-beta.15
+	github.com/egoist/mygo v1.0.0-beta.16
 	github.com/expr-lang/expr v1.18.2
 	github.com/google/uuid v1.6.0
 	github.com/sergeymakinen/go-ico v1.0.0

@@ -199,7 +199,6 @@ func (l *App) OpenSettings() {
 }
 
 func (l *App) settingsView() {
-	c := ui.Current()
 	ui.Row().Style(appstyle.SettingsPage).Children(func() {
 		ui.Column().Style(appstyle.SettingsSidebar).Children(func() {
 			ui.Text(constants.AppName).Style(appstyle.SettingsSidebarBrand)
@@ -209,13 +208,6 @@ func (l *App) settingsView() {
 			}).Label(locales.Settings()).Style(appstyle.SettingsSidebarList)
 		})
 		ui.Column().Style(appstyle.SettingsContent).Children(func() {
-			ui.Row().Style(appstyle.SettingsTopBar).Children(func() {
-				ui.Button("").Children(func() {
-					ui.Icon(appstyle.GitHubIcon).Style(appstyle.SettingsGitHubIcon)
-				}).Style(appstyle.SettingsGitHubButton).Label(locales.Catalog.Say("github", nil)).Tooltip(locales.Catalog.Say("github", nil)).OnClick(func() {
-					c.OpenURL(constants.GitHubURL)
-				})
-			})
 			ui.Dynamic(func() {
 				if l.settings.selected.Get() == "plugins" {
 					l.pluginsSettings()
@@ -228,7 +220,15 @@ func (l *App) settingsView() {
 }
 
 func (l *App) generalSettings() {
-	ui.Text(locales.GeneralSettings()).Style(appstyle.SettingsTitle)
+	c := ui.Current()
+	ui.Row().Style(appstyle.SettingsTitleRow).Children(func() {
+		ui.Text(locales.GeneralSettings()).Style(appstyle.SettingsTitle)
+		ui.Button("").Children(func() {
+			ui.Icon(appstyle.GitHubIcon).Style(appstyle.SettingsGitHubIcon)
+		}).Style(appstyle.SettingsGitHubButton).Label(locales.Catalog.Say("github", nil)).Tooltip(locales.Catalog.Say("github", nil)).OnClick(func() {
+			c.OpenURL(constants.GitHubURL)
+		})
+	})
 	ui.Text(locales.GeneralSettingsDescription()).Style(appstyle.SettingsSubtitle)
 	ui.Column().Style(appstyle.SettingsGroup).Children(func() {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {

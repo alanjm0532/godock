@@ -4,6 +4,7 @@ package web
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -34,6 +35,11 @@ const (
 	windowWidth  = 1100
 	windowHeight = 760
 )
+
+// This icon is used for Web plugins that do not provide a favicon.
+//
+//go:embed assets/default.png
+var defaultIconPNG []byte
 
 type storedPlugin struct {
 	ID      string `json:"id"`
@@ -230,7 +236,11 @@ func readBundleIcon(files *util.PluginFiles, id string) ([]byte, error) {
 	if err := bundle.CheckFile("index.html"); err != nil {
 		return nil, err
 	}
-	return bundle.ReadFile("favicon.png")
+	iconPNG, err := bundle.ReadFile("favicon.png")
+	if err == nil {
+		return iconPNG, nil
+	}
+	return defaultIconPNG, nil
 }
 
 func (p *WebPlugins) SettingsData() (any, error) {
@@ -502,19 +512,16 @@ func prepareArchive(source *util.ImportFile, destination *util.PluginFiles) (str
 	if err != nil {
 		return "", nil, localizedWebPluginError("webPluginImportFailed", err)
 	}
+	iconPNG := defaultIconPNG
 	icon, err := destination.ReadFile(path.Join(contentRoot, "favicon.ico"))
-	if err != nil {
-		return "", nil, localizedWebPluginError("webPluginMissingFavicon", err)
-	}
-	if err = destination.CheckFile(path.Join(contentRoot, "index.html")); err != nil {
-		return "", nil, localizedWebPluginError("webPluginMissingIndex", err)
-	}
-	iconPNG, err := faviconPNG(icon)
-	if err != nil {
-		return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
-	}
-	if err = destination.WriteFile(path.Join(contentRoot, "favicon.png"), iconPNG); err != nil {
-		return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
+	if err == nil {
+		iconPNG, err = faviconPNG(icon)
+		if err != nil {
+			return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
+		}
+		if err = destination.WriteFile(path.Join(contentRoot, "favicon.png"), iconPNG); err != nil {
+			return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
+		}
 	}
 	return contentRoot, iconPNG, nil
 }
@@ -526,12 +533,12 @@ func findPluginContentRoot(destination *util.PluginFiles, archiveName string) (s
 	}
 	var lastErr error
 	for _, contentRoot := range contentRoots {
-		lastErr = destination.CheckFile(path.Join(contentRoot, "favicon.ico"))
+		lastErr = destination.CheckFile(path.Join(contentRoot, "index.html"))
 		if lastErr == nil {
 			return contentRoot, nil
 		}
 	}
-	return "", localizedWebPluginError("webPluginMissingFavicon", lastErr)
+	return "", localizedWebPluginError("webPluginMissingIndex", lastErr)
 }
 
 func localizedWebPluginError(key string, cause error) error {

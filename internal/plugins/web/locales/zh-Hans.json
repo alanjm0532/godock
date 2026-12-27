@@ -13,7 +13,6 @@
   "webPluginArchive": "自定义插件压缩包",
   "webPluginDirectoryUnavailable": "自定义插件存储目录不可用",
   "webPluginImportFailed": "无法导入自定义插件",
-  "webPluginMissingFavicon": "自定义插件必须包含 favicon.ico",
   "webPluginMissingIndex": "自定义插件必须包含 index.html",
   "pluginName": "插件名称",
   "pluginKeywords": "关键词",

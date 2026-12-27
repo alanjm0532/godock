@@ -2,7 +2,7 @@
   "@@locale": "zh-Hans",
   "webPluginsName": "自定义插件",
   "webPluginsDescription": "在独立窗口中打开上传的自定义插件",
-  "webPluginsSettingsDescription": "上传自定义插件压缩包或添加网页链接。",
+  "webPluginsSettingsDescription": "上传自定义插件压缩包或添加网页链接",
   "addWebPlugin": "上传自定义插件",
   "addWebLink": "添加网页链接",
   "webLinkURL": "网页链接",

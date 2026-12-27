@@ -19,7 +19,6 @@ import (
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
-	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/richtext"
 	"github.com/google/uuid"
@@ -169,7 +168,6 @@ func (p *Text) view() {
 	})
 	ui.Column().Style(pageStyle).Children(func() {
 		p.tabBar()
-		p.toolbar()
 		ui.Box().Style(editorBoxStyle).Children(func() {
 			ui.Dynamic(func() {
 				current := p.currentTab()
@@ -178,9 +176,8 @@ func (p *Text) view() {
 					return
 				}
 				richtext.Editor(current.Doc, richtext.EditorOptions{
-					Label:    current.Name,
 					OnChange: func() { p.markChanged(current) },
-				}).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.MinHeight(0))
+				}).Style(editorStyle)
 			})
 		})
 	})
@@ -191,8 +188,11 @@ func (p *Text) tabBar() {
 		tabs := ui.TabsBase(p.selected)
 		tabs.List.Style(tabListStyle).Scrollbars(false).Children(func() {
 			ui.For(p.tabs, func(item *tab) string { return item.ID }, func(item *tab) {
-				tabs.Tab().Label(item.Name).Style(tabStyle).Children(func() {
-					ui.Text(item.Name).Style(tabNameStyle)
+				name := ui.NewSignal(item.Name)
+				tabs.Tab().Label(name).Style(tabStyle).Children(func() {
+					ui.EditableText(name).Style(tabNameStyle).OnChange(func() {
+						name.Set(p.renameTab(item, name.Peek()))
+					})
 					tabs.CloseButton().Style(closeTabStyle).Children(func() {
 						ui.Text("×").Style(closeTabTextStyle)
 					})
@@ -210,34 +210,20 @@ func (p *Text) tabBar() {
 		ui.Button("").Style(newTabButtonStyle).Label(textLocales.Catalog.Say("newTab", nil)).Children(func() {
 			ui.Text("+").Style(newTabTextStyle)
 		}).OnClick(p.addTab)
+		ui.Button(textLocales.Catalog.Say("saveAs", nil)).Style(saveButtonStyle).
+			Disabled(func() bool { return p.currentTab() == nil }).OnClick(p.saveAs)
 	})
 }
 
-func (p *Text) toolbar() {
-	ui.Row().Style(toolbarStyle).Children(func() {
-		ui.Dynamic(func() {
-			current := p.currentTab()
-			if current == nil {
-				return
-			}
-			p.formatButton(current, "B", textLocales.Catalog.Say("bold", nil), current.Doc.ToggleBold)
-			p.formatButton(current, "I", textLocales.Catalog.Say("italic", nil), current.Doc.ToggleItalic)
-			p.formatButton(current, "U", textLocales.Catalog.Say("underline", nil), current.Doc.ToggleUnderline)
-			p.formatButton(current, "S", textLocales.Catalog.Say("strikethrough", nil), current.Doc.ToggleStrikethrough)
-			p.formatButton(current, "Code", textLocales.Catalog.Say("inlineCode", nil), current.Doc.ToggleCode)
-			p.formatButton(current, "H1", textLocales.Catalog.Say("heading1", nil), func() { current.Doc.SetHeading(1) })
-			p.formatButton(current, "H2", textLocales.Catalog.Say("heading2", nil), func() { current.Doc.SetHeading(2) })
-		})
-		ui.Box().Style(toolbarSpacerStyle)
-		ui.Button(textLocales.Catalog.Say("saveAs", nil)).Style(toolbarButtonStyle).OnClick(p.saveAs)
-	})
-}
-
-func (p *Text) formatButton(item *tab, text, label string, action func()) {
-	ui.Button(text).Style(toolbarButtonStyle).Label(label).OnClick(func() {
-		action()
-		p.markChanged(item)
-	})
+func (p *Text) renameTab(item *tab, name string) string {
+	name = strings.TrimSpace(name)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !item.closed && name != "" && name != item.Name {
+		item.Name = name
+		p.settingsDirty = true
+	}
+	return item.Name
 }
 
 func (p *Text) currentTab() *tab {
@@ -308,10 +294,14 @@ func (p *Text) saveAs() {
 	if item == nil {
 		return
 	}
+	defaultName := item.Name + ".txt"
+	if !filepath.IsLocal(defaultName) || strings.ContainsAny(defaultName, "<>:\"/\\|?*") {
+		defaultName = textLocales.Catalog.Say("untitled", nil) + ".txt"
+	}
 	saved, err := util.SaveExportFile(mygo.SaveDialogOptions{
 		Parent:      p.win,
 		Title:       textLocales.Catalog.Say("saveText", nil),
-		DefaultPath: item.Name + ".txt",
+		DefaultPath: defaultName,
 		Filters:     []mygo.FileFilter{{Name: textLocales.Catalog.Say("textFiles", nil), Extensions: []string{"txt"}}},
 	}, ".txt", []byte(item.Doc.Text().PlainText()))
 	if err != nil {

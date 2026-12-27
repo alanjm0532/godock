@@ -362,6 +362,13 @@ func normalizeSearches(searches []string) []string {
 func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+			ui.Text(browserLocales.DefaultSearchEngine()).Style(appstyle.SettingsLabel)
+			ui.Text(browserLocales.DefaultSearchEngineDescription()).Style(appstyle.SettingsDescription)
+		})
+		p.engineSelector(ctx)
+	})
+	ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(browserLocales.BrowserSettingsDescription()).Style(appstyle.SettingsDescription)
 		})
 		ui.Button(browserLocales.AddSearchEngine()).Style(appstyle.SettingsActionButton).OnClick(func() {
@@ -372,15 +379,6 @@ func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 		})
 	})
 	ui.Dynamic(func() {
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-				ui.Text(browserLocales.DefaultSearchEngine()).Style(appstyle.SettingsLabel)
-				ui.Text(browserLocales.DefaultSearchEngineDescription()).Style(appstyle.SettingsDescription)
-			})
-			p.engineSelector(ctx)
-		})
-		ui.Divider()
-		ui.Text(browserLocales.SearchEngines()).Style(appstyle.SettingsLabel)
 		engines := p.engineSignal.Get()
 		customEngines := make([]Engine, 0, len(engines))
 		for _, engine := range engines {
@@ -488,7 +486,7 @@ func (p *Browser) engineRow(engine Engine, ctx plugin.SettingsContext) {
 				}
 			}).Style(appstyle.SettingsEngineName)
 			ui.Show(func() bool { return !engine.BuiltIn }, func() {
-				ui.Button(browserLocales.Remove()).OnClick(func() {
+				ui.Button(browserLocales.Remove()).Style(appstyle.SettingsButton).OnClick(func() {
 					p.removeEngine(engine.ID)
 					if ctx.Save != nil {
 						ctx.Save()

@@ -298,14 +298,16 @@ func (l *App) generalSettings() {
 				ui.Text(locales.ActivationShortcut()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.ActivationShortcutDescription()).Style(appstyle.SettingsDescription)
 			})
-			ui.ShortcutRecorder(l.settings.shortcut).Placeholder(locales.RecordShortcut()).Label(locales.ActivationShortcut()).OnChange(l.updateShortcut)
+			appstyle.SettingsShortcutScope().Children(func() {
+				ui.ShortcutRecorder(l.settings.shortcut).Placeholder(locales.RecordShortcut()).Label(locales.ActivationShortcut()).OnChange(l.updateShortcut)
+			})
 		})
 		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.CheckForUpdates()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.CheckForUpdatesDescription()).Style(appstyle.SettingsDescription)
 			})
-			ui.Button(locales.CheckForUpdates()).OnClick(updater.CheckForUpdates)
+			ui.Button(locales.CheckForUpdates()).Style(appstyle.SettingsButton).OnClick(updater.CheckForUpdates)
 		})
 	})
 	ui.Watch(l.settings.language.Get, func(value, _ string) {

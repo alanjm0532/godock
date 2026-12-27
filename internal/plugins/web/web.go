@@ -263,7 +263,6 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 			p.urlDialog.Set(true)
 		})
 	})
-	ui.Divider()
 	ui.Dynamic(func() {
 		plugins := p.signal.Get()
 		ui.For(plugins, func(item webPlugin) string { return item.ID }, func(item webPlugin) {

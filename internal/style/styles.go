@@ -41,6 +41,9 @@ var (
 
 // Settings page styles.
 var (
+	settingsControlBackground = s.Background(s.LightDark(s.Transparent, s.Palette.Surface))
+
+	SettingsButton           = settingsControlBackground
 	SettingsPage             = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch), s.Background(s.Palette.Background))
 	SettingsSidebar          = s.Of(s.Width(180), s.NoShrink(true), s.Padding(12, 0), s.Gap(8))
 	SettingsSidebarBrand     = s.Of(s.Width(s.Fill), s.FontSize(14), s.FontWeight(s.Bold), s.Padding(8, 16))
@@ -62,20 +65,34 @@ var (
 	SettingsPluginSwitch     = s.Of(s.NoShrink(true))
 	SettingsPluginOptions    = s.Of(s.Gap(10), s.Padding(4, 14, 14))
 	SettingsEngineRow        = s.Of(s.Gap(6), s.Padding(8, 0))
-	SettingsEngineName       = s.Of(s.Grow(1), s.MinWidth(120))
-	SettingsEngineTemplate   = s.Of(s.Width(s.Fill))
-	SettingsEngineSelect     = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 12), s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Width(190))
+	SettingsEngineName       = s.Of(settingsControlBackground, s.Grow(1), s.MinWidth(120))
+	SettingsEngineTemplate   = s.Of(settingsControlBackground, s.Width(s.Fill))
+	SettingsEngineSelect     = s.Of(SettingsSelect, s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 12), s.Radius(6), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	SettingsEngineIcon       = s.Of(s.Width(20), s.Height(20), s.NoShrink(true))
 	SettingsEngineSelectText = s.Of(s.Grow(1), s.SingleLine(true))
 	SettingsEnginePopup      = s.Of(s.Gap(2), s.Padding(4), s.Radius(8), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.MinWidth(190))
 	SettingsEngineOption     = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 8), s.Radius(5), s.Hover(s.Background(s.Palette.SurfaceHover)))
 	SettingsRow              = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(12), s.Padding(4, 0))
 	SettingsRowText          = s.Of(s.Grow(1), s.Gap(3))
-	SettingsActionButton     = s.FontSize(12)
+	SettingsActionButton     = s.Of(SettingsButton, s.FontSize(12))
 	SettingsLabel            = s.Of(s.FontSize(14))
 	SettingsDescription      = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
-	SettingsSelect           = s.Of(s.Width(190))
+	SettingsSelect           = s.Of(SettingsButton, s.Width(190))
 )
+
+// SettingsShortcutScope controls the Surface color of the recorder's internal field.
+func SettingsShortcutScope() ui.Element {
+	c := ui.Current()
+	return ui.Themed(func() *ui.Theme {
+		theme := c.Theme()
+		if theme.Dark {
+			return nil
+		}
+		light := *theme
+		light.Surface = s.Transparent
+		return &light
+	}).Style(s.Background(s.Transparent))
+}
 
 // RootBackground leaves the root transparent while native vibrancy is active.
 func RootBackground(vibrant ui.Reader[bool]) s.Attr {

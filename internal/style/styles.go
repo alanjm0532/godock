@@ -16,7 +16,7 @@ const (
 
 const darkBackground = "#202023"
 
-const AccentColor = "#3B82F6"
+const AccentColor = "#55B6E6"
 
 // WindowBackground matches the UI palette while window content is loading.
 const WindowBackground = "light-dark(#ffffff, " + darkBackground + ")"

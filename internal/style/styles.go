@@ -16,8 +16,6 @@ const (
 
 const darkBackground = "#202023"
 
-const AccentColor = "#55B6E6"
-
 // WindowBackground matches the UI palette while window content is loading.
 const WindowBackground = "light-dark(#ffffff, " + darkBackground + ")"
 
@@ -30,18 +28,7 @@ func View(view func()) *ui.Content {
 		dark.Background = s.Hex(darkBackground)
 		ui.Effect(func() {
 			prefs := c.Preferences()
-			applyAccent := func(theme *ui.Theme) *ui.Theme {
-				accent := s.Hex(AccentColor)
-				result := theme.WithPreferences(prefs)
-				result.Accent = accent
-				result.AccentHover = accent
-				result.AccentPressed = accent
-				result.InactiveAccent = accent
-				result.Selection = accent.Alpha(0.35)
-				result.Focus = accent
-				return result
-			}
-			c.SetThemes(applyAccent(light), applyAccent(dark))
+			c.SetThemes(light.WithPreferences(prefs), dark.WithPreferences(prefs))
 		})
 		view()
 	})

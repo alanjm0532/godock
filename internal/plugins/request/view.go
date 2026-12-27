@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/egoist/mygo/ui"
@@ -11,6 +12,7 @@ import (
 )
 
 type workspace struct {
+	opened          time.Time
 	method, address *ui.Signal[string]
 	params, headers *table
 	body            *editor.State
@@ -20,14 +22,16 @@ type workspace struct {
 	failure         *ui.Signal[string]
 	busy            *ui.Signal[bool]
 	cancel          context.CancelFunc
+	pretty          *ui.Signal[bool]
 }
 
 func newWorkspace(d draft) *workspace {
 	w := &workspace{
+		opened: time.Now(),
 		method: ui.NewSignal(""), address: ui.NewSignal(""),
-		headers: newTable(nil),
-		body:    newEditor("", false),
-		left:    ui.NewSignal(0), right: ui.NewSignal(1),
+		headers: newTable(nil), pretty: ui.NewSignal(false),
+		body: newEditor("", false),
+		left: ui.NewSignal(0), right: ui.NewSignal(1),
 		result: ui.NewSignal[*response](nil), failure: ui.NewSignal(""), busy: ui.NewSignal(false),
 	}
 	w.params = newTable(func(values []pair) {
@@ -84,11 +88,6 @@ func (w *workspace) paste(text string) bool {
 }
 
 func (w *workspace) view() {
-	ui.OnCleanup(func() {
-		if w.cancel != nil {
-			w.cancel()
-		}
-	})
 	ui.Column().Style(pageStyle).Children(func() {
 		ui.Row().Style(barStyle).Children(func() {
 			ui.Select(w.method, []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "CONNECT"}).
@@ -152,14 +151,19 @@ func byteSize(size int) string {
 	return fmt.Sprintf("%.1f MiB", float64(size)/(1<<20))
 }
 
-func (w *workspace) clearResponse() {
+func (w *workspace) cancelRequest() {
 	if w.cancel != nil {
 		w.cancel()
 		w.cancel = nil
 	}
+}
+
+func (w *workspace) clearResponse() {
+	w.cancelRequest()
 	w.busy.Set(false)
 	w.failure.Set("")
 	w.result.Set(nil)
+	w.pretty.Set(false)
 }
 
 func (w *workspace) submit() {
@@ -238,7 +242,11 @@ func (w *workspace) responseView() {
 		}
 		state := newEditor(r.body, true)
 		state.Buffer.SetLanguage(bodyLanguage(r.body))
-		pretty := ui.NewSignal(false)
+		if w.pretty.Peek() {
+			if formatted, err := util.FormatJSON(r.body, false); err == nil {
+				state.Buffer.Reset(formatted)
+			}
+		}
 		ui.TabPanels(w.right, func() {
 			state := newEditor(r.headers, true)
 			ui.Row().Style(toolbarStyle).Children(func() {
@@ -246,7 +254,7 @@ func (w *workspace) responseView() {
 				copyButton(state.Buffer)
 			})
 			editor.View(state).Style(editorStyle).Label(message("responseHeaders"))
-		}, func() { responseBody(r, state, pretty) })
+		}, func() { responseBody(r, state, w.pretty) })
 	})
 }
 

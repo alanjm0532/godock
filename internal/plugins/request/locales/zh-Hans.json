@@ -2,6 +2,7 @@
   "@@locale": "zh-Hans",
   "name": "HTTP 请求",
   "description": "导入 cURL 命令，编辑并发送请求，查看响应",
+  "newTab": "新建请求",
   "method": "请求方法",
   "url": "输入 URL 或粘贴 cURL 命令",
   "send": "发送",

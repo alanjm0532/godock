@@ -11,6 +11,7 @@ import (
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 )
 
 const pluginID = "request"
@@ -18,9 +19,20 @@ const pluginID = "request"
 //go:embed assets/request.png
 var icon []byte
 
-type Request struct{}
+type Request struct {
+	win      *mygo.Window
+	tabs     *ui.Signal[[]*workspace]
+	selected *ui.Signal[int]
+	saved    tabSettings
+	closed   bool
+}
 
-func New() *Request { return &Request{} }
+func New() *Request {
+	return &Request{
+		tabs:     ui.NewSignalFunc[[]*workspace](nil, nil),
+		selected: ui.NewSignal(-1),
+	}
+}
 
 func message(key string) string { return locales.Catalog.Say(key, nil) }
 
@@ -63,21 +75,50 @@ func (p *Request) Execute(ctx context.Context, req plugin.ExecuteRequest) error 
 	if !ok {
 		return errors.New(message("invalidCurl"))
 	}
-	openWindow(d)
+	p.openWindow(&d)
 	return nil
 }
 
-func (*Request) OpenWindow() { openWindow(draft{method: "GET"}) }
+func (p *Request) OpenWindow() { p.openWindow(nil) }
 
-func openWindow(d draft) {
+func (p *Request) openWindow(d *draft) {
 	mygo.App.WhenReady(func() {
-		win := mygo.NewWindow(mygo.WindowOptions{
-			Title: message("name"),
-			Width: windowWidth, Height: windowHeight,
-			MinWidth: minWindowWidth, MinHeight: minWindowHeight,
-			BackgroundColor: style.WindowBackground,
-			Content:         style.View(func() { newWorkspace(d).view() }),
+		if p.closed {
+			return
+		}
+		if p.win == nil {
+			p.win = mygo.NewWindow(mygo.WindowOptions{
+				Title: message("name"), Width: windowWidth, Height: windowHeight,
+				MinWidth: minWindowWidth, MinHeight: minWindowHeight,
+				BackgroundColor: style.WindowBackground,
+				Content:         style.View(p.view),
+			})
+			p.win.OnClose(func(e *mygo.CloseEvent) {
+				if !e.Quitting {
+					e.PreventDefault()
+					p.win.Hide()
+				}
+			})
+		}
+		p.win.Update(func() {
+			if d != nil {
+				p.addTab(*d)
+			} else if len(p.tabs.Peek()) == 0 {
+				p.newTab()
+			}
 		})
-		win.Show()
+		p.win.Show()
 	})
+}
+
+func (p *Request) Close() {
+	p.closed = true
+	p.StopSettingsTimer()
+	for _, w := range p.tabs.Peek() {
+		w.cancelRequest()
+	}
+	if p.win != nil {
+		p.win.Destroy()
+		p.win = nil
+	}
 }

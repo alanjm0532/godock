@@ -183,17 +183,17 @@ func (p *Text) view() {
 }
 
 func (p *Text) tabBar() {
-	ui.Row().Style(tabBarStyle).Children(func() {
+	ui.Row().Style(style.DocumentTabBar).Children(func() {
 		tabs := ui.TabsBase(p.selected)
-		tabs.List.Style(tabListStyle).Scrollbars(false).Children(func() {
+		tabs.List.Style(style.DocumentTabList).Scrollbars(false).Children(func() {
 			ui.For(p.tabs, func(item *tab) string { return item.ID }, func(item *tab) {
 				name := ui.NewSignal(item.Name)
-				tabs.Tab().Label(name).Style(tabStyle).Children(func() {
-					ui.EditableText(name).Style(tabNameStyle).OnChange(func() {
+				tabs.Tab().Label(name).Style(style.DocumentTab).Children(func() {
+					ui.EditableText(name).Style(style.DocumentTabName).OnChange(func() {
 						name.Set(p.renameTab(item, name.Peek()))
 					})
-					tabs.CloseButton().Style(closeTabStyle).Children(func() {
-						ui.Text("×").Style(closeTabTextStyle)
+					tabs.CloseButton().Style(style.DocumentCloseTab).Children(func() {
+						ui.Text("×").Style(style.DocumentCloseTabText)
 					})
 				})
 			})
@@ -204,8 +204,8 @@ func (p *Text) tabBar() {
 			p.tabs.Set(items)
 			p.snapshotSettings()
 		})
-		ui.Button("").Style(newTabButtonStyle).Label(textLocales.Catalog.Say("newTab", nil)).Children(func() {
-			ui.Text("+").Style(newTabTextStyle)
+		ui.Button("").Style(style.DocumentNewTabButton).Label(textLocales.Catalog.Say("newTab", nil)).Children(func() {
+			ui.Text("+").Style(style.DocumentNewTabText)
 		}).OnClick(p.addTab)
 		saveLabel := textLocales.Catalog.Say("saveAs", nil)
 		ui.Button("").Style(saveButtonStyle).Label(saveLabel).Tooltip(saveLabel).Children(func() {

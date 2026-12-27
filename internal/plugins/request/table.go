@@ -33,8 +33,8 @@ func (t *table) reset(values []pair) {
 
 func (t *table) values() []pair {
 	var out []pair
-	for _, row := range t.rows.Peek() {
-		p := pair{row.key.Peek(), row.value.Peek()}
+	for _, row := range t.rows.Get() {
+		p := pair{row.key.Get(), row.value.Get()}
 		if p != (pair{}) {
 			out = append(out, p)
 		}

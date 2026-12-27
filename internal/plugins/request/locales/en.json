@@ -2,6 +2,7 @@
   "@@locale": "en",
   "name": "HTTP Request",
   "description": "Import a cURL command, edit the request and inspect the response",
+  "newTab": "New request",
   "method": "Method",
   "url": "Enter a URL or paste a cURL command",
   "send": "Send",

@@ -245,7 +245,7 @@ func (l *App) generalSettings() {
 	})
 	ui.Text(locales.GeneralSettingsDescription()).Style(appstyle.SettingsSubtitle)
 	ui.Column().Style(appstyle.SettingsGroup).Children(func() {
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.Language()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.LanguageDescription()).Style(appstyle.SettingsDescription)
@@ -261,8 +261,7 @@ func (l *App) generalSettings() {
 				}
 			}).Label(locales.Language()).Style(appstyle.SettingsSelect)
 		})
-		ui.Divider()
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			label := locales.Catalog.Say("appearance", nil)
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(label).Style(appstyle.SettingsLabel)
@@ -279,8 +278,7 @@ func (l *App) generalSettings() {
 				}
 			}).Label(label).Style(appstyle.SettingsSelect)
 		})
-		ui.Divider()
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.OpenAtLogin()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.OpenAtLoginDescription()).Style(appstyle.SettingsDescription)
@@ -295,16 +293,14 @@ func (l *App) generalSettings() {
 				l.setTrayMenu()
 			})
 		})
-		ui.Divider()
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.ActivationShortcut()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.ActivationShortcutDescription()).Style(appstyle.SettingsDescription)
 			})
 			ui.ShortcutRecorder(l.settings.shortcut).Placeholder(locales.RecordShortcut()).Label(locales.ActivationShortcut()).OnChange(l.updateShortcut)
 		})
-		ui.Divider()
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.CheckForUpdates()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.CheckForUpdatesDescription()).Style(appstyle.SettingsDescription)
@@ -336,21 +332,27 @@ func (l *App) pluginsSettings() {
 		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
 			return cmp.Compare(b.Manifest().SettingsPriority, a.Manifest().SettingsPriority)
 		})
+		previousConfigurable := false
 		for i, p := range plugins {
-			if i > 0 {
+			view, configurable := p.(pluginapi.SettingsView)
+			if i > 0 && (previousConfigurable || configurable) {
 				ui.Divider()
 			}
-			l.pluginSettingRow(p)
+			l.pluginSettingRow(p, view)
+			previousConfigurable = configurable
 		}
 	})
 }
 
-func (l *App) pluginSettingRow(p pluginapi.Plugin) {
+func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) {
 	manifest := p.Manifest()
 	enabled := l.settings.pluginEnable[manifest.ID]
-	view, configurable := p.(pluginapi.SettingsView)
+	rowStyle := appstyle.SettingsItemRow
+	if view != nil {
+		rowStyle = appstyle.SettingsPluginHeaderRow
+	}
 	ui.Column().Children(func() {
-		ui.Row().Style(appstyle.SettingsPluginRow).Children(func() {
+		ui.Row().Style(rowStyle).Children(func() {
 			ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
 				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel)
 				if manifest.Description != "" {
@@ -369,7 +371,7 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 				l.coordinator.SetPlugins(l.registry.EnabledPlugins())
 			})
 		})
-		if !configurable {
+		if view == nil {
 			return
 		}
 		ui.Show(func() bool { return enabled.Get() }, func() {

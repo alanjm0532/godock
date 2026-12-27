@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/components/iconselect"
 	browserLocales "github.com/alanjm0532/godock/internal/plugins/browser/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -393,28 +394,22 @@ func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 }
 
 func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
-	sel := ui.SelectBase(p.defaultSignal)
-	sel.Trigger.Style(appstyle.SettingsEngineSelect).Label(browserLocales.DefaultSearchEngine()).Children(func() {
-		ui.Image(func() ui.ImageSource {
-			return p.settingBitmap(p.engineByID(p.defaultSignal.Get()))
-		}).Style(appstyle.SettingsEngineIcon)
-		ui.Text(func() string { return p.engineName(p.defaultSignal.Get()) }).Style(appstyle.SettingsEngineSelectText)
-		appstyle.SelectArrow()
-	})
-	sel.Trigger.OnChange(func() {
+	options := func() []iconselect.Option {
+		engines := p.engineSignal.Peek()
+		options := make([]iconselect.Option, 0, len(engines))
+		for _, engine := range engines {
+			options = append(options, iconselect.Option{Value: engine.ID, Icon: p.settingBitmap(engine)})
+		}
+		return options
+	}
+	selectedIcon := func(id string) ui.ImageSource {
+		return p.settingBitmap(p.engineByID(id))
+	}
+	trigger := iconselect.New(p.defaultSignal, options, p.engineName, selectedIcon)
+	trigger.Label(browserLocales.DefaultSearchEngine()).OnChange(func() {
 		p.setDefault(p.defaultSignal.Peek())
 		if ctx.Save != nil {
 			ctx.Save()
-		}
-	})
-	sel.Popup(func(panel ui.Element) {
-		panel.Style(appstyle.SettingsEnginePopup)
-		for _, engine := range p.engineSignal.Peek() {
-			item := sel.Item(engine.ID).Label(func() string { return p.engineName(engine.ID) }).Style(appstyle.SettingsEngineOption)
-			item.Children(func() {
-				ui.Image(p.settingBitmap(engine)).Style(appstyle.SettingsEngineIcon)
-				ui.Text(func() string { return p.engineName(engine.ID) })
-			})
 		}
 	})
 }

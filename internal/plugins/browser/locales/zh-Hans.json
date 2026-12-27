@@ -10,7 +10,7 @@
   "bing": "必应",
   "gpt": "GPT",
   "baidu": "百度",
-  "browserSettingsDescription": "填写引擎名称和搜索网址，用 %s 表示搜索词。",
+  "browserSettingsDescription": "填写引擎名称和搜索网址。",
   "defaultSearchEngine": "默认搜索引擎",
   "defaultSearchEngineDescription": "非网址搜索会使用此搜索引擎打开。",
   "searchEngines": "搜索引擎",

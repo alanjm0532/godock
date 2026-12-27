@@ -9,7 +9,7 @@ const (
 	PanelWidth           = 680
 	PanelHeight          = 420
 	SettingsWindowWidth  = 800
-	SettingsWindowHeight = 700
+	SettingsWindowHeight = 550
 	IconSize             = 28
 )
 
@@ -39,61 +39,41 @@ var (
 	RowStyle  = s.Of(s.Padding(0), s.Background(s.Transparent))
 )
 
-const settingsEngineSelectWidth = 150
-
 // Settings page styles.
 var (
 	settingsControlBackground = s.Background(s.LightDark(s.Transparent, s.Palette.Surface))
-	settingsEngineFontSize    = s.FontSize(12)
 
-	SettingsButton           = settingsControlBackground
-	SettingsPage             = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch), s.Background(s.Palette.Background))
-	SettingsSidebar          = s.Of(s.Width(180), s.NoShrink(true), s.Padding(12, 0), s.Gap(8))
-	SettingsSidebarBrand     = s.Of(s.Width(s.Fill), s.FontSize(14), s.FontWeight(s.Bold), s.Padding(8, 16))
-	SettingsSidebarList      = s.Of(s.Grow(1), s.Background(s.Transparent))
-	SettingsContent          = s.Of(s.Grow(1), s.MinWidth(0), s.Padding(28, 32), s.Gap(20), s.Overflow(s.Scroll))
-	SettingsTitleRow         = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Align(s.Center))
-	SettingsGitHubButton     = s.Of(s.Width(28), s.Height(28), s.MarginLeft(s.AutoMargin), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))
-	SettingsGitHubIcon       = s.Of(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
-	SettingsWindowButton     = s.Of(s.Width(24), s.Height(24), s.NoShrink(true), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Transparent)))
-	SettingsWindowIcon       = s.Of(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
-	SettingsTitle            = s.Of(s.FontSize(24), s.FontWeight(s.Bold))
-	SettingsSubtitle         = s.Of(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
-	SettingsGroup            = s.Of(s.Gap(8))
-	SettingsPluginHeaderRow  = s.Of(s.Align(s.Center), s.Width(s.Fill), s.MinHeight(44), s.Gap(12), s.Padding(6, 10))
-	SettingsItemRow          = s.Of(SettingsPluginHeaderRow, s.Radius(8), s.Hover(s.Background(s.Palette.SurfaceHover.Alpha(0.7))))
-	SettingsPluginLabelRow   = s.Of(s.Grow(1), s.MinWidth(0), s.Gap(6))
-	SettingsPluginLabel      = s.Of(SettingsLabel, s.SingleLine(true))
-	SettingsInfoIcon         = s.Of(s.Width(16), s.Height(16), s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
-	SettingsPluginSwitch     = s.Of(s.NoShrink(true))
-	SettingsPluginOptions    = s.Of(s.Gap(10), s.Padding(4, 14, 14))
-	SettingsEngineRow        = s.Of(s.Gap(6), s.Padding(8, 0))
-	SettingsEngineName       = s.Of(settingsControlBackground, s.Grow(1), s.MinWidth(120))
-	SettingsEngineTemplate   = s.Of(settingsControlBackground, s.Width(s.Fill))
-	SettingsEngineSelect     = s.Of(settingsControlBackground, s.Width(settingsEngineSelectWidth), s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(6), s.Padding(4, 10), s.Radius(6), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	SettingsEngineIcon       = s.Of(s.Width(20), s.Height(20), s.NoShrink(true))
-	SettingsEngineSelectText = s.Of(s.Grow(1), s.SingleLine(true), settingsEngineFontSize)
-	SettingsEnginePopup      = s.Of(s.Gap(2), s.Padding(4), s.Radius(8), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.MinWidth(settingsEngineSelectWidth))
-	SettingsEngineOption     = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 8), s.Radius(5), settingsEngineFontSize, s.Hover(s.Background(s.Palette.SurfaceHover)))
-	SettingsRow              = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(12), s.Padding(4, 0))
-	SettingsRowText          = s.Of(s.Grow(1), s.Gap(3))
-	SettingsActionButton     = s.Of(SettingsButton, s.FontSize(12))
-	SettingsLabel            = s.Of(s.FontSize(14))
-	SettingsDescription      = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
-	SettingsSelect           = s.Of(SettingsButton, s.Width(190))
-	selectArrow              = s.Of(s.Width(10), s.Height(10), s.NoShrink(true), s.AlignSelf(s.Center))
+	SettingsButton          = settingsControlBackground
+	SettingsPage            = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch), s.Background(s.Palette.Background))
+	SettingsSidebar         = s.Of(s.Width(180), s.NoShrink(true), s.Padding(12, 0), s.Gap(8))
+	SettingsSidebarBrand    = s.Of(s.Width(s.Fill), s.FontSize(14), s.FontWeight(s.Bold), s.Padding(8, 16))
+	SettingsSidebarList     = s.Of(s.Grow(1), s.Background(s.Transparent))
+	SettingsContent         = s.Of(s.Grow(1), s.MinWidth(0), s.Padding(28, 32), s.Gap(20), s.Overflow(s.Scroll))
+	SettingsTitleRow        = s.Of(s.Direction(s.Horizontal), s.Width(s.Fill), s.Align(s.Center))
+	SettingsGitHubButton    = s.Of(s.Width(28), s.Height(28), s.MarginLeft(s.AutoMargin), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	SettingsGitHubIcon      = s.Of(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+	SettingsWindowButton    = s.Of(s.Width(24), s.Height(24), s.NoShrink(true), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Transparent)))
+	SettingsWindowIcon      = s.Of(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+	SettingsTitle           = s.Of(s.FontSize(24), s.FontWeight(s.Bold))
+	SettingsSubtitle        = s.Of(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+	SettingsGroup           = s.Of(s.Gap(8))
+	SettingsPluginHeaderRow = s.Of(s.Align(s.Center), s.Width(s.Fill), s.MinHeight(44), s.Gap(12), s.Padding(6, 10))
+	SettingsItemRow         = s.Of(SettingsPluginHeaderRow, s.Radius(8), s.Hover(s.Background(s.Palette.SurfaceHover.Alpha(0.7))))
+	SettingsPluginLabelRow  = s.Of(s.Grow(1), s.MinWidth(0), s.Gap(6))
+	SettingsPluginLabel     = s.Of(SettingsLabel, s.SingleLine(true))
+	SettingsInfoIcon        = s.Of(s.Width(16), s.Height(16), s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+	SettingsPluginSwitch    = s.Of(s.NoShrink(true))
+	SettingsPluginOptions   = s.Of(s.Gap(10), s.Padding(4, 14, 14))
+	SettingsEngineRow       = s.Of(s.Gap(6), s.Padding(8, 0))
+	SettingsEngineName      = s.Of(settingsControlBackground, s.Grow(1), s.MinWidth(120))
+	SettingsEngineTemplate  = s.Of(settingsControlBackground, s.Width(s.Fill))
+	SettingsRow             = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(12), s.Padding(4, 0))
+	SettingsRowText         = s.Of(s.Grow(1), s.Gap(3))
+	SettingsActionButton    = s.Of(SettingsButton, s.FontSize(12))
+	SettingsLabel           = s.Of(s.FontSize(14))
+	SettingsDescription     = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+	SettingsSelect          = s.Of(SettingsButton, s.Width(190))
 )
-
-// SelectArrow draws the same chevron MyGo uses in its styled selects.
-func SelectArrow() {
-	ui.Box().Style(selectArrow).Draw(func(p *ui.Painter, bounds ui.Rect) {
-		var path ui.Path
-		path.MoveTo(bounds.X+bounds.W*0.1, bounds.Y+bounds.H*0.3)
-		path.LineTo(bounds.X+bounds.W*0.5, bounds.Y+bounds.H*0.7)
-		path.LineTo(bounds.X+bounds.W*0.9, bounds.Y+bounds.H*0.3)
-		p.StrokePath(&path, 1.5, s.Palette.TextMuted)
-	})
-}
 
 // SettingsShortcutScope controls the Surface color of the recorder's internal field.
 func SettingsShortcutScope() ui.Element {

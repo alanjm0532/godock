@@ -145,15 +145,15 @@ func (l *App) registerInitialShortcut() {
 		log.Printf("shortcut %s: %v", requested, err)
 		return
 	}
-	l.shortcut = requested
+	l.shortcut.Set(requested)
 }
 
 func (l *App) updateShortcut() {
 	requested := l.settings.shortcut.Peek().Accelerator()
-	if requested == l.shortcut {
+	previous := l.shortcut.Peek()
+	if requested == previous {
 		return
 	}
-	previous := l.shortcut
 	if previous != "" {
 		mygo.GlobalShortcut.Unregister(previous)
 	}
@@ -163,6 +163,8 @@ func (l *App) updateShortcut() {
 			if previous != "" {
 				if restoreErr := mygo.GlobalShortcut.Register(previous, l.toggle); restoreErr != nil {
 					log.Printf("restore shortcut %s: %v", previous, restoreErr)
+					l.shortcut.Set("")
+					l.setTrayMenu()
 				}
 			}
 			if restored, parseErr := ui.ParseKeyShortcut(previous); parseErr == nil {
@@ -171,7 +173,7 @@ func (l *App) updateShortcut() {
 			return
 		}
 	}
-	l.shortcut = requested
+	l.shortcut.Set(requested)
 	l.saveMainSettings()
 	l.setTrayMenu()
 }

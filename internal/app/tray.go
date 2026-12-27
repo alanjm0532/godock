@@ -10,7 +10,7 @@ import (
 func (l *App) setTrayMenu() {
 	quit := &mygo.MenuItem{Role: mygo.RoleQuit}
 	menu := mygo.NewMenu([]*mygo.MenuItem{
-		{Label: locales.OpenLauncher(), Accelerator: l.shortcut, Click: func(*mygo.MenuItem, *mygo.Window) { l.Show() }},
+		{Label: locales.OpenLauncher(), Accelerator: l.shortcut.Peek(), Click: func(*mygo.MenuItem, *mygo.Window) { l.Show() }},
 		{Label: locales.OpenSettings(), Click: func(*mygo.MenuItem, *mygo.Window) { l.OpenSettings() }},
 		mygo.Separator(),
 		quit,

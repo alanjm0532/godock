@@ -18,7 +18,7 @@ import (
 type App struct {
 	panel    *mygo.Window
 	tray     *mygo.Tray
-	shortcut string
+	shortcut *ui.Signal[string]
 
 	registry    *Registry
 	coordinator *Coordinator
@@ -52,6 +52,7 @@ func equalResults(a, b []pluginapi.Result) bool {
 func New(registry *Registry) *App {
 	l := &App{
 		registry:   registry,
+		shortcut:   ui.NewSignal(""),
 		searchOpen: ui.NewSignal(false),
 		query:      ui.NewSignal(""),
 		results:    ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),

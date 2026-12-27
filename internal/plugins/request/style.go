@@ -1,10 +1,6 @@
 package request
 
-import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/editor"
-)
+import s "github.com/egoist/mygo/style"
 
 const (
 	windowWidth     = 1160
@@ -14,23 +10,20 @@ const (
 )
 
 var (
-	controlBackground = s.Background(s.LightDark(s.Palette.Background, s.Palette.Surface))
-	editorTheme       = &editor.Theme{
-		ActiveLine: s.LightDark(s.Transparent, editor.DefaultTheme(ui.DarkTheme()).ActiveLine),
-	}
+	background     = s.Background(s.Palette.Background)
 	tabStyle       = s.Of(s.Padding(8, 8), s.FontSize(13))
 	metricStyle    = s.Of(hintStyle, s.SingleLine(true), s.NoShrink(true))
-	pageStyle      = s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(16), s.Gap(14), s.Background(s.Palette.Background))
+	pageStyle      = s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(16), s.Gap(14), background)
 	barStyle       = s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))
-	methodStyle    = s.Of(controlBackground, s.MinWidth(114), s.Height(38), s.TextColor(s.Palette.Accent), s.FontWeight(s.Semibold))
-	addressStyle   = s.Of(controlBackground, s.Grow(1), s.MinWidth(0), s.Height(38), s.FontSize(14))
+	methodStyle    = s.Of(background, s.MinWidth(114), s.Height(38), s.TextColor(s.Palette.Accent), s.FontWeight(s.Semibold))
+	addressStyle   = s.Of(background, s.Grow(1), s.MinWidth(0), s.Height(38), s.FontSize(14))
 	sendStyle      = s.Of(s.Width(100), s.Height(38), s.FontWeight(s.Semibold), s.Radius(7), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.BorderWidth(0), s.Hover(s.Background(s.Palette.AccentHover)), s.Pressed(s.Background(s.Palette.AccentPressed)))
 	splitStyle     = s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Align(s.Stretch), s.Gap(16))
 	paneStyle      = s.Of(s.Grow(1), s.Width(0), s.MinWidth(0), s.Gap(10))
 	frameStyle     = s.Of(s.Grow(1), s.Width(s.Fill), s.MinHeight(0), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(8), s.Overflow(s.Clip))
 	editorStyle    = s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))
-	toolbarStyle   = s.Of(barStyle, s.Padding(6, 8), controlBackground)
-	toolStyle      = s.Of(s.FontSize(12), s.Padding(4, 9), s.Radius(5), s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	toolbarStyle   = s.Of(barStyle, s.Padding(6, 8), background)
+	toolStyle      = s.Of(s.FontSize(12), s.Padding(4, 9), s.Radius(5), background, s.Hover(s.Background(s.Palette.SurfaceHover)))
 	hintStyle      = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 	emptyStyle     = s.Of(s.Grow(1), s.Width(s.Fill), s.Padding(24), s.Align(s.Center), s.Justify(s.Center), s.Gap(10))
 	errorStyle     = s.Of(s.TextColor(s.Palette.Danger), s.FontSize(13))

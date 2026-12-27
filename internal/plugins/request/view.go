@@ -38,7 +38,7 @@ func newWorkspace(d draft) *workspace {
 }
 
 func newEditor(text string, readOnly bool) *editor.State {
-	return &editor.State{Buffer: editor.NewBuffer(text), Theme: editorTheme, ReadOnly: readOnly, SoftWrap: true, BracketColors: true}
+	return &editor.State{Buffer: editor.NewBuffer(text), NoActiveLine: true, ReadOnly: readOnly, SoftWrap: true, BracketColors: true}
 }
 
 func bodyLanguage(body string) *editor.Language {

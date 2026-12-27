@@ -33,7 +33,7 @@ func (*Request) Manifest() plugin.Manifest {
 
 func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.Result {
 	query := strings.TrimSpace(req.Query)
-	if ctx.Err() != nil || !isCurl(query) {
+	if ctx.Err() != nil || (!strings.EqualFold(query, "curl") && !isCurl(query)) {
 		return nil
 	}
 	return []plugin.Result{{
@@ -47,13 +47,17 @@ func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.R
 	}}
 }
 
-func (*Request) Execute(ctx context.Context, req plugin.ExecuteRequest) error {
+func (p *Request) Execute(ctx context.Context, req plugin.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	query, ok := plugin.PayloadAs[string](req.Result)
 	if !ok {
 		return errors.New("invalid request payload")
+	}
+	if strings.EqualFold(query, "curl") {
+		p.OpenWindow()
+		return nil
 	}
 	d, ok := parseCurl(query)
 	if !ok {

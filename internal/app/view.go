@@ -20,8 +20,7 @@ func (l *App) view() {
 			l.chosen.Set("")
 		}
 	}, equalResults)
-	vibrant := c.Vibrancy()
-	c.Root().Style(appstyle.RootBackground(vibrant))
+	c.Root().Style(appstyle.SearchPanelStyle(c))
 
 	ui.Shortcut(0, ui.KeyEscape, func() {
 		if l.query.Peek() != "" {

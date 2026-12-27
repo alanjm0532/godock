@@ -96,17 +96,18 @@ func (l *App) Ready() {
 	l.loadSettings()
 	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applyResults)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
-		Title:         constants.WindowTitle,
-		Panel:         true,
-		Hidden:        true,
-		Frameless:     true,
-		Transparent:   true,
-		Vibrancy:      mygo.VibrancyGlass,
-		CornerRadius:  16,
-		Width:         appstyle.PanelWidth,
-		Height:        appstyle.PanelHeight,
-		DisableResize: true,
-		Content:       appstyle.View(l.view),
+		Title:           constants.WindowTitle,
+		Panel:           true,
+		Hidden:          true,
+		Frameless:       true,
+		Transparent:     true,
+		BackgroundColor: appstyle.WindowBackground,
+		Vibrancy:        mygo.VibrancyGlass,
+		CornerRadius:    appstyle.PanelCornerRadius,
+		Width:           appstyle.PanelWidth,
+		Height:          appstyle.PanelHeight,
+		DisableResize:   true,
+		Content:         appstyle.View(l.view),
 	})
 	l.panel.OnClose(func(e *mygo.CloseEvent) {
 		if e.Quitting {

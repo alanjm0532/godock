@@ -8,12 +8,15 @@ import (
 const (
 	PanelWidth           = 680
 	PanelHeight          = 420
+	PanelCornerRadius    = 16
 	SettingsWindowWidth  = 800
 	SettingsWindowHeight = 550
 	IconSize             = 28
 )
 
 const darkBackground = "#202023"
+
+const AccentColor = "#3B82F6"
 
 // WindowBackground matches the UI palette while window content is loading.
 const WindowBackground = "light-dark(#ffffff, " + darkBackground + ")"
@@ -27,7 +30,18 @@ func View(view func()) *ui.Content {
 		dark.Background = s.Hex(darkBackground)
 		ui.Effect(func() {
 			prefs := c.Preferences()
-			c.SetThemes(light.WithPreferences(prefs), dark.WithPreferences(prefs))
+			applyAccent := func(theme *ui.Theme) *ui.Theme {
+				accent := s.Hex(AccentColor)
+				result := theme.WithPreferences(prefs)
+				result.Accent = accent
+				result.AccentHover = accent
+				result.AccentPressed = accent
+				result.InactiveAccent = accent
+				result.Selection = accent.Alpha(0.35)
+				result.Focus = accent
+				return result
+			}
+			c.SetThemes(applyAccent(light), applyAccent(dark))
 		})
 		view()
 	})
@@ -35,6 +49,9 @@ func View(view func()) *ui.Content {
 
 // Search page styles.
 var (
+	searchPanelDarkMaterial = s.Background(s.Palette.Background.Alpha(0.8))
+	searchPanelLightBorder  = s.Of(s.Radius(PanelCornerRadius), s.BorderWidth(1), s.BorderColor(s.Hex("#e9e9ed")))
+
 	Page          = s.Of(s.Width(s.Fill), s.Height(s.Fill))
 	Search        = s.Of(s.Direction(s.Horizontal), s.Padding(16, 18), s.Gap(12), s.Align(s.Center))
 	Glass         = s.Of(s.FontSize(20), s.TextColor(s.Palette.TextMuted))
@@ -109,11 +126,19 @@ func SettingsShortcutScope() ui.Element {
 	}).Style(s.Background(s.Transparent))
 }
 
-// RootBackground leaves the root transparent while native vibrancy is active.
-func RootBackground(vibrant ui.Reader[bool]) s.Attr {
+// SearchPanelStyle adapts the panel to the current theme and native material.
+func SearchPanelStyle(c *ui.Context) s.Attr {
+	vibrant := c.Vibrancy()
 	return s.Dynamic(func() s.Attr {
+		dark := c.Theme().Dark
 		if vibrant.Get() {
+			if dark {
+				return searchPanelDarkMaterial
+			}
 			return s.Background(s.Transparent)
+		}
+		if !dark {
+			return searchPanelLightBorder
 		}
 		return s.Attr{}
 	})

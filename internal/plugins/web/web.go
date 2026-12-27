@@ -251,16 +251,20 @@ func (p *WebPlugins) SettingsData() (any, error) {
 }
 
 func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
-	ui.Dynamic(func() {
-		ui.Text(weblocales.WebPluginsSettingsDescription()).Style(appstyle.SettingsDescription)
-		ui.Button(weblocales.AddWebPlugin()).OnClick(func() {
+	ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+			ui.Text(weblocales.WebPluginsSettingsDescription()).Style(appstyle.SettingsDescription)
+		})
+		ui.Button(weblocales.AddWebPlugin()).Style(appstyle.SettingsActionButton).OnClick(func() {
 			p.importPlugin(ctx)
 		})
-		ui.Button(weblocales.Catalog.Say("addWebLink", nil)).OnClick(func() {
+		ui.Button(weblocales.Catalog.Say("addWebLink", nil)).Style(appstyle.SettingsActionButton).OnClick(func() {
 			p.urlDraft.Set("")
 			p.urlDialog.Set(true)
 		})
-		ui.Divider()
+	})
+	ui.Divider()
+	ui.Dynamic(func() {
 		plugins := p.signal.Get()
 		ui.For(plugins, func(item webPlugin) string { return item.ID }, func(item webPlugin) {
 			p.pluginRow(item, ctx)

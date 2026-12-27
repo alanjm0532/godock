@@ -71,6 +71,7 @@ var (
 	SettingsEngineOption     = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 8), s.Radius(5), s.Hover(s.Background(s.Palette.SurfaceHover)))
 	SettingsRow              = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(12), s.Padding(4, 0))
 	SettingsRowText          = s.Of(s.Grow(1), s.Gap(3))
+	SettingsActionButton     = s.FontSize(12)
 	SettingsLabel            = s.Of(s.FontSize(14))
 	SettingsDescription      = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 	SettingsSelect           = s.Of(s.Width(190))

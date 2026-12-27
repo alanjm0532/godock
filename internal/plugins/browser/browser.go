@@ -360,8 +360,18 @@ func normalizeSearches(searches []string) []string {
 }
 
 func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
+	ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+			ui.Text(browserLocales.BrowserSettingsDescription()).Style(appstyle.SettingsDescription)
+		})
+		ui.Button(browserLocales.AddSearchEngine()).Style(appstyle.SettingsActionButton).OnClick(func() {
+			p.addEngine()
+			if ctx.Save != nil {
+				ctx.Save()
+			}
+		})
+	})
 	ui.Dynamic(func() {
-		ui.Text(browserLocales.BrowserSettingsDescription()).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(browserLocales.DefaultSearchEngine()).Style(appstyle.SettingsLabel)
@@ -380,12 +390,6 @@ func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 		}
 		ui.For(customEngines, func(engine Engine) string { return engine.ID }, func(engine Engine) {
 			p.engineRow(engine, ctx)
-		})
-		ui.Button(browserLocales.AddSearchEngine()).OnClick(func() {
-			p.addEngine()
-			if ctx.Save != nil {
-				ctx.Save()
-			}
 		})
 	})
 }

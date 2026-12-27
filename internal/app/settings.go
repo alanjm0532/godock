@@ -21,6 +21,7 @@ import (
 type settingsState struct {
 	selected     *ui.Signal[string]
 	language     *ui.Signal[string]
+	theme        *ui.Signal[string]
 	openAtLogin  *ui.Signal[bool]
 	shortcut     *ui.Signal[ui.KeyShortcut]
 	pluginEnable map[string]*ui.Signal[bool]
@@ -31,9 +32,10 @@ const (
 )
 
 type mainSettings struct {
-	OpenAtLogin  bool            `json:"openAtLogin"`
-	Shortcut     string          `json:"shortcut"`
-	PluginEnable map[string]bool `json:"pluginEnable"`
+	Theme        mygo.ThemeSource `json:"theme"`
+	OpenAtLogin  bool             `json:"openAtLogin"`
+	Shortcut     string           `json:"shortcut"`
+	PluginEnable map[string]bool  `json:"pluginEnable"`
 }
 
 func (m *mainSettings) newDefaultSetting() error {
@@ -73,9 +75,18 @@ func (l *App) loadSettings() {
 	if err != nil {
 		log.Fatal("parse shortcut: ", err)
 	}
+	switch mainSetting.Theme {
+	case mygo.ThemeSystem, mygo.ThemeLight, mygo.ThemeDark:
+	default:
+		mainSetting.Theme = mygo.ThemeSystem
+	}
+	if mainSetting.Theme != mygo.Theme.Source() {
+		mygo.Theme.SetSource(mainSetting.Theme)
+	}
 	l.settings = &settingsState{
 		selected:     ui.NewSignal("general"),
 		language:     ui.NewSignal(mygo.App.ChosenLocale()),
+		theme:        ui.NewSignal(string(mainSetting.Theme)),
 		openAtLogin:  ui.NewSignal(mainSetting.OpenAtLogin),
 		shortcut:     ui.NewSignal(shortcut),
 		pluginEnable: make(map[string]*ui.Signal[bool], len(l.registry.Plugins())),
@@ -209,6 +220,7 @@ func (l *App) settingsView() {
 				ui.SidebarItem("plugins", appstyle.PluginsIcon, locales.Plugins())
 			}).Label(locales.Settings()).Style(appstyle.SettingsSidebarList)
 		})
+		ui.Divider()
 		ui.Column().Style(appstyle.SettingsContent).Children(func() {
 			ui.Dynamic(func() {
 				if l.settings.selected.Get() == "plugins" {
@@ -251,6 +263,24 @@ func (l *App) generalSettings() {
 		})
 		ui.Divider()
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
+			label := locales.Catalog.Say("appearance", nil)
+			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+				ui.Text(label).Style(appstyle.SettingsLabel)
+			})
+			themes := []string{string(mygo.ThemeSystem), string(mygo.ThemeLight), string(mygo.ThemeDark)}
+			ui.SelectNamed(l.settings.theme, themes, func(value string) string {
+				switch mygo.ThemeSource(value) {
+				case mygo.ThemeLight:
+					return locales.Catalog.Say("appearanceLight", nil)
+				case mygo.ThemeDark:
+					return locales.Catalog.Say("appearanceDark", nil)
+				default:
+					return locales.Catalog.Say("appearanceSystem", nil)
+				}
+			}).Label(label).Style(appstyle.SettingsSelect)
+		})
+		ui.Divider()
+		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.OpenAtLogin()).Style(appstyle.SettingsLabel)
 				ui.Text(locales.OpenAtLoginDescription()).Style(appstyle.SettingsDescription)
@@ -288,17 +318,28 @@ func (l *App) generalSettings() {
 		}
 		mygo.App.SetLocale(value)
 	})
+	ui.Watch(l.settings.theme.Get, func(value, _ string) {
+		source := mygo.ThemeSource(value)
+		if source == mygo.Theme.Source() {
+			return
+		}
+		mygo.Theme.SetSource(source)
+		l.saveMainSettings()
+	})
 }
 
 func (l *App) pluginsSettings() {
 	ui.Text(locales.Plugins()).Style(appstyle.SettingsTitle)
 	ui.Text(locales.PluginsDescription()).Style(appstyle.SettingsSubtitle)
-	ui.Column().Style(appstyle.SettingsPluginList).Children(func() {
+	ui.Column().Children(func() {
 		plugins := l.registry.Plugins()
 		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
 			return cmp.Compare(b.Manifest().SettingsPriority, a.Manifest().SettingsPriority)
 		})
-		for _, p := range plugins {
+		for i, p := range plugins {
+			if i > 0 {
+				ui.Divider()
+			}
 			l.pluginSettingRow(p)
 		}
 	})
@@ -308,20 +349,21 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin) {
 	manifest := p.Manifest()
 	enabled := l.settings.pluginEnable[manifest.ID]
 	view, configurable := p.(pluginapi.SettingsView)
-	ui.Column().Style(appstyle.SettingsPluginSection).Children(func() {
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-				ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
-					ui.Text(manifest.Name).Style(appstyle.SettingsLabel)
-					if opener, ok := p.(pluginapi.WindowOpener); ok {
-						ui.Button("").Children(func() {
-							ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsWindowIcon)
-						}).Style(appstyle.SettingsWindowButton).Label(manifest.Name).OnClick(opener.OpenWindow)
-					}
-				})
-				ui.Text(manifest.Description).Style(appstyle.SettingsDescription)
+	ui.Column().Children(func() {
+		ui.Row().Style(appstyle.SettingsPluginRow).Children(func() {
+			ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
+				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel)
+				if manifest.Description != "" {
+					ui.Icon(appstyle.InfoIcon).Style(appstyle.SettingsInfoIcon).
+						Label(manifest.Name).Tooltip(manifest.Description).Focusable()
+				}
+				if opener, ok := p.(pluginapi.WindowOpener); ok {
+					ui.Button("").Children(func() {
+						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsWindowIcon)
+					}).Style(appstyle.SettingsWindowButton).Label(manifest.Name).OnClick(opener.OpenWindow)
+				}
 			})
-			ui.Switch(enabled, "").Label(manifest.Name).OnChange(func() {
+			ui.Switch(enabled, "").Style(appstyle.SettingsPluginSwitch).Label(manifest.Name).OnChange(func() {
 				l.registry.SetEnabled(manifest.ID, enabled.Peek())
 				l.saveMainSettings()
 				l.coordinator.SetPlugins(l.registry.EnabledPlugins())
@@ -350,6 +392,7 @@ func (l *App) saveMainSettings() {
 		return
 	}
 	main := mainSettings{
+		Theme:        mygo.ThemeSource(l.settings.theme.Peek()),
 		OpenAtLogin:  l.settings.openAtLogin.Peek(),
 		Shortcut:     l.settings.shortcut.Peek().Accelerator(),
 		PluginEnable: make(map[string]bool, len(l.settings.pluginEnable)),

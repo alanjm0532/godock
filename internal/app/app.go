@@ -64,11 +64,6 @@ func New(registry *Registry) *App {
 		l.panel.Hide()
 	}
 	l.iconOf = l.icon
-	mygo.App.OnWindowCreated(func(window *mygo.Window) {
-		if err := window.SetIcon(windowIconTransparent); err != nil {
-			log.Printf("hide window icon: %v", err)
-		}
-	})
 	return l
 }
 

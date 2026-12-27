@@ -82,6 +82,22 @@
   "@languageChinese": {
     "description": "Simplified Chinese language option."
   },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Label for the application appearance setting."
+  },
+  "appearanceSystem": "Follow System",
+  "@appearanceSystem": {
+    "description": "Option to follow the system appearance."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "Option to use the light appearance."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "Option to use the dark appearance."
+  },
   "openAtLoginDescription": "Start GoDock automatically when you sign in.",
   "@openAtLoginDescription": {
     "description": "Description for the open-at-login setting."

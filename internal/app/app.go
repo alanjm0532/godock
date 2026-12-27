@@ -106,7 +106,7 @@ func (l *App) Ready() {
 		Width:         appstyle.PanelWidth,
 		Height:        appstyle.PanelHeight,
 		DisableResize: true,
-		Content:       ui.View(l.view),
+		Content:       appstyle.View(l.view),
 	})
 	l.panel.OnClose(func(e *mygo.CloseEvent) {
 		if e.Quitting {

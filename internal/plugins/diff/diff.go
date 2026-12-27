@@ -102,8 +102,8 @@ func (p *Diff) openWindow() {
 			Title:           diffLocales.DiffViewerTitle(),
 			Width:           diffWindowWidth,
 			Height:          diffWindowHeight,
-			BackgroundColor: appstyle.PluginWindowBackground,
-			Content:         ui.View(p.view),
+			BackgroundColor: appstyle.WindowBackground,
+			Content:         appstyle.View(p.view),
 		})
 		p.win.OnClose(func(e *mygo.CloseEvent) {
 			if e.Quitting {

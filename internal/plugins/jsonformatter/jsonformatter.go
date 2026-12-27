@@ -125,8 +125,8 @@ func (p *JSONFormatter) showWindow() {
 			Title:           jsonLocales.JSONViewerTitle(),
 			Width:           windowWidth,
 			Height:          windowHeight,
-			BackgroundColor: appstyle.PluginWindowBackground,
-			Content:         ui.View(p.view),
+			BackgroundColor: appstyle.WindowBackground,
+			Content:         appstyle.View(p.view),
 		})
 		p.win.OnClose(func(e *mygo.CloseEvent) {
 			if e.Quitting {

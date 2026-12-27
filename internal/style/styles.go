@@ -13,8 +13,25 @@ const (
 	IconSize             = 28
 )
 
-// PluginWindowBackground matches MyGo's palette while window content is loading.
-const PluginWindowBackground = "light-dark(#ffffff, #18181b)"
+const darkBackground = "#202023"
+
+// WindowBackground matches the UI palette while window content is loading.
+const WindowBackground = "light-dark(#ffffff, " + darkBackground + ")"
+
+// View applies GoDock's palette and follows the desktop's accessibility preferences.
+func View(view func()) *ui.Content {
+	return ui.View(func() {
+		c := ui.Current()
+		light := ui.LightTheme()
+		dark := ui.DarkTheme()
+		dark.Background = s.Hex(darkBackground)
+		ui.Effect(func() {
+			prefs := c.Preferences()
+			c.SetThemes(light.WithPreferences(prefs), dark.WithPreferences(prefs))
+		})
+		view()
+	})
+}
 
 // Search page styles.
 var (

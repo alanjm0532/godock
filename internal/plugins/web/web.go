@@ -750,9 +750,9 @@ func (p *WebPlugins) openWindow(id string) error {
 			Title:           item.Name,
 			Width:           windowWidth,
 			Height:          windowHeight,
-			BackgroundColor: appstyle.PluginWindowBackground,
+			BackgroundColor: appstyle.WindowBackground,
 			Hidden:          true,
-			Content:         ui.View(current.viewContent),
+			Content:         appstyle.View(current.viewContent),
 		})
 		if len(item.IconPNG) > 0 {
 			if err := current.window.SetIcon(item.IconPNG); err != nil {
@@ -784,7 +784,7 @@ func (p *WebPlugins) openWindow(id string) error {
 		webView, err := window.NewWebView(mygo.WebViewOptions{
 			URL:             targetURL,
 			Page:            mygo.PageOptions{Untrusted: true},
-			BackgroundColor: appstyle.PluginWindowBackground,
+			BackgroundColor: appstyle.WindowBackground,
 		})
 		if err != nil {
 			return err

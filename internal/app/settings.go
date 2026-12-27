@@ -193,11 +193,12 @@ func (l *App) updateShortcut() {
 func (l *App) OpenSettings() {
 	if l.settingsWin == nil {
 		l.settingsWin = mygo.NewWindow(mygo.WindowOptions{
-			Title:         locales.Settings(),
-			Width:         appstyle.SettingsWindowWidth,
-			Height:        appstyle.SettingsWindowHeight,
-			DisableResize: false,
-			Content:       ui.View(l.settingsView),
+			Title:           locales.Settings(),
+			Width:           appstyle.SettingsWindowWidth,
+			Height:          appstyle.SettingsWindowHeight,
+			DisableResize:   false,
+			BackgroundColor: appstyle.WindowBackground,
+			Content:         appstyle.View(l.settingsView),
 		})
 		l.settingsWin.OnClose(func(e *mygo.CloseEvent) {
 			if e.Quitting {

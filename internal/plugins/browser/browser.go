@@ -399,7 +399,7 @@ func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
 			return p.settingBitmap(p.engineByID(p.defaultSignal.Get()))
 		}).Style(appstyle.SettingsEngineIcon)
 		ui.Text(func() string { return p.engineName(p.defaultSignal.Get()) }).Style(appstyle.SettingsEngineSelectText)
-		ui.Text("⌄")
+		appstyle.SelectArrow()
 	})
 	sel.Trigger.OnChange(func() {
 		p.setDefault(p.defaultSignal.Peek())

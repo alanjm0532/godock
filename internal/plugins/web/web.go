@@ -2,22 +2,17 @@
 package web
 
 import (
-	"archive/tar"
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"image/png"
-	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -35,11 +30,9 @@ import (
 )
 
 const (
-	pluginID            = "webplugins"
-	pluginRootName      = "web-plugins"
-	windowWidth         = 1100
-	windowHeight        = 760
-	maxArchiveEntrySize = 256 << 20
+	pluginID     = "webplugins"
+	windowWidth  = 1100
+	windowHeight = 760
 )
 
 type storedPlugin struct {
@@ -54,12 +47,11 @@ type settings struct {
 }
 
 type webPlugin struct {
-	ID        string
-	Name      string
-	URL       string
-	Enabled   bool
-	Directory string
-	IconPNG   []byte
+	ID      string
+	Name    string
+	URL     string
+	Enabled bool
+	IconPNG []byte
 }
 
 type webPayload struct{ ID string }
@@ -82,7 +74,7 @@ type webWindow struct {
 // WebPlugins provides uploaded Web bundles as exact-match search results.
 type WebPlugins struct {
 	mu        sync.RWMutex
-	root      string
+	files     *util.PluginFiles
 	plugins   []webPlugin
 	signal    *ui.Signal[[]webPlugin]
 	index     *searchIndex
@@ -105,14 +97,10 @@ func New() *WebPlugins {
 		urlDraft:  ui.NewSignal(""),
 		windows:   make(map[string]*webWindow),
 	}
-	dataDir, err := mygo.App.Path(mygo.PathUserData)
+	var err error
+	p.files, err = util.OpenPluginData(p)
 	if err != nil {
-		log.Printf("resolve Web plugin directory: %v", err)
-		return p
-	}
-	p.root = filepath.Join(dataDir, pluginRootName)
-	if err = os.MkdirAll(p.root, 0o750); err != nil {
-		log.Printf("create Web plugin directory: %v", err)
+		log.Printf("open Web plugin data directory: %v", err)
 		return p
 	}
 	p.startServer()
@@ -193,9 +181,6 @@ func (p *WebPlugins) Execute(ctx context.Context, request plugin.ExecuteRequest)
 }
 
 func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
-	if p.root == "" {
-		return errors.New("web plugin directory is unavailable")
-	}
 	var value settings
 	if err := json.Unmarshal(raw, &value); err != nil {
 		return err
@@ -213,22 +198,19 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 			loaded = append(loaded, webPlugin{ID: item.ID, Name: item.Name, URL: item.URL, Enabled: enabled})
 			continue
 		}
-		directory := filepath.Join(p.root, item.ID)
-		iconPNG, err := os.ReadFile(filepath.Join(directory, "favicon.png")) // #nosec G304 -- directory comes from a validated UUID under the app data root.
-		if err != nil {
-			log.Printf("load Web plugin %s icon: %v", item.ID, err)
+		if p.files == nil {
 			continue
 		}
-		if _, err = os.Stat(filepath.Join(directory, "index.html")); err != nil {
-			log.Printf("load Web plugin %s entry: %v", item.ID, err)
+		iconPNG, err := readBundleIcon(p.files, item.ID)
+		if err != nil {
+			log.Printf("load Web plugin %s: %v", item.ID, err)
 			continue
 		}
 		loaded = append(loaded, webPlugin{
-			ID:        item.ID,
-			Name:      item.Name,
-			Enabled:   enabled,
-			Directory: directory,
-			IconPNG:   iconPNG,
+			ID:      item.ID,
+			Name:    item.Name,
+			Enabled: enabled,
+			IconPNG: iconPNG,
 		})
 	}
 	p.mu.Lock()
@@ -237,6 +219,18 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 	p.mu.Unlock()
 	p.signal.Set(append([]webPlugin(nil), loaded...))
 	return nil
+}
+
+func readBundleIcon(files *util.PluginFiles, id string) ([]byte, error) {
+	bundle, err := files.OpenSubdir(id)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = bundle.Close() }()
+	if err := bundle.CheckFile("index.html"); err != nil {
+		return nil, err
+	}
+	return bundle.ReadFile("favicon.png")
 }
 
 func (p *WebPlugins) SettingsData() (any, error) {
@@ -386,10 +380,10 @@ func (p *WebPlugins) setEnabled(id string, enabled bool, ctx plugin.SettingsCont
 func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
 	p.mu.Lock()
 	filtered := make([]webPlugin, 0, len(p.plugins))
-	var directory string
+	var localBundle bool
 	for _, item := range p.plugins {
 		if item.ID == id {
-			directory = item.Directory
+			localBundle = item.URL == ""
 			continue
 		}
 		filtered = append(filtered, item)
@@ -402,8 +396,8 @@ func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
 	}
 	p.mu.Unlock()
 	delete(p.drafts, id)
-	if directory != "" {
-		if err := os.RemoveAll(directory); err != nil {
+	if localBundle && p.files != nil {
+		if err := p.files.RemoveSubdir(id); err != nil {
 			ui.Current().Toast(err.Error())
 		}
 	}
@@ -419,7 +413,7 @@ func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
 func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 	current := ui.Current()
 	go func() {
-		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+		file, err := util.PickImportFile(mygo.OpenDialogOptions{
 			Title:   weblocales.ChooseWebPlugin(),
 			Filters: []mygo.FileFilter{{Name: weblocales.WebPluginArchive(), Extensions: []string{"zip", "tar"}}},
 		})
@@ -427,10 +421,11 @@ func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 			current.Post(func() { current.Toast(err.Error()) })
 			return
 		}
-		if len(paths) == 0 {
+		if file == nil {
 			return
 		}
-		item, err := p.installArchive(paths[0])
+		defer func() { _ = file.Close() }()
+		item, err := p.installArchive(file)
 		if err != nil {
 			current.Post(func() { current.Toast(err.Error()) })
 			return
@@ -473,88 +468,68 @@ func (p *WebPlugins) addURLPlugin(raw string, ctx plugin.SettingsContext) error 
 	return nil
 }
 
-func (p *WebPlugins) installArchive(source string) (webPlugin, error) {
-	if p.root == "" {
+func (p *WebPlugins) installArchive(source *util.ImportFile) (webPlugin, error) {
+	if p.files == nil {
 		return webPlugin{}, localizedWebPluginError("webPluginDirectoryUnavailable", nil)
 	}
 	id := uuid.NewString()
-	temporary := filepath.Join(p.root, "."+id+".tmp")
-	directory := filepath.Join(p.root, id)
-	if err := os.RemoveAll(temporary); err != nil {
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
+	var iconPNG []byte
+	var prepareErr error
+	err := p.files.InstallDir(id, func(destination *util.PluginFiles) (string, error) {
+		var contentRoot string
+		contentRoot, iconPNG, prepareErr = prepareArchive(source, destination)
+		return contentRoot, prepareErr
+	})
+	if prepareErr != nil {
+		return webPlugin{}, prepareErr
 	}
-	if err := os.MkdirAll(temporary, 0o750); err != nil {
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
-	}
-	var extractErr error
-	if strings.EqualFold(filepath.Ext(source), ".tar") {
-		extractErr = extractTar(source, temporary)
-	} else {
-		extractErr = extractZip(source, temporary)
-	}
-	if extractErr != nil {
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", extractErr)
-	}
-	contentRoot, err := findPluginContentRoot(temporary, source)
 	if err != nil {
-		_ = os.RemoveAll(temporary)
 		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
 	}
-	icon, err := os.ReadFile(filepath.Join(contentRoot, "favicon.ico")) // #nosec G304 -- temporary is created under the app data root.
-	if err != nil {
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginMissingFavicon", err)
-	}
-	if _, err = os.Stat(filepath.Join(contentRoot, "index.html")); err != nil { // #nosec G304 -- temporary is created under the app data root.
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginMissingIndex", err)
-	}
-	iconPNG, err := faviconPNG(icon)
-	if err != nil {
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
-	}
-	if err = os.WriteFile(filepath.Join(contentRoot, "favicon.png"), iconPNG, 0o600); err != nil { // #nosec G703 -- temporary is created under the app data root.
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
-	}
-	if err = os.RemoveAll(directory); err != nil {
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
-	}
-	if err = os.Rename(contentRoot, directory); err != nil {
-		_ = os.RemoveAll(temporary)
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
-	}
-	if contentRoot != temporary {
-		_ = os.RemoveAll(temporary)
-	}
-	name := strings.TrimSuffix(filepath.Base(source), filepath.Ext(source))
 	return webPlugin{
-		ID:        id,
-		Name:      name,
-		Enabled:   true,
-		Directory: directory,
-		IconPNG:   iconPNG,
+		ID:      id,
+		Name:    source.Stem(),
+		Enabled: true,
+		IconPNG: iconPNG,
 	}, nil
 }
 
-func findPluginContentRoot(temporary, source string) (string, error) {
-	contentRoots := []string{temporary}
-	archiveName := strings.TrimSuffix(filepath.Base(source), filepath.Ext(source))
-	contentRoots = append(contentRoots, filepath.Join(temporary, archiveName))
+func prepareArchive(source *util.ImportFile, destination *util.PluginFiles) (string, []byte, error) {
+	if err := util.ExtractArchive(source, destination); err != nil {
+		return "", nil, localizedWebPluginError("webPluginImportFailed", err)
+	}
+	contentRoot, err := findPluginContentRoot(destination, source.Stem())
+	if err != nil {
+		return "", nil, localizedWebPluginError("webPluginImportFailed", err)
+	}
+	icon, err := destination.ReadFile(path.Join(contentRoot, "favicon.ico"))
+	if err != nil {
+		return "", nil, localizedWebPluginError("webPluginMissingFavicon", err)
+	}
+	if err = destination.CheckFile(path.Join(contentRoot, "index.html")); err != nil {
+		return "", nil, localizedWebPluginError("webPluginMissingIndex", err)
+	}
+	iconPNG, err := faviconPNG(icon)
+	if err != nil {
+		return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
+	}
+	if err = destination.WriteFile(path.Join(contentRoot, "favicon.png"), iconPNG); err != nil {
+		return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
+	}
+	return contentRoot, iconPNG, nil
+}
+
+func findPluginContentRoot(destination *util.PluginFiles, archiveName string) (string, error) {
+	contentRoots := []string{"."}
+	if archiveName != "" && archiveName != "." && archiveName != ".." {
+		contentRoots = append(contentRoots, archiveName)
+	}
 	var lastErr error
 	for _, contentRoot := range contentRoots {
-		info, err := os.Stat(filepath.Join(contentRoot, "favicon.ico"))
-		if err == nil && !info.IsDir() {
+		lastErr = destination.CheckFile(path.Join(contentRoot, "favicon.ico"))
+		if lastErr == nil {
 			return contentRoot, nil
 		}
-		if err != nil {
-			lastErr = err
-			continue
-		}
-		lastErr = errors.New("favicon.ico is a directory")
 	}
 	return "", localizedWebPluginError("webPluginMissingFavicon", lastErr)
 }
@@ -565,102 +540,6 @@ func localizedWebPluginError(key string, cause error) error {
 		return errors.New(message)
 	}
 	return fmt.Errorf("%s: %w", message, cause)
-}
-
-func extractZip(source, destination string) error {
-	archive, err := zip.OpenReader(source)
-	if err != nil {
-		return fmt.Errorf("open Web plugin archive: %w", err)
-	}
-	defer func() { _ = archive.Close() }()
-	seen := make(map[string]struct{}, len(archive.File))
-	var name string
-	for _, file := range archive.File {
-		name, err = getArchiveName(file.Name)
-		if err != nil {
-			return err
-		}
-		input, openErr := file.Open()
-		if openErr != nil {
-			return openErr
-		}
-		err = writeArchiveEntry(destination, seen, name, file.Mode(), file.FileInfo().IsDir(), input)
-		_ = input.Close()
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func extractTar(source, destination string) error {
-	input, err := os.Open(source) // #nosec G304 -- source is selected by the user through the native file picker.
-	if err != nil {
-		return fmt.Errorf("open Web plugin archive: %w", err)
-	}
-	defer func() { _ = input.Close() }()
-	reader := tar.NewReader(input)
-	seen := make(map[string]struct{})
-	var header *tar.Header
-	var name string
-	for {
-		header, err = reader.Next()
-		if errors.Is(err, io.EOF) {
-			return nil
-		}
-		if err != nil {
-			return fmt.Errorf("read tar archive: %w", err)
-		}
-		name, err = getArchiveName(header.Name)
-		if err != nil {
-			return err
-		}
-		if header.Typeflag != tar.TypeReg && header.Typeflag != tar.TypeDir {
-			return fmt.Errorf("archive entry %q has unsupported type", name)
-		}
-		err = writeArchiveEntry(destination, seen, name, header.FileInfo().Mode(), header.FileInfo().IsDir(), reader)
-		if err != nil {
-			return err
-		}
-	}
-}
-
-func writeArchiveEntry(destination string, seen map[string]struct{}, name string, mode os.FileMode, directory bool, input io.Reader) error {
-	if _, exists := seen[name]; exists {
-		return fmt.Errorf("duplicate archive entry %q", name)
-	}
-	seen[name] = struct{}{}
-	archivepath := filepath.Join(destination, filepath.FromSlash(name))
-	if directory {
-		return os.MkdirAll(archivepath, 0o750)
-	}
-	if mode&os.ModeSymlink != 0 {
-		return fmt.Errorf("archive entry %q is a symbolic link", name)
-	}
-	if err := os.MkdirAll(filepath.Dir(archivepath), 0o750); err != nil {
-		return err
-	}
-	output, err := os.OpenFile(archivepath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) // #nosec G304 -- path is normalized below the temporary extraction root.
-	if err != nil {
-		return err
-	}
-	written, copyErr := io.Copy(output, io.LimitReader(input, maxArchiveEntrySize+1))
-	closeErr := output.Close()
-	if copyErr == nil && written > maxArchiveEntrySize {
-		copyErr = fmt.Errorf("archive entry %q exceeds the size limit", name)
-	}
-	if copyErr != nil {
-		return copyErr
-	}
-	return closeErr
-}
-
-func getArchiveName(name string) (string, error) {
-	clean := path.Clean(strings.ReplaceAll(name, "\\", "/"))
-	if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.HasPrefix(clean, "/") {
-		return "", fmt.Errorf("invalid archive path %q", name)
-	}
-	return clean, nil
 }
 
 func faviconPNG(data []byte) ([]byte, error) {
@@ -696,10 +575,11 @@ func (p *WebPlugins) startServer() {
 		return
 	}
 	p.baseURL = "http://" + listener.Addr().String()
-	p.server = &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	p.server = server
 	log.Printf("Web plugin server listening at %s", p.baseURL)
 	go func() {
-		if err := p.server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Printf("Web plugin server: %v", err)
 		}
 	}()
@@ -716,24 +596,12 @@ func (p *WebPlugins) serve(writer http.ResponseWriter, request *http.Request) {
 	p.mu.RLock()
 	item, found := p.pluginByID(id)
 	p.mu.RUnlock()
-	if !found {
+	if !found || item.URL != "" {
 		http.NotFound(writer, request)
 		return
 	}
-	relative := "/"
-	if len(parts) > 2 {
-		relative += strings.TrimPrefix(clean, "/plugins/"+id+"/")
-	}
-	if relative == "/index.html" {
-		relative = "/"
-	}
-	clone := request.Clone(request.Context())
-	clone.URL = &url.URL{Path: relative, RawQuery: request.URL.RawQuery}
-	filePath := filepath.Join(item.Directory, filepath.FromSlash(strings.TrimPrefix(relative, "/")))
-	if _, err := os.Stat(filePath); err != nil && path.Ext(relative) == "" { // #nosec G703 -- relative is cleaned and rooted under the selected plugin directory.
-		clone.URL.Path = "/"
-	}
-	http.FileServer(http.Dir(item.Directory)).ServeHTTP(writer, clone)
+	relative := "/" + strings.Join(parts[2:], "/")
+	p.files.ServeStatic(writer, request, id, relative)
 }
 
 func (p *WebPlugins) openWindow(id string) error {
@@ -828,5 +696,8 @@ func (p *WebPlugins) Close() {
 	p.mu.Unlock()
 	if server != nil {
 		_ = server.Close()
+	}
+	if p.files != nil {
+		_ = p.files.Close()
 	}
 }

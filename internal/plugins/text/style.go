@@ -1,0 +1,25 @@
+package text
+
+import s "github.com/egoist/mygo/style"
+
+const (
+	windowWidth  = 1100
+	windowHeight = 760
+)
+
+var (
+	pageStyle          = s.Of(s.Direction(s.Vertical), s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background))
+	tabBarStyle        = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(4), s.Padding(8, 10), s.Background(s.Palette.Surface), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))
+	tabListStyle       = s.Of(s.Grow(1), s.MinWidth(0), s.Overflow(s.ScrollX))
+	tabStyle           = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(6, 10), s.Radius(6), s.NoShrink(true), s.TextColor(s.Palette.TextMuted), s.Hover(s.Background(s.Palette.SurfaceHover)), s.Checked(s.TextColor(s.Palette.Text), s.Background(s.Palette.Background)))
+	tabNameStyle       = s.Of(s.SingleLine(true), s.MaxWidth(180))
+	closeTabStyle      = s.Of(s.Width(18), s.Height(18), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	closeTabTextStyle  = s.Of(s.TextColor(s.Palette.TextMuted), s.FontSize(14))
+	newTabButtonStyle  = s.Of(s.Width(28), s.Height(28), s.Padding(0), s.BorderWidth(0), s.Background(s.Transparent), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	newTabTextStyle    = s.Of(s.FontSize(18), s.TextColor(s.Palette.TextMuted))
+	toolbarStyle       = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(4), s.Padding(6, 10), s.Background(s.Palette.Surface), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))
+	toolbarButtonStyle = s.Of(s.MinWidth(28), s.Height(28), s.Padding(4, 8), s.Radius(4), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	toolbarSpacerStyle = s.Of(s.Grow(1))
+	editorBoxStyle     = s.Of(s.Grow(1), s.Width(s.Fill), s.MinHeight(0), s.Padding(14), s.Background(s.Palette.Background))
+	emptyEditorStyle   = s.Of(s.Grow(1), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.TextMuted))
+)

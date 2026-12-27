@@ -6,13 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log"
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
-	"time"
 
 	textLocales "github.com/alanjm0532/godock/internal/plugins/text/locales"
 	"github.com/alanjm0532/godock/internal/style"
@@ -25,9 +22,8 @@ import (
 )
 
 const (
-	pluginID       = "text"
-	recoveryExt    = ".json"
-	autosavePeriod = time.Second
+	pluginID    = "text"
+	recoveryExt = ".json"
 )
 
 var searchKeywords = map[string]struct{}{
@@ -42,9 +38,7 @@ type tab struct {
 	Path string
 	Doc  *richtext.Document
 
-	pending richtext.Text
-	dirty   bool
-	closed  bool
+	closed bool
 }
 
 type storedTab struct {
@@ -58,24 +52,21 @@ type settings struct {
 	Selected int         `json:"selected"`
 }
 
-type pendingWrite struct {
-	tab  *tab
-	path string
-	text richtext.Text
-}
-
 // Text is a rich text editor plugin with persistent tabs and recovery files.
+// UI state and lifecycle methods belong to the main thread. Only recovery
+// snapshots are shared with the background saver.
 type Text struct {
-	mu       sync.RWMutex
 	win      *mygo.Window
 	files    *util.PluginFiles
 	tabs     *ui.Signal[[]*tab]
 	selected *ui.Signal[int]
 
-	settingsDirty bool
-	saveSettings  func()
-	timerStop     chan struct{}
-	timerDone     chan struct{}
+	recovery     recoveryState
+	saveSettings func()
+	timerStop    chan struct{}
+	timerDone    chan struct{}
+	timerWake    chan struct{}
+	closed       bool
 }
 
 func New() *Text {
@@ -83,6 +74,7 @@ func New() *Text {
 		tabs:     ui.NewSignalFunc[[]*tab]([]*tab{}, nil),
 		selected: ui.NewSignal(-1),
 	}
+	p.recovery.restore(settings{Tabs: []storedTab{}, Selected: -1}, false)
 	var err error
 	p.files, err = util.OpenPluginData(p)
 	if err != nil {
@@ -136,12 +128,11 @@ func (p *Text) OpenWindow() {
 }
 
 func (p *Text) openWindow() {
-	p.mu.RLock()
+	if p.closed {
+		return
+	}
 	window := p.win
-	p.mu.RUnlock()
 	if window == nil {
-		// Creating a window can mount its view. Do not hold mu while
-		// calling MyGo: the view's selection watcher also needs it.
 		window = mygo.NewWindow(mygo.WindowOptions{
 			Title:           textLocales.Catalog.Say("textName", nil),
 			Width:           windowWidth,
@@ -149,9 +140,7 @@ func (p *Text) openWindow() {
 			BackgroundColor: style.WindowBackground,
 			Content:         style.View(p.view),
 		})
-		p.mu.Lock()
 		p.win = window
-		p.mu.Unlock()
 		if err := window.SetIcon(textIcon); err != nil {
 			log.Printf("set text plugin window icon: %v", err)
 		}
@@ -163,10 +152,9 @@ func (p *Text) openWindow() {
 			window.Hide()
 		})
 	}
-	// Update provides the window context and batches signal changes so
-	// selection watchers run after addTab releases mu.
+	// Update provides the window context and batches initial signal changes.
 	window.Update(func() {
-		if len(p.tabs.Peek()) == 0 {
+		if !p.closed && len(p.tabs.Peek()) == 0 {
 			p.addTab()
 		}
 	})
@@ -175,9 +163,7 @@ func (p *Text) openWindow() {
 
 func (p *Text) view() {
 	ui.Watch(p.selected.Get, func(_, _ int) {
-		p.mu.Lock()
-		p.settingsDirty = true
-		p.mu.Unlock()
+		p.snapshotSettings()
 	})
 	ui.Column().Style(pageStyle).Children(func() {
 		p.tabBar()
@@ -214,11 +200,9 @@ func (p *Text) tabBar() {
 		})
 		tabs.OnClose(func(index int) { p.closeTab(index) })
 		tabs.Reorder(func(from, to int) {
-			p.mu.Lock()
 			items := ui.MoveItems(p.tabs.Peek(), []int{from}, to)
 			p.tabs.Set(items)
-			p.settingsDirty = true
-			p.mu.Unlock()
+			p.snapshotSettings()
 		})
 		ui.Button("").Style(newTabButtonStyle).Label(textLocales.Catalog.Say("newTab", nil)).Children(func() {
 			ui.Text("+").Style(newTabTextStyle)
@@ -233,11 +217,9 @@ func (p *Text) tabBar() {
 
 func (p *Text) renameTab(item *tab, name string) string {
 	name = strings.TrimSpace(name)
-	p.mu.Lock()
-	defer p.mu.Unlock()
 	if !item.closed && name != "" && name != item.Name {
 		item.Name = name
-		p.settingsDirty = true
+		p.snapshotSettings()
 	}
 	return item.Name
 }
@@ -252,57 +234,50 @@ func (p *Text) currentTab() *tab {
 }
 
 func (p *Text) addTab() {
-	p.mu.Lock()
-	newTab, err := p.newTabLocked()
+	newTab, err := p.newTab()
 	if err != nil {
-		p.mu.Unlock()
 		ui.Current().Toast(err.Error())
 		return
 	}
 	items := append(slices.Clone(p.tabs.Peek()), newTab)
 	p.tabs.Set(items)
 	p.selected.Set(len(items) - 1)
-	p.settingsDirty = true
-	p.mu.Unlock()
+	p.recovery.publish(p.settingsSnapshot(), newTab.Path, recoveryFile{text: newTab.Doc.Text()})
 }
 
 func (p *Text) closeTab(index int) {
-	p.mu.Lock()
 	items := p.tabs.Peek()
 	if index < 0 || index >= len(items) {
-		p.mu.Unlock()
 		return
 	}
 	removed := items[index]
 	removed.closed = true
 	p.tabs.Set(slices.Delete(slices.Clone(items), index, index+1))
-	p.settingsDirty = true
-	p.mu.Unlock()
-	if err := p.files.Remove(removed.Path); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		log.Printf("remove text recovery file %s: %v", removed.Path, err)
+	p.recovery.publish(p.settingsSnapshot(), removed.Path, recoveryFile{remove: true})
+	// A deletion follows any in-flight write on the same saver.
+	if p.timerWake != nil {
+		select {
+		case p.timerWake <- struct{}{}:
+		default:
+		}
 	}
 }
 
-func (p *Text) newTabLocked() (*tab, error) {
+func (p *Text) newTab() (*tab, error) {
 	if p.files == nil {
 		return nil, errors.New(textLocales.Catalog.Say("dataDirectoryUnavailable", nil))
 	}
 	id := uuid.NewString()
 	path := "." + id + recoveryExt
 	docText := richtext.NewText("")
-	if err := p.writeTextFile(path, docText); err != nil {
-		return nil, err
-	}
 	name := fmt.Sprintf("%s %d", textLocales.Catalog.Say("untitled", nil), len(p.tabs.Peek())+1)
-	return &tab{ID: id, Name: name, Path: path, Doc: richtext.NewDocument(docText), pending: docText}, nil
+	return &tab{ID: id, Name: name, Path: path, Doc: richtext.NewDocument(docText)}, nil
 }
 
 func (p *Text) markChanged(item *tab) {
-	text := item.Doc.Text()
-	p.mu.Lock()
-	item.pending = text
-	item.dirty = true
-	p.mu.Unlock()
+	if !item.closed && !p.closed {
+		p.recovery.queue(item.Path, recoveryFile{text: item.Doc.Text()})
+	}
 }
 
 func (p *Text) saveAs() {
@@ -360,128 +335,85 @@ func (p *Text) LoadSettings(raw json.RawMessage) error {
 		if name == "" {
 			name = textLocales.Catalog.Say("untitled", nil)
 		}
-		loaded = append(loaded, &tab{ID: id, Name: name, Path: path, Doc: richtext.NewDocument(documentText), pending: documentText})
+		loaded = append(loaded, &tab{ID: id, Name: name, Path: path, Doc: richtext.NewDocument(documentText)})
 	}
-	p.mu.Lock()
 	p.tabs.Set(loaded)
 	p.selected.Set(value.Selected)
 	if p.selected.Peek() < 0 || p.selected.Peek() >= len(loaded) {
 		p.selected.Set(len(loaded) - 1)
 	}
-	p.settingsDirty = len(loaded) != len(value.Tabs)
-	p.mu.Unlock()
+	p.recovery.restore(p.settingsSnapshot(), len(loaded) != len(value.Tabs) || p.selected.Peek() != value.Selected)
 	return nil
 }
 
 func (p *Text) SettingsData() (any, error) {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
+	return p.recovery.settingsData(), nil
+}
+
+func (p *Text) settingsSnapshot() settings {
 	items := make([]storedTab, 0, len(p.tabs.Peek()))
 	for _, item := range p.tabs.Peek() {
 		items = append(items, storedTab{ID: item.ID, Name: item.Name, Path: item.Path})
 	}
-	return settings{Tabs: items, Selected: p.selected.Peek()}, nil
+	return settings{Tabs: items, Selected: p.selected.Peek()}
+}
+
+func (p *Text) snapshotSettings() {
+	p.recovery.publish(p.settingsSnapshot(), "", recoveryFile{})
 }
 
 func (p *Text) StartSettingsTimer(save func()) {
-	p.mu.Lock()
-	if p.timerStop != nil {
-		p.mu.Unlock()
+	if p.closed || p.timerStop != nil {
 		return
 	}
 	p.saveSettings = save
 	p.timerStop = make(chan struct{})
 	p.timerDone = make(chan struct{})
+	p.timerWake = make(chan struct{}, 1)
 	stop, done := p.timerStop, p.timerDone
-	p.mu.Unlock()
+	wake := p.timerWake
+	state, files := &p.recovery, p.files
 	go func() {
-		ticker := time.NewTicker(autosavePeriod)
-		defer ticker.Stop()
 		defer close(done)
-		for {
-			select {
-			case <-ticker.C:
-				p.flushDirty()
-				p.flushSettings()
-			case <-stop:
-				p.flushDirty()
-				p.flushSettings()
-				return
-			}
-		}
+		state.run(files, save, stop, wake)
 	}()
 }
 
 func (p *Text) StopSettingsTimer() {
-	p.mu.Lock()
 	stop, done := p.timerStop, p.timerDone
-	p.timerStop = nil
-	p.timerDone = nil
-	p.mu.Unlock()
 	if stop == nil {
 		return
 	}
+	// Capture the final selection here; the saver never calls back into UI
+	// while the main thread waits for it to finish.
+	p.snapshotSettings()
 	close(stop)
 	<-done
-}
-
-func (p *Text) flushDirty() {
-	p.mu.RLock()
-	writes := make([]pendingWrite, 0)
-	for _, item := range p.tabs.Peek() {
-		if item.dirty && !item.closed {
-			writes = append(writes, pendingWrite{tab: item, path: item.Path, text: item.pending})
-		}
-	}
-	p.mu.RUnlock()
-	for _, item := range writes {
-		p.mu.Lock()
-		if item.tab.closed {
-			p.mu.Unlock()
-			continue
-		}
-		err := p.writeTextFile(item.path, item.text)
-		if err == nil && item.tab.pending.Same(item.text) {
-			item.tab.dirty = false
-		}
-		p.mu.Unlock()
-		if err != nil {
-			log.Printf("save text recovery file %s: %v", item.path, err)
-		}
-	}
-}
-
-func (p *Text) flushSettings() {
-	p.mu.Lock()
-	if !p.settingsDirty || p.saveSettings == nil {
-		p.mu.Unlock()
-		return
-	}
-	save := p.saveSettings
-	p.settingsDirty = false
-	p.mu.Unlock()
-	save()
+	p.timerStop, p.timerDone, p.timerWake = nil, nil, nil
 }
 
 func (p *Text) Close() {
+	if p.closed {
+		return
+	}
+	p.closed = true
 	p.StopSettingsTimer()
-	p.flushDirty()
-	p.mu.Lock()
+	p.snapshotSettings()
+	// Also drain edits made without a running timer, or retry a failed
+	// final write. This saver starts only after the previous one has exited.
+	done := make(chan struct{})
+	state, files, save := &p.recovery, p.files, p.saveSettings
+	go func() {
+		defer close(done)
+		state.flush(files, save)
+	}()
+	<-done
 	window := p.win
 	p.win = nil
-	p.mu.Unlock()
 	if window != nil {
 		window.Destroy()
 	}
 	if p.files != nil {
 		_ = p.files.Close()
 	}
-}
-
-func (p *Text) writeTextFile(path string, text richtext.Text) error {
-	data, err := text.MarshalJSON()
-	if err != nil {
-		return err
-	}
-	return p.files.WriteFile(path, data)
 }

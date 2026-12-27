@@ -17,7 +17,7 @@ var (
 	imageStyle = s.Of(s.Width(20), s.Height(20), s.NoShrink(true))
 	labelStyle = s.Of(s.Grow(1), s.SingleLine(true), selectFontSize)
 	popupStyle = s.Of(
-		s.Gap(2), s.Padding(4), s.Radius(8), s.Background(s.Palette.Surface),
+		s.Gap(2), s.Padding(4), s.Radius(8), s.Background(s.Palette.Background),
 		s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.MinWidth(selectWidth),
 	)
 	optionStyle = s.Of(

@@ -244,7 +244,6 @@ func (l *App) generalSettings() {
 			c.OpenURL(constants.GitHubURL)
 		})
 	})
-	ui.Text(locales.GeneralSettingsDescription()).Style(appstyle.SettingsSubtitle)
 	ui.Column().Style(appstyle.SettingsGroup).Children(func() {
 		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
@@ -329,7 +328,6 @@ func (l *App) generalSettings() {
 
 func (l *App) pluginsSettings() {
 	ui.Text(locales.Plugins()).Style(appstyle.SettingsTitle)
-	ui.Text(locales.PluginsDescription()).Style(appstyle.SettingsSubtitle)
 	ui.Column().Children(func() {
 		plugins := l.registry.Plugins()
 		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {

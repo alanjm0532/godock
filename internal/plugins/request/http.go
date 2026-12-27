@@ -11,17 +11,18 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/alanjm0532/godock/internal/util"
 	"golang.org/x/net/http/httpguts"
 )
 
 const responseLimit = 4 << 20
 
 type response struct {
-	code              int
-	elapsed           time.Duration
-	headers, body     string
-	size              int
-	truncated, binary bool
+	code                     int
+	elapsed                  time.Duration
+	headers, body, formatted string
+	size                     int
+	truncated, binary        bool
 }
 
 func (d draft) build(ctx context.Context) (*http.Request, string) {
@@ -87,6 +88,22 @@ func send(req *http.Request, follow bool) (*response, error) {
 	r.binary = bytes.IndexByte(b, 0) >= 0 || !utf8.Valid(b)
 	if !r.binary {
 		r.body = string(b)
+		if !r.truncated {
+			r.formatted = formattedJSON(r.body)
+		}
 	}
 	return r, nil
+}
+
+// An empty result means the body should be displayed as-is.
+func formattedJSON(text string) string {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return ""
+	}
+	formatted, err := util.FormatJSON(text, false)
+	if err != nil {
+		return ""
+	}
+	return formatted
 }

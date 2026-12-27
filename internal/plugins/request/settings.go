@@ -52,7 +52,7 @@ func (p *Request) snapshotTabs() {
 		address := strings.TrimSpace(w.address.Peek())
 		snapshots = append(snapshots, tabSnapshot{
 			method: w.method.Get(), address: address, headers: w.headers.values(),
-			body: w.body.Buffer.Snapshot(), follow: w.follow,
+			body: w.requestSnapshot(), follow: w.follow,
 		})
 	}
 	p.saved.latest.Store(&snapshots)

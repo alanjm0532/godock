@@ -16,6 +16,7 @@ type workspace struct {
 	method, address *ui.Signal[string]
 	params, headers *table
 	body            *editor.State
+	originalBody    editor.Snapshot
 	follow          bool
 	left, right     *ui.Signal[int]
 	result          *ui.Signal[*response]
@@ -59,6 +60,15 @@ func bodyLanguage(body string) *editor.Language {
 	}
 }
 
+// Automatic indentation only changes the display. Keep the imported
+// bytes for sending and saving until the user edits the request.
+func (w *workspace) requestSnapshot() editor.Snapshot {
+	if w.originalBody.Len() != 0 && !w.body.Buffer.Modified() {
+		return w.originalBody
+	}
+	return w.body.Buffer.Snapshot()
+}
+
 func (w *workspace) load(d draft) {
 	w.clearResponse()
 	w.method.Set(d.method)
@@ -67,7 +77,13 @@ func (w *workspace) load(d draft) {
 	w.headers.reset(d.headers)
 	w.params.reset(parameters(d.address))
 	w.body.Buffer.SetLanguage(bodyLanguage(d.body))
-	w.body.Buffer.Reset(d.body)
+	display := d.body
+	w.originalBody = editor.Snapshot{}
+	if formatted := formattedJSON(d.body); formatted != "" && formatted != d.body {
+		w.originalBody = editor.NewBuffer(d.body).Snapshot()
+		display = formatted
+	}
+	w.body.Buffer.Reset(display)
 	w.left.Set(0)
 	if d.body != "" {
 		w.left.Set(1)
@@ -173,7 +189,7 @@ func (w *workspace) submit() {
 	w.clearResponse()
 	d := draft{method: w.method.Peek(), address: w.address.Peek(), headers: w.headers.values()}
 	var body strings.Builder
-	w.body.Buffer.WriteTo(&body)
+	w.requestSnapshot().WriteTo(&body)
 	d.body = body.String()
 	ctx, cancel := context.WithCancel(context.Background())
 	req, problem := d.build(ctx)
@@ -198,6 +214,7 @@ func (w *workspace) submit() {
 				w.failure.Set(err.Error())
 				return
 			}
+			w.pretty.Set(result.formatted != "")
 			w.result.Set(result)
 		})
 	}()
@@ -219,6 +236,7 @@ func (w *workspace) format(compact bool) {
 		ui.Current().Toast(message("invalidJSON"))
 		return
 	}
+	w.originalBody = editor.Snapshot{}
 	w.body.Buffer.SetLanguage(editor.LanguageNamed("json"))
 	w.body.Buffer.Set(text)
 }
@@ -240,13 +258,12 @@ func (w *workspace) responseView() {
 			})
 			return
 		}
-		state := newEditor(r.body, true)
-		state.Buffer.SetLanguage(bodyLanguage(r.body))
+		display := r.body
 		if w.pretty.Peek() {
-			if formatted, err := util.FormatJSON(r.body, false); err == nil {
-				state.Buffer.Reset(formatted)
-			}
+			display = r.formatted
 		}
+		state := newEditor(display, true)
+		state.Buffer.SetLanguage(bodyLanguage(display))
 		ui.TabPanels(w.right, func() {
 			state := newEditor(r.headers, true)
 			ui.Row().Style(toolbarStyle).Children(func() {
@@ -266,7 +283,7 @@ func responseBody(r *response, state *editor.State, pretty *ui.Signal[bool]) {
 	ui.Row().Style(toolbarStyle).Children(func() {
 		if r.truncated {
 			ui.Text(message("truncated")).Style(hintStyle)
-		} else {
+		} else if r.formatted != "" {
 			ui.Button(func() string {
 				if pretty.Get() {
 					return message("raw")
@@ -276,13 +293,7 @@ func responseBody(r *response, state *editor.State, pretty *ui.Signal[bool]) {
 				if pretty.Peek() {
 					state.Buffer.Reset(r.body)
 				} else {
-					text, err := util.FormatJSON(r.body, false)
-					if err != nil {
-						ui.Current().Toast(message("invalidJSON"))
-						return
-					}
-					state.Buffer.SetLanguage(editor.LanguageNamed("json"))
-					state.Buffer.Reset(text)
+					state.Buffer.Reset(r.formatted)
 				}
 				pretty.Set(!pretty.Peek())
 			})

@@ -233,7 +233,7 @@ func readBundleIcon(files *util.PluginFiles, id string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = bundle.Close() }()
-	if err := bundle.CheckFile("index.html"); err != nil {
+	if err = bundle.CheckFile("index.html"); err != nil {
 		return nil, err
 	}
 	iconPNG, err := bundle.ReadFile("favicon.png")

@@ -44,7 +44,7 @@ func parseCurl(input string) (draft, bool) {
 	if err != nil {
 		return draft{}, false
 	}
-	defer req.Body.Close()
+	defer func() { _ = req.Body.Close() }()
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
 		return draft{}, false

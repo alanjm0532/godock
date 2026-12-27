@@ -7,11 +7,9 @@ import (
 
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/editor"
 )
 
 func (p *Request) view() {
-	ui.Effect(p.snapshotTabs)
 	current := ui.NewMemo(func() *workspace {
 		items, i := p.tabs.Get(), p.selected.Get()
 		if i < 0 || i >= len(items) {
@@ -23,7 +21,7 @@ func (p *Request) view() {
 		p.tabBar()
 		ui.Dynamic(func() {
 			if w := current.Get(); w != nil {
-				w.view()
+				w.view(p.saveTabsIfChanged)
 			}
 		})
 	})
@@ -41,9 +39,6 @@ func (p *Request) tabBar() {
 						ui.Text("×").Style(style.DocumentCloseTabText)
 					})
 				})
-				ui.OnCleanup(w.body.Buffer.OnEdit(func(_, _ editor.Snapshot, _ []editor.Change) {
-					p.snapshotTabs()
-				}))
 			})
 		})
 		bar.OnClose(p.closeTab)

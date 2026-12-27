@@ -2,10 +2,9 @@ package request
 
 import (
 	"encoding/json"
+	"log"
 	"slices"
 	"strings"
-	"sync/atomic"
-	"time"
 
 	"github.com/antlabs/pcurl"
 	"github.com/egoist/mygo/ui/editor"
@@ -27,17 +26,12 @@ type tabSnapshot struct {
 	follow          bool
 }
 
-type tabSettings struct {
-	latest     atomic.Pointer[[]tabSnapshot]
-	stop, done chan struct{}
-}
-
-func (p *Request) snapshotTabs() {
-	items := p.tabs.Get()
+func (p *Request) snapshotTabs() []tabSnapshot {
+	items := p.tabs.Peek()
 	// Choose by opening time, then preserve the user's drag order.
 	indices := make([]int, 0, len(items))
 	for i, w := range items {
-		if strings.TrimSpace(w.address.Get()) != "" {
+		if strings.TrimSpace(w.address.Peek()) != "" {
 			indices = append(indices, i)
 		}
 	}
@@ -51,11 +45,11 @@ func (p *Request) snapshotTabs() {
 		w := items[i]
 		address := strings.TrimSpace(w.address.Peek())
 		snapshots = append(snapshots, tabSnapshot{
-			method: w.method.Get(), address: address, headers: w.headers.values(),
+			method: w.method.Peek(), address: address, headers: w.headers.values(),
 			body: w.requestSnapshot(), follow: w.follow,
 		})
 	}
-	p.saved.latest.Store(&snapshots)
+	return snapshots
 }
 
 func (s tabSnapshot) curl() string {
@@ -68,7 +62,7 @@ func (s tabSnapshot) curl() string {
 	}
 	if s.body.Len() != 0 {
 		var b strings.Builder
-		s.body.WriteTo(&b)
+		_, _ = s.body.WriteTo(&b)
 		args = append(args, "--data-raw", b.String())
 	}
 	return shellquote.Join(args...)
@@ -112,54 +106,39 @@ func (p *Request) LoadSettings(raw json.RawMessage) error {
 	}
 	p.tabs.Set(items)
 	p.selected.Set(len(items) - 1)
-	p.snapshotTabs()
+	p.lastSaved = value.Tabs
 	return nil
 }
 
-func (p *Request) SettingsData() (any, error) {
-	value := settings{Tabs: []string{}}
-	if tabs := p.saved.latest.Load(); tabs != nil {
-		for _, tab := range *tabs {
-			value.Tabs = append(value.Tabs, tab.curl())
-		}
-	}
-	return value, nil
+func (p *Request) SetSettingsWriter(write func(any) error) {
+	p.writeSettings = write
 }
 
-func (p *Request) StartSettingsTimer(save func()) {
-	if p.saved.stop != nil || p.closed {
+func (p *Request) saveTabsIfChanged() {
+	write := p.writeSettings
+	if write == nil {
 		return
 	}
-	stop, done := make(chan struct{}), make(chan struct{})
-	p.saved.stop, p.saved.done = stop, done
-	last := p.saved.latest.Load()
+	tabs := p.snapshotTabs()
+	// Serialize saves in send order, even if requests complete out of order.
+	previous, done := p.saveDone, make(chan struct{})
+	p.saveDone = done
 	go func() {
 		defer close(done)
-		ticker := time.NewTicker(time.Second)
-		defer ticker.Stop()
-		flush := func() {
-			if now := p.saved.latest.Load(); now != last {
-				last = now
-				save()
-			}
+		if previous != nil {
+			<-previous
 		}
-		for {
-			select {
-			case <-ticker.C:
-				flush()
-			case <-stop:
-				flush()
-				return
-			}
+		commands := make([]string, len(tabs))
+		for i, tab := range tabs {
+			commands[i] = tab.curl()
 		}
+		if slices.Equal(commands, p.lastSaved) {
+			return
+		}
+		if err := write(settings{Tabs: commands}); err != nil {
+			log.Printf("save request tabs: %v", err)
+			return
+		}
+		p.lastSaved = commands
 	}()
-}
-
-func (p *Request) StopSettingsTimer() {
-	if p.saved.stop == nil {
-		return
-	}
-	close(p.saved.stop)
-	<-p.saved.done
-	p.saved.stop, p.saved.done = nil, nil
 }

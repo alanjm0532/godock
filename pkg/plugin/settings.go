@@ -29,6 +29,12 @@ type SettingsSaver interface {
 	SettingsData() (any, error)
 }
 
+// SettingsWriter receives a function for persisting a snapshot under the
+// plugin's own key when an action outside the settings window needs it.
+type SettingsWriter interface {
+	SetSettingsWriter(write func(value any) error)
+}
+
 // SettingsTimer lets a plugin schedule its own settings persistence.
 type SettingsTimer interface {
 	StartSettingsTimer(func())

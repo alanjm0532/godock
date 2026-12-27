@@ -103,14 +103,15 @@ func (w *workspace) paste(text string) bool {
 	return true
 }
 
-func (w *workspace) view() {
+func (w *workspace) view(onSend func()) {
+	submit := func() { w.submit(onSend) }
 	ui.Column().Style(pageStyle).Children(func() {
 		ui.Row().Style(barStyle).Children(func() {
 			ui.Select(w.method, []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "CONNECT"}).
 				Label(message("method")).Style(methodStyle)
 			ui.TextInput(w.address).Placeholder(message("url")).OnPaste(w.paste).OnChange(func() {
 				w.params.reset(parameters(w.address.Peek()))
-			}).OnSubmit(w.submit).Label(message("url")).Style(addressStyle).AutoFocus()
+			}).OnSubmit(submit).Label(message("url")).Style(addressStyle).AutoFocus()
 			ui.Button(func() string {
 				if w.busy.Get() {
 					return message("cancel")
@@ -120,7 +121,7 @@ func (w *workspace) view() {
 				if w.busy.Peek() {
 					w.clearResponse()
 				} else {
-					w.submit()
+					submit()
 				}
 			})
 		})
@@ -182,14 +183,14 @@ func (w *workspace) clearResponse() {
 	w.pretty.Set(false)
 }
 
-func (w *workspace) submit() {
+func (w *workspace) submit(onSend func()) {
 	if w.busy.Peek() {
 		return
 	}
 	w.clearResponse()
 	d := draft{method: w.method.Peek(), address: w.address.Peek(), headers: w.headers.values()}
 	var body strings.Builder
-	w.requestSnapshot().WriteTo(&body)
+	_, _ = w.requestSnapshot().WriteTo(&body)
 	d.body = body.String()
 	ctx, cancel := context.WithCancel(context.Background())
 	req, problem := d.build(ctx)
@@ -198,6 +199,7 @@ func (w *workspace) submit() {
 		w.failure.Set(message(problem))
 		return
 	}
+	onSend()
 	w.busy.Set(true)
 	w.cancel = cancel
 	w.right.Set(1)
@@ -247,12 +249,13 @@ func (w *workspace) responseView() {
 		if r == nil {
 			err, busy := w.failure.Get(), w.busy.Get()
 			ui.Column().Style(emptyStyle).Children(func() {
-				if err != "" {
+				switch {
+				case err != "":
 					ui.Text(message("failed")).Style(errorStyle)
 					ui.Text(err).Style(hintStyle)
-				} else if busy {
+				case busy:
 					ui.Text(message("waiting")).Style(hintStyle)
-				} else {
+				default:
 					ui.Text(message("empty")).Style(hintStyle)
 				}
 			})
@@ -265,12 +268,12 @@ func (w *workspace) responseView() {
 		state := newEditor(display, true)
 		state.Buffer.SetLanguage(bodyLanguage(display))
 		ui.TabPanels(w.right, func() {
-			state := newEditor(r.headers, true)
+			headers := newEditor(r.headers, true)
 			ui.Row().Style(toolbarStyle).Children(func() {
 				ui.Spacer()
-				copyButton(state.Buffer)
+				copyButton(headers.Buffer)
 			})
-			editor.View(state).Style(editorStyle).Label(message("responseHeaders"))
+			editor.View(headers).Style(editorStyle).Label(message("responseHeaders"))
 		}, func() { responseBody(r, state, w.pretty) })
 	})
 }

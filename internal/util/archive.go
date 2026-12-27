@@ -35,18 +35,18 @@ func extractZip(source *os.File, destination *os.Root) error {
 	}
 	seen := make(map[string]struct{}, len(archive.File))
 	for _, file := range archive.File {
-		name, err := archiveEntryName(file.Name)
-		if err != nil {
-			return err
+		name, entryErr := archiveEntryName(file.Name)
+		if entryErr != nil {
+			return entryErr
 		}
-		input, err := file.Open()
-		if err != nil {
-			return err
+		input, entryErr := file.Open()
+		if entryErr != nil {
+			return entryErr
 		}
-		err = writeArchiveEntry(destination, seen, name, file.Mode(), file.FileInfo().IsDir(), input)
+		entryErr = writeArchiveEntry(destination, seen, name, file.Mode(), file.FileInfo().IsDir(), input)
 		_ = input.Close()
-		if err != nil {
-			return err
+		if entryErr != nil {
+			return entryErr
 		}
 	}
 	return nil

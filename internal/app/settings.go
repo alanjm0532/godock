@@ -121,16 +121,22 @@ func (l *App) openStore() {
 
 func (l *App) dispatchPluginSettings(values map[string]json.RawMessage) {
 	for _, p := range l.registry.Plugins() {
+		id := p.Manifest().ID
+		if writer, ok := p.(pluginapi.SettingsWriter); ok {
+			writer.SetSettingsWriter(func(value any) error {
+				return l.store.Set(context.Background(), id, value)
+			})
+		}
 		loader, ok := p.(pluginapi.SettingsLoader)
 		if !ok {
 			continue
 		}
-		raw, ok := values[p.Manifest().ID]
+		raw, ok := values[id]
 		if !ok {
 			continue
 		}
 		if err := loader.LoadSettings(raw); err != nil {
-			log.Printf("load settings for plugin %s: %v", p.Manifest().ID, err)
+			log.Printf("load settings for plugin %s: %v", id, err)
 		}
 	}
 }

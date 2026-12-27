@@ -20,11 +20,13 @@ const pluginID = "request"
 var icon []byte
 
 type Request struct {
-	win      *mygo.Window
-	tabs     *ui.Signal[[]*workspace]
-	selected *ui.Signal[int]
-	saved    tabSettings
-	closed   bool
+	win           *mygo.Window
+	tabs          *ui.Signal[[]*workspace]
+	selected      *ui.Signal[int]
+	writeSettings func(any) error
+	lastSaved     []string
+	saveDone      chan struct{}
+	closed        bool
 }
 
 func New() *Request {
@@ -113,9 +115,11 @@ func (p *Request) openWindow(d *draft) {
 
 func (p *Request) Close() {
 	p.closed = true
-	p.StopSettingsTimer()
 	for _, w := range p.tabs.Peek() {
 		w.cancelRequest()
+	}
+	if p.saveDone != nil {
+		<-p.saveDone
 	}
 	if p.win != nil {
 		p.win.Destroy()

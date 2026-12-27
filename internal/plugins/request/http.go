@@ -57,15 +57,15 @@ func send(req *http.Request, follow bool) (*response, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	var reader io.Reader = res.Body
 	// Go handles gzip unless an imported header requested it explicitly.
 	if strings.EqualFold(res.Header.Get("Content-Encoding"), "gzip") && res.Body != http.NoBody {
-		gz, err := gzip.NewReader(reader)
-		if err != nil {
-			return nil, err
+		gz, gzipErr := gzip.NewReader(reader)
+		if gzipErr != nil {
+			return nil, gzipErr
 		}
-		defer gz.Close()
+		defer func() { _ = gz.Close() }()
 		reader = gz
 	}
 	b, err := io.ReadAll(io.LimitReader(reader, responseLimit+1))
@@ -75,7 +75,9 @@ func send(req *http.Request, follow bool) (*response, error) {
 	r := &response{code: res.StatusCode, elapsed: time.Since(start), truncated: len(b) > responseLimit}
 	var headers strings.Builder
 	fmt.Fprintf(&headers, "%s %s\n", res.Proto, res.Status)
-	res.Header.Write(&headers)
+	if err = res.Header.Write(&headers); err != nil {
+		return nil, err
+	}
 	r.headers = headers.String()
 	if r.truncated {
 		end := responseLimit

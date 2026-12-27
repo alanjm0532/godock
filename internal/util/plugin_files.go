@@ -29,7 +29,7 @@ func OpenPluginData(p plugin.Plugin) (*PluginFiles, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(dataDir, 0o750); err != nil {
+	if err = os.MkdirAll(dataDir, 0o750); err != nil {
 		return nil, err
 	}
 	appData, err := os.OpenRoot(dataDir)
@@ -144,9 +144,9 @@ func (files *PluginFiles) InstallDir(name string, prepare func(*PluginFiles) (st
 	}
 	defer func() { _ = files.RemoveSubdir(temporary) }()
 
-	staging, err := files.OpenSubdir(temporary)
-	if err != nil {
-		return err
+	staging, openErr := files.OpenSubdir(temporary)
+	if openErr != nil {
+		return openErr
 	}
 	content, err := func() (string, error) {
 		defer func() { _ = staging.Close() }()
@@ -208,7 +208,7 @@ func SaveExportFile(options mygo.SaveDialogOptions, defaultExtension string, dat
 		name += defaultExtension
 		flags = os.O_WRONLY | os.O_CREATE | os.O_EXCL
 	}
-	file, err := os.OpenFile(name, flags, 0o644) // #nosec G304 -- the path comes from the native save dialog.
+	file, err := os.OpenFile(name, flags, 0o600) // #nosec G304 -- the path comes from the native save dialog.
 	if err != nil {
 		return false, err
 	}

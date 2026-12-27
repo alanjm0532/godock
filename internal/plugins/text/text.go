@@ -324,7 +324,7 @@ func (p *Text) LoadSettings(raw json.RawMessage) error {
 			continue
 		}
 		var documentText richtext.Text
-		if err := documentText.UnmarshalJSON(rawText); err != nil {
+		if err = documentText.UnmarshalJSON(rawText); err != nil {
 			documentText = richtext.NewText(string(rawText))
 		}
 		id := item.ID

@@ -24,12 +24,12 @@ func (files *PluginFiles) ServeStatic(w http.ResponseWriter, request *http.Reque
 		relative = "/"
 	}
 	if relative != "/" && path.Ext(relative) == "" {
-		name, err := filepath.Localize(strings.TrimPrefix(relative, "/"))
-		if err != nil {
+		name, pathErr := filepath.Localize(strings.TrimPrefix(relative, "/"))
+		if pathErr != nil {
 			http.NotFound(w, request)
 			return
 		}
-		if _, err := child.root.Stat(name); errors.Is(err, fs.ErrNotExist) {
+		if _, statErr := child.root.Stat(name); errors.Is(statErr, fs.ErrNotExist) {
 			relative = "/"
 		}
 	}

@@ -30,6 +30,12 @@ const (
 	autosavePeriod = time.Second
 )
 
+var searchKeywords = map[string]struct{}{
+	"text": {},
+	"txt":  {},
+	"note": {},
+}
+
 type tab struct {
 	ID   string
 	Name string
@@ -99,9 +105,8 @@ func (p *Text) Manifest() plugin.Manifest {
 
 func (p *Text) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
 	query := strings.ToLower(strings.TrimSpace(request.Query))
-	switch query {
-	case "text", "txt", "note", "文本", "编辑", "文本编辑器":
-	default:
+	title := textLocales.Catalog.Say("textName", nil)
+	if _, ok := searchKeywords[query]; !ok && query != strings.ToLower(title) {
 		return nil
 	}
 	return []plugin.Result{{
@@ -110,7 +115,8 @@ func (p *Text) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 		PluginID:  pluginID,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
-			Title: textLocales.Catalog.Say("textName", nil),
+			Title: title,
+			Icon:  plugin.DataIcon(textIcon),
 		},
 		Index:      0,
 		Executable: true,
@@ -147,6 +153,9 @@ func (p *Text) OpenWindow() {
 			Content:         style.View(p.view),
 		})
 		window := p.win
+		if err := window.SetIcon(textIcon); err != nil {
+			log.Printf("set text plugin window icon: %v", err)
+		}
 		window.OnClose(func(e *mygo.CloseEvent) {
 			if e.Quitting {
 				return

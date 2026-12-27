@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	diffLocales "github.com/alanjm0532/godock/internal/plugins/diff/locales"
+	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -101,7 +102,7 @@ func (p *Diff) openWindow() {
 			Title:           diffLocales.DiffViewerTitle(),
 			Width:           diffWindowWidth,
 			Height:          diffWindowHeight,
-			BackgroundColor: "#ffffff",
+			BackgroundColor: appstyle.PluginWindowBackground,
 			Content:         ui.View(p.view),
 		})
 		p.win.OnClose(func(e *mygo.CloseEvent) {

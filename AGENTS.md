@@ -7,6 +7,8 @@
 - Use exported shared styles from `internal/style` in business packages.
 - Plugins may define local styles for plugin-only windows and views.
 - Add shared interface styles to `internal/style/styles.go` first.
+- Plugin windows must follow GoDock's light, dark, and system appearance settings, including when the appearance changes while a window is open.
+- Use MyGo palette colors or `style.LightDark` for plugin window backgrounds, text, borders, controls, and editor highlights. Use an appearance-aware loading background for WebViews and let their pages respond to `prefers-color-scheme`.
 
 ## Internationalization
 

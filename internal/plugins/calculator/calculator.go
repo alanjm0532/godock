@@ -13,6 +13,7 @@ import (
 	"github.com/expr-lang/expr/parser"
 
 	calculatorLocales "github.com/alanjm0532/godock/internal/plugins/calculator/locales"
+	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -145,7 +146,7 @@ func (p *Calculator) openWindow() {
 			Width:           calculatorWindowWidth,
 			Height:          calculatorWindowMinHeight,
 			MinHeight:       calculatorWindowMinHeight,
-			BackgroundColor: "#ffffff",
+			BackgroundColor: appstyle.PluginWindowBackground,
 			Content:         ui.View(p.view),
 		})
 		p.win.OnClose(func(e *mygo.CloseEvent) {

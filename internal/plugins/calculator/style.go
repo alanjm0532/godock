@@ -17,7 +17,7 @@ var (
 		s.Height(s.Fill),
 		s.Padding(16),
 		s.Gap(10),
-		s.Background(s.Hex("#ffffff")),
+		s.Background(s.Palette.Background),
 	)
 	calculatorClearButtonStyle = s.Of(
 		s.Width(60),
@@ -26,16 +26,16 @@ var (
 		s.FontSize(16),
 		s.Radius(6),
 		s.BorderWidth(1),
-		s.BorderColor(s.Hex("#d0d7de")),
-		s.Background(s.Hex("#f6f8fa")),
-		s.Hover(s.Background(s.Hex("#eaeef2"))),
+		s.BorderColor(s.Palette.Border),
+		s.Background(s.Palette.Surface),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
 	)
 	calculatorHistoryBoxStyle = s.Of(
 		s.Grow(1),
 		s.Width(s.Fill),
 		s.MinHeight(0),
 		s.BorderWidth(1),
-		s.BorderColor(s.Hex("#d0d7de")),
+		s.BorderColor(s.Palette.Border),
 		s.Radius(8),
 	)
 	calculatorHistoryStyle    = s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(4))
@@ -43,15 +43,15 @@ var (
 		s.Width(s.Fill),
 		s.Padding(12, 14),
 		s.Radius(6),
-		s.Background(s.Hex("#ffffff")),
+		s.Background(s.Palette.Background),
 		s.BorderWidth(1),
-		s.BorderColor(s.Hex("#eaeef2")),
+		s.BorderColor(s.Palette.Border.Alpha(0.65)),
 	)
 	calculatorHistoryEntryRowStyle = s.Of(s.Direction(s.Horizontal), s.Align(s.Stretch), s.Gap(10), s.Width(s.Fill))
-	calculatorLatestMarkerStyle    = s.Of(s.Width(3), s.Height(s.Fill), s.Radius(2), s.Background(s.Hex("#bfdbfe")))
+	calculatorLatestMarkerStyle    = s.Of(s.Width(3), s.Height(s.Fill), s.Radius(2), s.Background(s.Palette.Accent.Alpha(0.45)))
 	calculatorEntryStyle           = s.Of(s.Direction(s.Vertical), s.Gap(6), s.Grow(1), s.Width(s.Fill))
-	calculatorExpressionStyle      = s.Of(s.FontSize(20), s.TextColor(s.Hex("#24292f")))
-	calculatorResultStyle          = s.Of(s.Width(s.Fill), s.FontSize(24), s.TextColor(s.Hex("#24292f")), s.TextAlign(s.End))
+	calculatorExpressionStyle      = s.Of(s.FontSize(20), s.TextColor(s.Palette.Text))
+	calculatorResultStyle          = s.Of(s.Width(s.Fill), s.FontSize(24), s.TextColor(s.Palette.Text), s.TextAlign(s.End))
 	calculatorInputRowStyle        = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8), s.Padding(4, 0))
 	calculatorInputStyle           = s.Of(s.Grow(1), s.FontSize(18))
 	calculatorSubmitButtonStyle    = s.Of(
@@ -61,8 +61,8 @@ var (
 		s.FontSize(20),
 		s.Radius(6),
 		s.BorderWidth(1),
-		s.BorderColor(s.Hex("#d0d7de")),
-		s.Background(s.Hex("#f6f8fa")),
-		s.Hover(s.Background(s.Hex("#eaeef2"))),
+		s.BorderColor(s.Palette.Border),
+		s.Background(s.Palette.Surface),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
 	)
 )

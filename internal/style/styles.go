@@ -13,6 +13,9 @@ const (
 	IconSize             = 28
 )
 
+// PluginWindowBackground matches MyGo's palette while window content is loading.
+const PluginWindowBackground = "light-dark(#ffffff, #18181b)"
+
 // Search page styles.
 var (
 	Page          = s.Of(s.Width(s.Fill), s.Height(s.Fill))

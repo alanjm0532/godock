@@ -10,9 +10,9 @@ import (
 	"sync"
 
 	jsonLocales "github.com/alanjm0532/godock/internal/plugins/jsonformatter/locales"
+	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
-	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -125,7 +125,7 @@ func (p *JSONFormatter) showWindow() {
 			Title:           jsonLocales.JSONViewerTitle(),
 			Width:           windowWidth,
 			Height:          windowHeight,
-			BackgroundColor: "#ffffff",
+			BackgroundColor: appstyle.PluginWindowBackground,
 			Content:         ui.View(p.view),
 		})
 		p.win.OnClose(func(e *mygo.CloseEvent) {
@@ -137,25 +137,6 @@ func (p *JSONFormatter) showWindow() {
 		})
 	}
 	p.win.Show()
-}
-
-func jsonEditorTheme() *editor.Theme {
-	theme := editor.DefaultTheme(ui.LightTheme())
-	theme.Tokens[editor.TokenProperty].Color = mygostyle.Hex("#c00000")
-	theme.Tokens[editor.TokenString].Color = mygostyle.Hex("#005cc5")
-	theme.Tokens[editor.TokenEscape].Color = mygostyle.Hex("#005cc5")
-	theme.Tokens[editor.TokenNumber].Color = mygostyle.Hex("#009c62")
-	theme.Tokens[editor.TokenConstant].Color = mygostyle.Hex("#005cc5")
-	theme.Tokens[editor.TokenOperator].Color = mygostyle.Hex("#303030")
-	theme.Tokens[editor.TokenPunctuation].Color = mygostyle.Hex("#303030")
-	theme.Tokens[editor.TokenComment].Color = mygostyle.Hex("#9ca3af")
-	theme.Brackets = [4]mygostyle.Color{
-		mygostyle.Hex("#303030"),
-		mygostyle.Hex("#005cc5"),
-		mygostyle.Hex("#009c62"),
-		mygostyle.Hex("#c00000"),
-	}
-	return theme
 }
 
 func (p *JSONFormatter) view() {

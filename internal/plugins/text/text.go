@@ -132,27 +132,26 @@ func (p *Text) Execute(ctx context.Context, request plugin.ExecuteRequest) error
 }
 
 func (p *Text) OpenWindow() {
-	p.mu.Lock()
-	if len(p.tabs.Peek()) == 0 {
-		newTab, err := p.newTabLocked()
-		if err != nil {
-			p.mu.Unlock()
-			ui.Current().Toast(err.Error())
-			return
-		}
-		p.tabs.Set([]*tab{newTab})
-		p.selected.Set(0)
-		p.settingsDirty = true
-	}
-	if p.win == nil {
-		p.win = mygo.NewWindow(mygo.WindowOptions{
+	mygo.App.WhenReady(p.openWindow)
+}
+
+func (p *Text) openWindow() {
+	p.mu.RLock()
+	window := p.win
+	p.mu.RUnlock()
+	if window == nil {
+		// Creating a window can mount its view. Do not hold mu while
+		// calling MyGo: the view's selection watcher also needs it.
+		window = mygo.NewWindow(mygo.WindowOptions{
 			Title:           textLocales.Catalog.Say("textName", nil),
 			Width:           windowWidth,
 			Height:          windowHeight,
 			BackgroundColor: style.WindowBackground,
 			Content:         style.View(p.view),
 		})
-		window := p.win
+		p.mu.Lock()
+		p.win = window
+		p.mu.Unlock()
 		if err := window.SetIcon(textIcon); err != nil {
 			log.Printf("set text plugin window icon: %v", err)
 		}
@@ -164,8 +163,13 @@ func (p *Text) OpenWindow() {
 			window.Hide()
 		})
 	}
-	window := p.win
-	p.mu.Unlock()
+	// Update provides the window context and batches signal changes so
+	// selection watchers run after addTab releases mu.
+	window.Update(func() {
+		if len(p.tabs.Peek()) == 0 {
+			p.addTab()
+		}
+	})
 	window.Show()
 }
 
@@ -219,7 +223,10 @@ func (p *Text) tabBar() {
 		ui.Button("").Style(newTabButtonStyle).Label(textLocales.Catalog.Say("newTab", nil)).Children(func() {
 			ui.Text("+").Style(newTabTextStyle)
 		}).OnClick(p.addTab)
-		ui.Button(textLocales.Catalog.Say("saveAs", nil)).Style(saveButtonStyle).
+		saveLabel := textLocales.Catalog.Say("saveAs", nil)
+		ui.Button("").Style(saveButtonStyle).Label(saveLabel).Tooltip(saveLabel).Children(func() {
+			ui.Icon(saveIcon).Style(saveIconStyle)
+		}).
 			Disabled(func() bool { return p.currentTab() == nil }).OnClick(p.saveAs)
 	})
 }

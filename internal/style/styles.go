@@ -85,7 +85,7 @@ var (
 	SettingsItemRow         = s.Of(SettingsPluginHeaderRow, s.Radius(8), s.Hover(s.Background(s.Palette.SurfaceHover.Alpha(0.7))))
 	SettingsPluginLabelRow  = s.Of(s.Grow(1), s.MinWidth(0), s.Gap(6))
 	SettingsPluginLabel     = s.Of(SettingsLabel, s.SingleLine(true))
-	SettingsInfoIcon        = s.Of(s.Width(16), s.Height(16), s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+	SettingsKeywordButton   = s.Of(SettingsWindowButton, s.Hover(s.Background(s.Palette.SurfaceHover)))
 	SettingsPluginSwitch    = s.Of(s.NoShrink(true))
 	SettingsPluginOptions   = s.Of(s.Gap(10), s.Padding(4, 14, 14))
 	SettingsEngineRow       = s.Of(s.Gap(6), s.Padding(8, 0))
@@ -97,6 +97,10 @@ var (
 	SettingsLabel           = s.Of(s.FontSize(14))
 	SettingsDescription     = s.Of(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 	SettingsSelect          = s.Of(SettingsButton, s.Width(190))
+	SettingsKeywordDialog   = s.Of(s.Width(360), s.Gap(10))
+	SettingsKeywordTitle    = s.Of(s.FontSize(16), s.FontWeight(s.Bold))
+	SettingsKeywordInput    = s.Of(s.Width(s.Fill), s.Height(110))
+	SettingsKeywordActions  = s.Of(s.Width(s.Fill), s.Justify(s.End), s.Gap(8))
 )
 
 // SettingsShortcutScope controls the Surface color of the recorder's internal field.

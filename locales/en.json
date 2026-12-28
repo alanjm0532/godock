@@ -138,7 +138,6 @@
   "fileAccess": "File read access",
   "fileAccessDenied": "Full Disk Access is unavailable",
   "fileAccessPluginsInactive": "Enabled plugins that require Full Disk Access stay inactive until you grant it.",
-  "pluginFileAccessInactive": "Enabled, but inactive because GoDock lacks Full Disk Access.",
   "fileAccessInstructions": "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it.",
   "fileAccessLater": "Later",
   "openFullDiskAccess": "Open Full Disk Access",

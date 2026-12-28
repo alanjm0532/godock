@@ -42,7 +42,6 @@
   "fileAccess": "文件读取权限",
   "fileAccessDenied": "未获得完全磁盘访问权限",
   "fileAccessPluginsInactive": "已启用且需要此权限的插件暂不生效，授权后会自动恢复。",
-  "pluginFileAccessInactive": "已启用，但因缺少完全磁盘访问权限而未生效。",
   "fileAccessInstructions": "请在「完全磁盘访问权限」中打开 GoDock 旁的开关。若列表里找不到 GoDock，点击「+」添加应用。",
   "fileAccessLater": "稍后",
   "openFullDiskAccess": "打开完全磁盘访问权限",

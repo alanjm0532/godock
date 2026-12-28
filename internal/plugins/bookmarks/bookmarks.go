@@ -232,23 +232,7 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 		}
 		items = append(items, bookmarks...)
 	}
-	if util.IsDarwin() {
-		for _, path := range safari.Discover(access) {
-			bookmarks, err := safari.ParseFile(path)
-			if err != nil {
-				continue
-			}
-			items = append(items, bookmarks...)
-			if len(bookmarks) == 0 {
-				if builtInPath := safari.BuiltInPath(); builtInPath != "" {
-					builtIns, builtInErr := safari.ParseFile(builtInPath)
-					if builtInErr == nil {
-						items = append(items, builtIns...)
-					}
-				}
-			}
-		}
-	}
+	items = append(items, safari.Load(access)...)
 	items = deduplicateByDefaultBrowser(items, defaultBrowser)
 	if len(items) > limit {
 		items = items[:limit]

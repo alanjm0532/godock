@@ -18,7 +18,3 @@ func ChromiumRoots() []BrowserRoot {
 		{Browser: util.BrowserEdge, Path: filepath.Join(base, "microsoft-edge")},
 	}
 }
-
-func SafariBookmarksPath() string { return "" }
-
-func SafariBuiltInBookmarksPath() string { return "" }

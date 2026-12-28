@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
+	"github.com/alanjm0532/godock/internal/util"
 )
 
 type bookmarkNode struct {
@@ -27,7 +28,7 @@ func ParseFile(source Source) ([]model.Bookmark, error) {
 	return Parse(data, source.Browser)
 }
 
-func Parse(data []byte, browser string) ([]model.Bookmark, error) {
+func Parse(data []byte, browser util.Browser) ([]model.Bookmark, error) {
 	var file bookmarkFile
 	if err := json.Unmarshal(data, &file); err != nil {
 		return nil, err
@@ -44,7 +45,7 @@ func Parse(data []byte, browser string) ([]model.Bookmark, error) {
 	return bookmarks, nil
 }
 
-func collect(node bookmarkNode, browser string, bookmarks *[]model.Bookmark) {
+func collect(node bookmarkNode, browser util.Browser, bookmarks *[]model.Bookmark) {
 	if node.Type == "url" && node.URL != "" && node.Name != "" {
 		*bookmarks = append(*bookmarks, model.Bookmark{Browser: browser, Name: node.Name, URL: node.URL})
 	}

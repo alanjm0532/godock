@@ -104,7 +104,7 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		item := snapshot.items[match.ItemIndex]
 		results = append(results, plugin.Result{
 			ID:        item.URL,
-			UniqueKey: item.Browser + ":" + item.URL,
+			UniqueKey: item.URL,
 			PluginID:  pluginID,
 			Display: plugin.Display{
 				Mode:     plugin.DisplayModeTwoLine,
@@ -120,15 +120,15 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 	return results
 }
 
-func iconForBrowser(browser string) plugin.Icon {
+func iconForBrowser(browser util.Browser) plugin.Icon {
 	switch browser {
-	case "Chrome":
+	case util.BrowserChrome:
 		return plugin.DataIcon(chromeIcon)
-	case "Chromium":
+	case util.BrowserChromium:
 		return plugin.DataIcon(chromiumIcon)
-	case "Edge":
+	case util.BrowserEdge:
 		return plugin.DataIcon(edgeIcon)
-	case "Safari":
+	case util.BrowserSafari:
 		return plugin.DataIcon(safariIcon)
 	default:
 		return plugin.Icon{}
@@ -208,37 +208,25 @@ func (p *Bookmarks) load() (bookmarkSnapshot, error) {
 	p.mu.RLock()
 	limit := p.limit
 	p.mu.RUnlock()
-	items := make([]model.Bookmark, 0, limit)
-	seen := make(map[string]struct{}, limit)
+	items := make([]model.Bookmark, 0)
+	defaultBrowser := util.DefaultBrowser
 	for _, source := range chromium.Discover() {
 		bookmarks, err := chromium.ParseFile(source)
 		if err != nil {
 			continue
 		}
-		for _, item := range bookmarks {
-			if addBookmark(&items, seen, item, limit) {
-				break
-			}
-		}
-		if len(items) >= limit {
-			break
-		}
+		items = append(items, bookmarks...)
 	}
-	if len(items) < limit {
-		for _, source := range safari.Discover() {
-			bookmarks, err := safari.ParseFile(source)
-			if err != nil {
-				continue
-			}
-			for _, item := range bookmarks {
-				if addBookmark(&items, seen, item, limit) {
-					break
-				}
-			}
-			if len(items) >= limit {
-				break
-			}
+	for _, path := range safari.Discover() {
+		bookmarks, err := safari.ParseFile(path)
+		if err != nil {
+			continue
 		}
+		items = append(items, bookmarks...)
+	}
+	items = deduplicateByDefaultBrowser(items, defaultBrowser)
+	if len(items) > limit {
+		items = items[:limit]
 	}
 	keywords := make([][]string, len(items))
 	for index, item := range items {
@@ -247,14 +235,22 @@ func (p *Bookmarks) load() (bookmarkSnapshot, error) {
 	return bookmarkSnapshot{items: items, cache: util.NewPrefixMatchCache(keywords)}, nil
 }
 
-func addBookmark(items *[]model.Bookmark, seen map[string]struct{}, item model.Bookmark, limit int) bool {
-	key := item.Name + "\x00" + item.URL
-	if _, exists := seen[key]; exists {
-		return false
+func deduplicateByDefaultBrowser(items []model.Bookmark, defaultBrowser util.Browser) []model.Bookmark {
+	result := make([]model.Bookmark, 0, len(items))
+	indices := make(map[string]int, len(items))
+	for _, item := range items {
+		index, exists := indices[item.URL]
+		if !exists {
+			indices[item.URL] = len(result)
+			result = append(result, item)
+			continue
+		}
+		previous := result[index]
+		if item.Browser == defaultBrowser && previous.Browser != defaultBrowser {
+			result[index] = item
+		}
 	}
-	seen[key] = struct{}{}
-	*items = append(*items, item)
-	return len(*items) >= limit
+	return result
 }
 
 func normalizeLimit(value int) int {

@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
+	"github.com/alanjm0532/godock/internal/util"
 	"howett.net/plist"
 )
 
@@ -31,7 +32,7 @@ func collect(value any, bookmarks *[]model.Bookmark) {
 		title, _ := dict["Title"].(string)
 		url, _ := dict["URLString"].(string)
 		if title != "" && url != "" {
-			*bookmarks = append(*bookmarks, model.Bookmark{Browser: "Safari", Name: title, URL: url})
+			*bookmarks = append(*bookmarks, model.Bookmark{Browser: util.BrowserSafari, Name: title, URL: url})
 		}
 		children, _ := dict["Children"].([]any)
 		for _, child := range children {

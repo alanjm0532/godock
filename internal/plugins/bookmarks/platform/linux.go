@@ -5,15 +5,17 @@ package platform
 import (
 	"os"
 	"path/filepath"
+
+	"github.com/alanjm0532/godock/internal/util"
 )
 
 func ChromiumRoots() []BrowserRoot {
 	home, _ := os.UserHomeDir()
 	base := filepath.Join(home, ".config")
 	return []BrowserRoot{
-		{Name: "Chrome", Path: filepath.Join(base, "google-chrome")},
-		{Name: "Chromium", Path: filepath.Join(base, "chromium")},
-		{Name: "Edge", Path: filepath.Join(base, "microsoft-edge")},
+		{Browser: util.BrowserChrome, Path: filepath.Join(base, "google-chrome")},
+		{Browser: util.BrowserChromium, Path: filepath.Join(base, "chromium")},
+		{Browser: util.BrowserEdge, Path: filepath.Join(base, "microsoft-edge")},
 	}
 }
 

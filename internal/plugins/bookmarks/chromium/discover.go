@@ -6,10 +6,11 @@ import (
 	"sort"
 
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/platform"
+	"github.com/alanjm0532/godock/internal/util"
 )
 
 type Source struct {
-	Browser string
+	Browser util.Browser
 	Path    string
 }
 
@@ -18,14 +19,14 @@ func Discover() []Source {
 	for _, root := range platform.ChromiumRoots() {
 		matches, _ := filepath.Glob(filepath.Join(root.Path, "*", "Bookmarks"))
 		for _, path := range matches {
-			sources = append(sources, Source{Browser: root.Name, Path: path})
+			sources = append(sources, Source{Browser: root.Browser, Path: path})
 		}
 		defaultPath := filepath.Join(root.Path, "Bookmarks")
 		if matchesPath(defaultPath, matches) {
 			continue
 		}
 		if fileExists(defaultPath) {
-			sources = append(sources, Source{Browser: root.Name, Path: defaultPath})
+			sources = append(sources, Source{Browser: root.Browser, Path: defaultPath})
 		}
 	}
 	sort.SliceStable(sources, func(i, j int) bool { return sources[i].Path < sources[j].Path })

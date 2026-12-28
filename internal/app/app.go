@@ -8,6 +8,7 @@ import (
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -92,6 +93,7 @@ func (l *App) toggle() {
 // Ready creates the window, registers system integrations and optionally
 // shows the launcher when the application was started by the user.
 func (l *App) Ready() {
+	util.InitializeDefaultBrowser()
 	l.openStore()
 	l.loadSettings()
 	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.settings.pluginKeywords, l.applyResults)

@@ -136,8 +136,6 @@
   "duplicateSearchKeyword": "This keyword already exists",
   "pluginSearchKeywordsSaveFailed": "Could not save search keywords",
   "fileAccess": "File read access",
-  "fileAccessChecking": "Checking file access…",
-  "fileAccessAllowed": "GoDock can read the files checked.",
   "fileAccessDenied": "macOS blocked file access",
   "fileAccessAffected": "Affected browsers:",
   "fileAccessInstructions": "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it.",

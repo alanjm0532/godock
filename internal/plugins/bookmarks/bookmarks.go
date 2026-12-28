@@ -2,17 +2,18 @@
 package bookmarks
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"net/netip"
 	"net/url"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/chromium"
@@ -24,12 +25,10 @@ import (
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"golang.org/x/net/publicsuffix"
 )
 
 const (
 	defaultBookmarkLimit = 1000
-	maxBookmarkLimit     = 1000
 	bookmarkCacheTTL     = time.Minute
 )
 
@@ -50,8 +49,19 @@ type settings struct {
 }
 
 type bookmarkSnapshot struct {
-	items []model.Bookmark
-	cache *util.PrefixMatchCache
+	items        []model.Bookmark
+	searchFields []bookmarkSearchFields
+}
+
+type bookmarkSearchFields struct {
+	title    string
+	hostname string
+}
+
+type bookmarkMatch struct {
+	itemIndex    int
+	position     int
+	targetLength int
 }
 
 type bookmarkPayload struct {
@@ -99,9 +109,10 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		p.cache = util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL)
 	}
 	cache := p.cache
+	limit := p.limit
 	p.mu.Unlock()
 	snapshot, err := cache.Get(ctx, func() (bookmarkSnapshot, error) {
-		return p.load(access)
+		return loadBookmarks(access, limit)
 	})
 	if err != nil {
 		return nil
@@ -109,14 +120,10 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return nil
 	}
-	matches := snapshot.cache.Match(request.Query)
-	sort.SliceStable(matches, func(i, j int) bool { return matches[i].Score < matches[j].Score })
-	if request.Limit > 0 && len(matches) > request.Limit {
-		matches = matches[:request.Limit]
-	}
+	matches := snapshot.match(ctx, request.Query, request.Limit)
 	results := make([]plugin.Result, 0, len(matches))
 	for index, match := range matches {
-		item := snapshot.items[match.ItemIndex]
+		item := snapshot.items[match.itemIndex]
 		results = append(results, plugin.Result{
 			ID:        item.URL,
 			UniqueKey: item.URL,
@@ -133,6 +140,47 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		})
 	}
 	return results
+}
+
+func (s bookmarkSnapshot) match(ctx context.Context, query string, limit int) []bookmarkMatch {
+	var matches []bookmarkMatch
+	lowerQuery := strings.ToLower(query)
+	for index, fields := range s.searchFields {
+		if ctx.Err() != nil {
+			return nil
+		}
+		best := bookmarkMatch{position: -1}
+		for _, target := range [...]string{fields.title, fields.hostname} {
+			offset := strings.Index(target, lowerQuery)
+			if offset < 0 {
+				continue
+			}
+			match := bookmarkMatch{
+				itemIndex:    index,
+				position:     utf8.RuneCountInString(target[:offset]),
+				targetLength: utf8.RuneCountInString(target),
+			}
+			if best.position < 0 || compareBookmarkMatches(match, best) < 0 {
+				best = match
+			}
+		}
+		if best.position >= 0 {
+			matches = append(matches, best)
+		}
+	}
+
+	slices.SortStableFunc(matches, compareBookmarkMatches)
+	if limit > 0 && len(matches) > limit {
+		matches = matches[:limit]
+	}
+	return matches
+}
+
+func compareBookmarkMatches(a, b bookmarkMatch) int {
+	if order := cmp.Compare(a.position, b.position); order != 0 {
+		return order
+	}
+	return cmp.Compare(a.targetLength, b.targetLength)
 }
 
 func iconForBrowser(browser util.Browser) plugin.Icon {
@@ -172,7 +220,7 @@ func (p *Bookmarks) LoadSettings(raw json.RawMessage) error {
 	limit := normalizeLimit(value.Limit)
 	p.mu.Lock()
 	p.limit = limit
-	p.cache.Invalidate()
+	p.cache = util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL)
 	p.mu.Unlock()
 	p.limitSignal.Set(strconv.Itoa(limit))
 	return nil
@@ -207,7 +255,7 @@ func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 					return
 				}
 				p.limit = value
-				p.cache.Invalidate()
+				p.cache = util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL)
 				p.mu.Unlock()
 				if ctx.Save != nil {
 					ctx.Save()
@@ -219,10 +267,7 @@ func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
-	p.mu.RLock()
-	limit := p.limit
-	p.mu.RUnlock()
+func loadBookmarks(access *util.FileAccess, limit int) (bookmarkSnapshot, error) {
 	items := make([]model.Bookmark, 0)
 	defaultBrowser := util.DefaultBrowser
 	for _, source := range chromium.Discover(access) {
@@ -237,32 +282,24 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 	if len(items) > limit {
 		items = items[:limit]
 	}
-	keywords := make([][]string, len(items))
-	for index, item := range items {
-		keywords[index] = bookmarkKeywords(item)
-	}
-	return bookmarkSnapshot{items: items, cache: util.NewPrefixMatchCache(keywords)}, nil
+	return newBookmarkSnapshot(items), nil
 }
 
-func bookmarkKeywords(item model.Bookmark) []string {
-	var words []string
-	if item.Name != item.URL {
-		words = append(words, item.Name)
+func newBookmarkSnapshot(items []model.Bookmark) bookmarkSnapshot {
+	snapshot := bookmarkSnapshot{
+		items:        items,
+		searchFields: make([]bookmarkSearchFields, len(items)),
 	}
-	parsed, err := url.Parse(item.URL)
-	if err != nil {
-		return words
+	for index, item := range items {
+		fields := &snapshot.searchFields[index]
+		if item.Name != item.URL {
+			fields.title = strings.ToLower(strings.TrimSpace(item.Name))
+		}
+		if parsed, err := url.Parse(item.URL); err == nil {
+			fields.hostname = strings.ToLower(strings.TrimSuffix(parsed.Hostname(), "."))
+		}
 	}
-	host := strings.ToLower(strings.TrimSuffix(parsed.Hostname(), "."))
-	if _, parseErr := netip.ParseAddr(host); parseErr == nil {
-		return append(words, host)
-	}
-	// Strip public suffixes such as com and co.uk before indexing the domain labels.
-	if suffix, icann := publicsuffix.PublicSuffix(host); icann {
-		host = strings.TrimSuffix(host, "."+suffix)
-	}
-	host = strings.TrimPrefix(host, "www.")
-	return util.NormalizeSearchKeywords(append(words, strings.Split(host, ".")...))
+	return snapshot
 }
 
 func deduplicateByDefaultBrowser(items []model.Bookmark, defaultBrowser util.Browser) []model.Bookmark {
@@ -286,9 +323,6 @@ func deduplicateByDefaultBrowser(items []model.Bookmark, defaultBrowser util.Bro
 func normalizeLimit(value int) int {
 	if value < 1 {
 		return defaultBookmarkLimit
-	}
-	if value > maxBookmarkLimit {
-		return maxBookmarkLimit
 	}
 	return value
 }

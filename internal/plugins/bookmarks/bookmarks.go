@@ -3,7 +3,6 @@ package bookmarks
 
 import (
 	"context"
-	_ "embed"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -29,9 +28,6 @@ const (
 	maxBookmarkLimit     = 1000
 	bookmarkCacheTTL     = time.Minute
 )
-
-//go:embed assets/browser.png
-var browserIcon []byte
 
 type settings struct {
 	Limit int `json:"limit"`
@@ -101,7 +97,7 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 				Mode:     plugin.DisplayModeTwoLine,
 				Title:    item.Name,
 				Subtitle: item.URL,
-				Icon:     plugin.DataIcon(browserIcon),
+				Icon:     plugin.SystemIcon(item.IconPath),
 			},
 			Index:      index,
 			Executable: true,
@@ -201,8 +197,8 @@ func (p *Bookmarks) load() (bookmarkSnapshot, error) {
 		}
 	}
 	if len(items) < limit {
-		for _, path := range safari.Discover() {
-			bookmarks, err := safari.ParseFile(path)
+		for _, source := range safari.Discover() {
+			bookmarks, err := safari.ParseFile(source)
 			if err != nil {
 				continue
 			}

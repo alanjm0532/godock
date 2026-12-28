@@ -2,10 +2,9 @@
 
 package access
 
-import "github.com/egoist/mygo"
-
 type Permissions struct{}
 
-func (*Permissions) Initialize(*mygo.Window, func(), func()) {}
-func (*Permissions) Settings()                               {}
-func (*Permissions) Dialog(func() bool)                      {}
+func (*Permissions) Initialize(func(), func()) {}
+func (*Permissions) Settings(func() bool)      {}
+func (*Permissions) Dialog()                   {}
+func (*Permissions) ShowDialog()               {}

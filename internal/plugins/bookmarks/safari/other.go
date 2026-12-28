@@ -2,9 +2,6 @@
 
 package safari
 
-import (
-	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
-	"github.com/alanjm0532/godock/internal/util"
-)
+import "github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
 
-func Load(*util.FileAccess) []model.Bookmark { return nil }
+func Load() []model.Bookmark { return nil }

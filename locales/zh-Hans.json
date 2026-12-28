@@ -39,5 +39,13 @@
   "removeSearchKeyword": "删除关键词",
   "duplicateSearchKeyword": "这个关键词已存在",
   "pluginSearchKeywordsSaveFailed": "无法保存搜索词",
+  "fileAccess": "文件读取权限",
+  "fileAccessChecking": "正在检查文件读取权限…",
+  "fileAccessAllowed": "已检查的文件均可读取",
+  "fileAccessDenied": "macOS 已阻止读取文件",
+  "fileAccessAffected": "受影响的浏览器：",
+  "fileAccessInstructions": "请在「完全磁盘访问权限」中打开 GoDock 旁的开关。若列表里找不到 GoDock，点击「+」添加应用。",
+  "fileAccessLater": "稍后",
+  "openFullDiskAccess": "打开完全磁盘访问权限",
   "pluginVersion": "版本 {version}"
 }

@@ -247,6 +247,7 @@ func (l *App) settingsView() {
 			})
 		})
 	})
+	l.permissionDialog()
 }
 
 func (l *App) generalSettings() {
@@ -324,6 +325,7 @@ func (l *App) generalSettings() {
 			})
 			ui.Button(locales.CheckForUpdates()).Style(appstyle.SettingsButton).OnClick(updater.CheckForUpdates)
 		})
+		l.permissionSettings()
 	})
 	ui.Watch(l.settings.language.Get, func(value, _ string) {
 		if value == mygo.App.ChosenLocale() {

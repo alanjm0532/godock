@@ -1,9 +1,6 @@
 package chromium
 
 import (
-	"os"
-	"path/filepath"
-	"slices"
 	"sort"
 
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/platform"
@@ -15,30 +12,19 @@ type Source struct {
 	Path    string
 }
 
-func Discover() []Source {
+func Discover(access *util.FileAccess) []Source {
 	var sources []Source
 	for _, root := range platform.ChromiumRoots() {
-		matches, _ := filepath.Glob(filepath.Join(root.Path, "*", "Bookmarks"))
-		for _, path := range matches {
-			sources = append(sources, Source{Browser: root.Browser, Path: path})
-		}
-		defaultPath := filepath.Join(root.Path, "Bookmarks")
-		if matchesPath(defaultPath, matches) {
+		if access.Denied(root.Path) {
 			continue
 		}
-		if fileExists(defaultPath) {
-			sources = append(sources, Source{Browser: root.Browser, Path: defaultPath})
+		for _, path := range root.BookmarkPaths() {
+			if access.Denied(path) {
+				continue
+			}
+			sources = append(sources, Source{Browser: root.Browser, Path: path})
 		}
 	}
 	sort.SliceStable(sources, func(i, j int) bool { return sources[i].Path < sources[j].Path })
 	return sources
-}
-
-func fileExists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
-}
-
-func matchesPath(path string, matches []string) bool {
-	return slices.Contains(matches, path)
 }

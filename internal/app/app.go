@@ -14,6 +14,11 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+type fileAccessStatus struct {
+	checked bool
+	blocked string
+}
+
 // App is the search host window. Individual capabilities are supplied
 // by plugins registered during construction.
 type App struct {
@@ -26,6 +31,7 @@ type App struct {
 	settings    *settingsState
 	store       *storage.Store
 	settingsWin *mygo.Window
+	fileAccess  *ui.Signal[fileAccessStatus]
 	searchOpen  *ui.Signal[bool]
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
@@ -111,6 +117,7 @@ func (l *App) Ready() {
 		DisableResize:   true,
 		Content:         appstyle.View(l.view),
 	})
+	l.initializePermissions()
 	l.panel.OnClose(func(e *mygo.CloseEvent) {
 		if e.Quitting {
 			return

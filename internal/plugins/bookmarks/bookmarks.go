@@ -60,6 +60,7 @@ type Bookmarks struct {
 	limit       int
 	limitSignal *ui.Signal[string]
 	cache       *util.RefreshCache[bookmarkSnapshot]
+	access      *util.FileAccess
 }
 
 func New() *Bookmarks {
@@ -72,13 +73,14 @@ func New() *Bookmarks {
 
 func (p *Bookmarks) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:                constants.BookmarksPluginID,
-		Name:              bookmarksLocales.Message("name"),
-		Description:       bookmarksLocales.Message("description"),
-		Priority:          constants.BookmarksPriority,
-		SettingsPriority:  constants.BookmarksSettingsPriority,
-		SearchEmptyQuery:  false,
-		DisabledByDefault: true,
+		ID:                 constants.BookmarksPluginID,
+		Name:               bookmarksLocales.Message("name"),
+		Description:        bookmarksLocales.Message("description"),
+		Priority:           constants.BookmarksPriority,
+		SettingsPriority:   constants.BookmarksSettingsPriority,
+		SearchEmptyQuery:   false,
+		DisabledByDefault:  true,
+		RequiresFileAccess: true,
 	}
 }
 
@@ -86,10 +88,18 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 	if request.Query == "" {
 		return nil
 	}
-	p.mu.RLock()
+	p.mu.Lock()
+	access := util.CurrentFileAccess()
+	// A permission change must drop cached results from inaccessible browsers immediately.
+	if p.access != access {
+		p.access = access
+		p.cache = util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL)
+	}
 	cache := p.cache
-	p.mu.RUnlock()
-	snapshot, err := cache.Get(ctx, p.load)
+	p.mu.Unlock()
+	snapshot, err := cache.Get(ctx, func() (bookmarkSnapshot, error) {
+		return p.load(access)
+	})
 	if err != nil {
 		return nil
 	}
@@ -159,9 +169,9 @@ func (p *Bookmarks) LoadSettings(raw json.RawMessage) error {
 	limit := normalizeLimit(value.Limit)
 	p.mu.Lock()
 	p.limit = limit
+	p.cache.Invalidate()
 	p.mu.Unlock()
 	p.limitSignal.Set(strconv.Itoa(limit))
-	p.cache.Invalidate()
 	return nil
 }
 
@@ -173,7 +183,6 @@ func (p *Bookmarks) SettingsData() (any, error) {
 }
 
 func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
-	p.renderBookmarkAccess(ctx)
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(bookmarksLocales.Message("limit")).Style(appstyle.SettingsLabel)
@@ -190,13 +199,13 @@ func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 				value = normalizeLimit(value)
 				p.limitSignal.Set(strconv.Itoa(value))
 				p.mu.Lock()
-				changed := p.limit != value
-				p.limit = value
-				p.mu.Unlock()
-				if !changed {
+				if p.limit == value {
+					p.mu.Unlock()
 					return
 				}
+				p.limit = value
 				p.cache.Invalidate()
+				p.mu.Unlock()
 				if ctx.Save != nil {
 					ctx.Save()
 				}
@@ -207,20 +216,20 @@ func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Bookmarks) load() (bookmarkSnapshot, error) {
+func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 	p.mu.RLock()
 	limit := p.limit
 	p.mu.RUnlock()
 	items := make([]model.Bookmark, 0)
 	defaultBrowser := util.DefaultBrowser
-	for _, source := range chromium.Discover() {
+	for _, source := range chromium.Discover(access) {
 		bookmarks, err := chromium.ParseFile(source)
 		if err != nil {
 			continue
 		}
 		items = append(items, bookmarks...)
 	}
-	for _, path := range safari.Discover() {
+	for _, path := range safari.Discover(access) {
 		bookmarks, err := safari.ParseFile(path)
 		if err != nil {
 			continue

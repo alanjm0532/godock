@@ -4,8 +4,5 @@
   "description": "Search bookmarks from Chrome, Edge, Chromium and Safari",
   "limit": "Maximum bookmarks",
   "limitDescription": "Number of bookmarks loaded from browser files.",
-  "limitPlaceholder": "1000",
-  "accessDenied": "macOS blocked bookmark access",
-  "accessInstructions": "Turn on GoDock. If it’s missing from the list, click + to add it.",
-  "openSettings": "Open Full Disk Access"
+  "limitPlaceholder": "1000"
 }

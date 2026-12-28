@@ -46,7 +46,7 @@ func (p *Diff) Manifest() plugin.Manifest {
 		Description:      diffLocales.DiffDescription(),
 		Priority:         constants.DiffPriority,
 		SettingsPriority: constants.DiffSettingsPriority,
-		SearchKeywords:   []string{"diff", "df"},
+		SearchKeywords:   []string{"diff", "df", "di"},
 		SearchByKeyword:  true,
 	}
 }

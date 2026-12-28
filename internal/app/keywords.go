@@ -24,7 +24,6 @@ func (l *App) keywordSettings() {
 	plugins := l.settingsPlugins()
 	targets := ui.NewMemoFunc(func() []keywordTarget {
 		items := make([]keywordTarget, 0, len(plugins))
-		var descriptions []keywordTarget
 		for _, p := range plugins {
 			manifest := p.Manifest()
 			_, opensWindow := p.(pluginapi.WindowOpener)
@@ -49,11 +48,7 @@ func (l *App) keywordSettings() {
 				editable:             opensWindow,
 			}
 			if manifest.ID != "webplugins" {
-				if opensWindow {
-					items = append(items, item)
-				} else {
-					descriptions = append(descriptions, item)
-				}
+				items = append(items, item)
 			}
 			if provider, ok := p.(pluginapi.KeywordSettingsProvider); ok {
 				for _, entry := range provider.KeywordSettingsEntries() {
@@ -74,7 +69,7 @@ func (l *App) keywordSettings() {
 				}
 			}
 		}
-		return append(items, descriptions...)
+		return items
 	}, func(a, b []keywordTarget) bool {
 		// Keep the current editor mounted when a Web plugin publishes its new keywords.
 		return slices.EqualFunc(a, b, func(x, y keywordTarget) bool {

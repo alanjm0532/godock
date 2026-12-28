@@ -15,6 +15,7 @@
   },
   "icon": "internal/app/assets/icon.png",
   "macos": {
+    "icon": "internal/app/assets/icon-macos.icns",
     "infoPlist": {
       "LSUIElement": true
     }

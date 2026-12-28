@@ -622,6 +622,78 @@ func (msgs Messages) PluginSearchKeywordsSaveFailed() string {
 	return Catalog.Format(msgs.locale, "pluginSearchKeywordsSaveFailed", nil)
 }
 
+// FileAccess says "File read access"
+// in the language the app shows.
+func FileAccess() string {
+	return Catalog.Say("fileAccess", nil)
+}
+
+// FileAccess says "File read access"
+// in the language of msgs.
+func (msgs Messages) FileAccess() string {
+	return Catalog.Format(msgs.locale, "fileAccess", nil)
+}
+
+// FileAccessDenied says "macOS blocked file access"
+// in the language the app shows.
+func FileAccessDenied() string {
+	return Catalog.Say("fileAccessDenied", nil)
+}
+
+// FileAccessDenied says "macOS blocked file access"
+// in the language of msgs.
+func (msgs Messages) FileAccessDenied() string {
+	return Catalog.Format(msgs.locale, "fileAccessDenied", nil)
+}
+
+// FileAccessAffected says "Affected browsers:"
+// in the language the app shows.
+func FileAccessAffected() string {
+	return Catalog.Say("fileAccessAffected", nil)
+}
+
+// FileAccessAffected says "Affected browsers:"
+// in the language of msgs.
+func (msgs Messages) FileAccessAffected() string {
+	return Catalog.Format(msgs.locale, "fileAccessAffected", nil)
+}
+
+// FileAccessInstructions says "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it."
+// in the language the app shows.
+func FileAccessInstructions() string {
+	return Catalog.Say("fileAccessInstructions", nil)
+}
+
+// FileAccessInstructions says "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it."
+// in the language of msgs.
+func (msgs Messages) FileAccessInstructions() string {
+	return Catalog.Format(msgs.locale, "fileAccessInstructions", nil)
+}
+
+// FileAccessLater says "Later"
+// in the language the app shows.
+func FileAccessLater() string {
+	return Catalog.Say("fileAccessLater", nil)
+}
+
+// FileAccessLater says "Later"
+// in the language of msgs.
+func (msgs Messages) FileAccessLater() string {
+	return Catalog.Format(msgs.locale, "fileAccessLater", nil)
+}
+
+// OpenFullDiskAccess says "Open Full Disk Access"
+// in the language the app shows.
+func OpenFullDiskAccess() string {
+	return Catalog.Say("openFullDiskAccess", nil)
+}
+
+// OpenFullDiskAccess says "Open Full Disk Access"
+// in the language of msgs.
+func (msgs Messages) OpenFullDiskAccess() string {
+	return Catalog.Format(msgs.locale, "openFullDiskAccess", nil)
+}
+
 // PluginVersion says "Version {version}"
 // in the language the app shows.
 //

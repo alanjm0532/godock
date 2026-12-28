@@ -26,12 +26,6 @@ const (
 	recoveryExt = ".json"
 )
 
-var searchKeywords = map[string]struct{}{
-	"text": {},
-	"txt":  {},
-	"note": {},
-}
-
 type tab struct {
 	ID   string
 	Name string
@@ -91,16 +85,13 @@ func (p *Text) Manifest() plugin.Manifest {
 		Description:      textLocales.Catalog.Say("textDescription", nil),
 		Priority:         160,
 		SettingsPriority: 500,
-		SearchEmptyQuery: false,
+		SearchKeywords:   []string{"text", "txt", "note"},
+		SearchByKeyword:  true,
 	}
 }
 
 func (p *Text) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	query := strings.ToLower(strings.TrimSpace(request.Query))
 	title := textLocales.Catalog.Say("textName", nil)
-	if _, ok := searchKeywords[query]; !ok && query != strings.ToLower(title) {
-		return nil
-	}
 	return []plugin.Result{{
 		ID:        "open",
 		UniqueKey: "open",

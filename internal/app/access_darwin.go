@@ -52,22 +52,14 @@ func (l *App) initializePermissions() {
 }
 
 func (l *App) permissionSettings() {
-	ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
-		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-			ui.Text(locales.Catalog.Say("fileAccess", nil)).Style(appstyle.SettingsLabel)
-			ui.Text(func() string {
-				status := l.fileAccess.Get()
-				switch {
-				case !status.checked:
-					return locales.Catalog.Say("fileAccessChecking", nil)
-				case status.blocked == "":
-					return locales.Catalog.Say("fileAccessAllowed", nil)
-				default:
-					return locales.Catalog.Say("fileAccessDenied", nil) + " · " + status.blocked
-				}
-			}).Style(appstyle.SettingsDescription)
-		})
-		ui.Show(func() bool { return l.fileAccess.Get().blocked != "" }, func() {
+	ui.Show(func() bool { return l.fileAccess.Get().blocked != "" }, func() {
+		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
+			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+				ui.Text(locales.Catalog.Say("fileAccess", nil)).Style(appstyle.SettingsLabel)
+				ui.Text(func() string {
+					return locales.Catalog.Say("fileAccessDenied", nil) + " · " + l.fileAccess.Get().blocked
+				}).Style(appstyle.SettingsDescription)
+			})
 			ui.Button(locales.Catalog.Say("openFullDiskAccess", nil)).Style(appstyle.SettingsActionButton).OnClick(openFileAccessSettings)
 		})
 	})

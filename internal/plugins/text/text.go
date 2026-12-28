@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	textLocales "github.com/alanjm0532/godock/internal/plugins/text/locales"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -83,8 +84,8 @@ func (p *Text) Manifest() plugin.Manifest {
 		Name:             textLocales.Catalog.Say("textName", nil),
 		Version:          "1.0.0",
 		Description:      textLocales.Catalog.Say("textDescription", nil),
-		Priority:         160,
-		SettingsPriority: 500,
+		Priority:         constants.TextPriority,
+		SettingsPriority: constants.TextSettingsPriority,
 		SearchKeywords:   []string{"text", "txt", "note"},
 		SearchByKeyword:  true,
 	}

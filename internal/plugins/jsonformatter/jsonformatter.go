@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	jsonLocales "github.com/alanjm0532/godock/internal/plugins/jsonformatter/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
@@ -18,9 +19,8 @@ import (
 )
 
 const (
-	manifestPriority = 180
-	windowWidth      = 1000
-	windowHeight     = 700
+	windowWidth  = 1000
+	windowHeight = 700
 )
 
 type jsonPayload struct {
@@ -45,8 +45,8 @@ func (p *JSONFormatter) Manifest() plugin.Manifest {
 		Name:             jsonLocales.JSONName(),
 		Version:          "1.0.0",
 		Description:      jsonLocales.JSONDescription(),
-		Priority:         manifestPriority,
-		SettingsPriority: 400,
+		Priority:         constants.JSONFormatterPriority,
+		SettingsPriority: constants.JSONFormatterSettingsPriority,
 		SearchKeywords:   []string{"json"},
 	}
 }

@@ -6,16 +6,13 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	diffLocales "github.com/alanjm0532/godock/internal/plugins/diff/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
-)
-
-const (
-	manifestPriority = 200
 )
 
 type Diff struct {
@@ -47,8 +44,8 @@ func (p *Diff) Manifest() plugin.Manifest {
 		Name:             diffLocales.DiffName(),
 		Version:          "1.0.0",
 		Description:      diffLocales.DiffDescription(),
-		Priority:         manifestPriority,
-		SettingsPriority: 300,
+		Priority:         constants.DiffPriority,
+		SettingsPriority: constants.DiffSettingsPriority,
 		SearchKeywords:   []string{"diff", "df"},
 		SearchByKeyword:  true,
 	}

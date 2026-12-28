@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/alanjm0532/godock/internal/constants"
 	"sync"
 
 	"github.com/expr-lang/expr"
@@ -51,8 +53,8 @@ func (p *Calculator) Manifest() plugin.Manifest {
 		Name:             calculatorLocales.CalculatorName(),
 		Version:          "1.0.0",
 		Description:      calculatorLocales.CalculatorDescription(),
-		Priority:         200,
-		SettingsPriority: 200,
+		Priority:         constants.CalculatorPriority,
+		SettingsPriority: constants.CalculatorSettingsPriority,
 		SearchEmptyQuery: false,
 	}
 }

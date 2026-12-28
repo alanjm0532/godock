@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/request/locales"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/pkg/plugin"
@@ -41,7 +42,7 @@ func message(key string) string { return locales.Catalog.Say(key, nil) }
 func (*Request) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID: pluginID, Name: message("name"), Version: "1.0.0",
-		Description: message("description"), Priority: 175, SettingsPriority: 450,
+		Description: message("description"), Priority: constants.RequestPriority, SettingsPriority: constants.RequestSettingsPriority,
 		SearchPrefixes: []string{"curl"}, SearchByKeyword: true,
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/chromium"
 	bookmarksLocales "github.com/alanjm0532/godock/internal/plugins/bookmarks/locales"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
@@ -76,8 +77,8 @@ func (p *Bookmarks) Manifest() plugin.Manifest {
 		Name:              bookmarksLocales.Message("name"),
 		Version:           "1.0.0",
 		Description:       bookmarksLocales.Message("description"),
-		Priority:          125,
-		SettingsPriority:  475,
+		Priority:          constants.BookmarksPriority,
+		SettingsPriority:  constants.BookmarksSettingsPriority,
 		SearchEmptyQuery:  false,
 		DisabledByDefault: true,
 	}

@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
@@ -49,8 +50,8 @@ func (p *Launcher) Manifest() plugin.Manifest {
 		Name:             launcherLocales.LauncherName(),
 		Version:          "1.0.0",
 		Description:      launcherLocales.ApplicationLauncherDescription(),
-		Priority:         100,
-		SettingsPriority: 100,
+		Priority:         constants.LauncherPriority,
+		SettingsPriority: constants.LauncherSettingsPriority,
 		SearchEmptyQuery: true,
 	}
 }

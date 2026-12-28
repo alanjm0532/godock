@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/alanjm0532/godock/internal/components/iconselect"
+	"github.com/alanjm0532/godock/internal/constants"
 	browserLocales "github.com/alanjm0532/godock/internal/plugins/browser/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -125,8 +126,8 @@ func (p *Browser) Manifest() plugin.Manifest {
 		Name:             browserLocales.BrowserName(),
 		Version:          "1.0.0",
 		Description:      browserLocales.BrowserDescription(),
-		Priority:         150,
-		SettingsPriority: 500,
+		Priority:         constants.BrowserPriority,
+		SettingsPriority: constants.BrowserSettingsPriority,
 		SearchEmptyQuery: false,
 	}
 }

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/alanjm0532/godock/internal/components/searchkeywords"
+	"github.com/alanjm0532/godock/internal/constants"
 	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -124,8 +125,8 @@ func (p *WebPlugins) Manifest() plugin.Manifest {
 		Name:             weblocales.WebPluginsName(),
 		Version:          "1.0.0",
 		Description:      weblocales.WebPluginsDescription(),
-		Priority:         170,
-		SettingsPriority: 600,
+		Priority:         constants.WebPriority,
+		SettingsPriority: constants.WebSettingsPriority,
 		SearchEmptyQuery: false,
 	}
 }

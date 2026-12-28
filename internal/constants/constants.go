@@ -21,3 +21,27 @@ const (
 
 	ToggleShortcut = ShortcutAlt + "Q"
 )
+
+const (
+	CalculatorPriority    = 200
+	DiffPriority          = 200
+	JSONFormatterPriority = 180
+	RequestPriority       = 175
+	WebPriority           = 170
+	TextPriority          = 160
+	BrowserPriority       = 150
+	BookmarksPriority     = 125
+	LauncherPriority      = 100
+)
+
+const (
+	WebSettingsPriority           = 600
+	BrowserSettingsPriority       = 525
+	BookmarksSettingsPriority     = 500
+	TextSettingsPriority          = 475
+	RequestSettingsPriority       = 450
+	JSONFormatterSettingsPriority = 400
+	DiffSettingsPriority          = 300
+	CalculatorSettingsPriority    = 200
+	LauncherSettingsPriority      = 100
+)

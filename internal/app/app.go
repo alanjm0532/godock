@@ -206,7 +206,7 @@ func (l *App) open() {
 	}
 	l.hide()
 	if shortcut, ok := pluginapi.PayloadAs[pluginShortcut](result); ok {
-		if opener, ok := shortcut.plugin.(pluginapi.WindowOpener); ok {
+		if opener, opensWindow := shortcut.plugin.(pluginapi.WindowOpener); opensWindow {
 			opener.OpenWindow()
 		} else {
 			l.settings.selected.Set("plugins")

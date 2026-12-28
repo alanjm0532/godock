@@ -145,9 +145,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 			(info.manifest.SearchByKeyword && !pluginRequest.KeywordMatch && !pluginRequest.SearchPrefixMatch) {
 			continue
 		}
-		waitGroup.Add(1)
-		go func() {
-			defer waitGroup.Done()
+		waitGroup.Go(func() {
 			results[i] = info.plugin.Search(ctx, pluginRequest)
 			_, opensWindow := info.plugin.(plugin.WindowOpener)
 			if pluginRequest.KeywordMatch && (!opensWindow || len(results[i]) == 0) {
@@ -158,7 +156,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 					Payload:    pluginShortcut{plugin: info.plugin},
 				})
 			}
-		}()
+		})
 	}
 	waitGroup.Wait()
 

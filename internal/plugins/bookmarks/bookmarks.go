@@ -3,6 +3,7 @@ package bookmarks
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -28,6 +29,18 @@ const (
 	maxBookmarkLimit     = 1000
 	bookmarkCacheTTL     = time.Minute
 )
+
+//go:embed assets/chrome.png
+var chromeIcon []byte
+
+//go:embed assets/chromium.png
+var chromiumIcon []byte
+
+//go:embed assets/edge.png
+var edgeIcon []byte
+
+//go:embed assets/safari.png
+var safariIcon []byte
 
 type settings struct {
 	Limit int `json:"limit"`
@@ -97,7 +110,7 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 				Mode:     plugin.DisplayModeTwoLine,
 				Title:    item.Name,
 				Subtitle: item.URL,
-				Icon:     plugin.SystemIcon(item.IconPath),
+				Icon:     iconForBrowser(item.Browser),
 			},
 			Index:      index,
 			Executable: true,
@@ -105,6 +118,21 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		})
 	}
 	return results
+}
+
+func iconForBrowser(browser string) plugin.Icon {
+	switch browser {
+	case "Chrome":
+		return plugin.DataIcon(chromeIcon)
+	case "Chromium":
+		return plugin.DataIcon(chromiumIcon)
+	case "Edge":
+		return plugin.DataIcon(edgeIcon)
+	case "Safari":
+		return plugin.DataIcon(safariIcon)
+	default:
+		return plugin.Icon{}
+	}
 }
 
 func (p *Bookmarks) Execute(ctx context.Context, request plugin.ExecuteRequest) error {

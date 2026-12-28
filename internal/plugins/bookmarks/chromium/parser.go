@@ -24,10 +24,10 @@ func ParseFile(source Source) ([]model.Bookmark, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Parse(data, source.Browser, source.IconPath)
+	return Parse(data, source.Browser)
 }
 
-func Parse(data []byte, browser, iconPath string) ([]model.Bookmark, error) {
+func Parse(data []byte, browser string) ([]model.Bookmark, error) {
 	var file bookmarkFile
 	if err := json.Unmarshal(data, &file); err != nil {
 		return nil, err
@@ -39,16 +39,16 @@ func Parse(data []byte, browser, iconPath string) ([]model.Bookmark, error) {
 	}
 	sort.Strings(rootNames)
 	for _, name := range rootNames {
-		collect(file.Roots[name], browser, iconPath, &bookmarks)
+		collect(file.Roots[name], browser, &bookmarks)
 	}
 	return bookmarks, nil
 }
 
-func collect(node bookmarkNode, browser, iconPath string, bookmarks *[]model.Bookmark) {
+func collect(node bookmarkNode, browser string, bookmarks *[]model.Bookmark) {
 	if node.Type == "url" && node.URL != "" && node.Name != "" {
-		*bookmarks = append(*bookmarks, model.Bookmark{Browser: browser, IconPath: iconPath, Name: node.Name, URL: node.URL})
+		*bookmarks = append(*bookmarks, model.Bookmark{Browser: browser, Name: node.Name, URL: node.URL})
 	}
 	for _, child := range node.Children {
-		collect(child, browser, iconPath, bookmarks)
+		collect(child, browser, bookmarks)
 	}
 }

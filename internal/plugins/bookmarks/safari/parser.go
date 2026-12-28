@@ -7,35 +7,35 @@ import (
 	"howett.net/plist"
 )
 
-func ParseFile(source Source) ([]model.Bookmark, error) {
-	data, err := os.ReadFile(source.Path)
+func ParseFile(path string) ([]model.Bookmark, error) {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
-	return Parse(data, source.IconPath)
+	return Parse(data)
 }
 
-func Parse(data []byte, iconPath string) ([]model.Bookmark, error) {
+func Parse(data []byte) ([]model.Bookmark, error) {
 	var value any
 	if _, err := plist.Unmarshal(data, &value); err != nil {
 		return nil, err
 	}
 	bookmarks := make([]model.Bookmark, 0)
-	collect(value, iconPath, &bookmarks)
+	collect(value, &bookmarks)
 	return bookmarks, nil
 }
 
-func collect(value any, iconPath string, bookmarks *[]model.Bookmark) {
+func collect(value any, bookmarks *[]model.Bookmark) {
 	dict, ok := value.(map[string]any)
 	if ok {
 		title, _ := dict["Title"].(string)
 		url, _ := dict["URLString"].(string)
 		if title != "" && url != "" {
-			*bookmarks = append(*bookmarks, model.Bookmark{Browser: "Safari", IconPath: iconPath, Name: title, URL: url})
+			*bookmarks = append(*bookmarks, model.Bookmark{Browser: "Safari", Name: title, URL: url})
 		}
 		children, _ := dict["Children"].([]any)
 		for _, child := range children {
-			collect(child, iconPath, bookmarks)
+			collect(child, bookmarks)
 		}
 		return
 	}
@@ -44,6 +44,6 @@ func collect(value any, iconPath string, bookmarks *[]model.Bookmark) {
 		return
 	}
 	for _, child := range array {
-		collect(child, iconPath, bookmarks)
+		collect(child, bookmarks)
 	}
 }

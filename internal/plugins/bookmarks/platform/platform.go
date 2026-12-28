@@ -2,7 +2,6 @@ package platform
 
 // BrowserRoot identifies a Chromium profile directory.
 type BrowserRoot struct {
-	Name     string
-	Path     string
-	IconPath string
+	Name string
+	Path string
 }

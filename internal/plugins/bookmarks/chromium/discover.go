@@ -9,9 +9,8 @@ import (
 )
 
 type Source struct {
-	Browser  string
-	IconPath string
-	Path     string
+	Browser string
+	Path    string
 }
 
 func Discover() []Source {
@@ -19,14 +18,14 @@ func Discover() []Source {
 	for _, root := range platform.ChromiumRoots() {
 		matches, _ := filepath.Glob(filepath.Join(root.Path, "*", "Bookmarks"))
 		for _, path := range matches {
-			sources = append(sources, Source{Browser: root.Name, IconPath: root.IconPath, Path: path})
+			sources = append(sources, Source{Browser: root.Name, Path: path})
 		}
 		defaultPath := filepath.Join(root.Path, "Bookmarks")
 		if matchesPath(defaultPath, matches) {
 			continue
 		}
 		if fileExists(defaultPath) {
-			sources = append(sources, Source{Browser: root.Name, IconPath: root.IconPath, Path: defaultPath})
+			sources = append(sources, Source{Browser: root.Name, Path: defaultPath})
 		}
 	}
 	sort.SliceStable(sources, func(i, j int) bool { return sources[i].Path < sources[j].Path })

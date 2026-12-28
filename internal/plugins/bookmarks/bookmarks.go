@@ -151,13 +151,13 @@ func (s bookmarkSnapshot) match(ctx context.Context, query string, limit int) []
 		}
 		best := bookmarkMatch{position: -1}
 		for _, target := range [...]string{fields.title, fields.hostname} {
-			offset := strings.Index(target, lowerQuery)
-			if offset < 0 {
+			before, _, found := strings.Cut(target, lowerQuery)
+			if !found {
 				continue
 			}
 			match := bookmarkMatch{
 				itemIndex:    index,
-				position:     utf8.RuneCountInString(target[:offset]),
+				position:     utf8.RuneCountInString(before),
 				targetLength: utf8.RuneCountInString(target),
 			}
 			if best.position < 0 || compareBookmarkMatches(match, best) < 0 {

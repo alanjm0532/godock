@@ -3,6 +3,7 @@ package chromium
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/platform"
@@ -39,10 +40,5 @@ func fileExists(path string) bool {
 }
 
 func matchesPath(path string, matches []string) bool {
-	for _, match := range matches {
-		if match == path {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(matches, path)
 }

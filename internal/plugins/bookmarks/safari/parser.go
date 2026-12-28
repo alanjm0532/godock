@@ -9,7 +9,7 @@ import (
 )
 
 func ParseFile(path string) ([]model.Bookmark, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) // #nosec G304 -- path comes from platform discovery.
 	if err != nil {
 		return nil, err
 	}

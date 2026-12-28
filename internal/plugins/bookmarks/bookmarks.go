@@ -91,7 +91,7 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 	if err != nil {
 		return nil
 	}
-	if err := ctx.Err(); err != nil {
+	if ctxErr := ctx.Err(); ctxErr != nil {
 		return nil
 	}
 	matches := snapshot.cache.Match(request.Query)

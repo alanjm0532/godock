@@ -4,5 +4,8 @@
   "description": "搜索 Chrome、Edge、Chromium 和 Safari 书签",
   "limit": "书签数量上限",
   "limitDescription": "从浏览器文件中读取的书签数量。",
-  "limitPlaceholder": "1000"
+  "limitPlaceholder": "1000",
+  "accessDenied": "macOS 已阻止读取书签",
+  "accessInstructions": "打开 GoDock 旁的开关。若列表中找不到 GoDock，点击「+」添加应用。",
+  "openSettings": "打开完全磁盘访问权限"
 }

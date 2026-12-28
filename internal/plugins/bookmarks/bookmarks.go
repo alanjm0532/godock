@@ -86,7 +86,10 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 	if request.Query == "" {
 		return nil
 	}
-	snapshot, err := p.cache.Get(ctx, p.load)
+	p.mu.RLock()
+	cache := p.cache
+	p.mu.RUnlock()
+	snapshot, err := cache.Get(ctx, p.load)
 	if err != nil {
 		return nil
 	}
@@ -170,6 +173,7 @@ func (p *Bookmarks) SettingsData() (any, error) {
 }
 
 func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
+	p.renderBookmarkAccess(ctx)
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(bookmarksLocales.Message("limit")).Style(appstyle.SettingsLabel)

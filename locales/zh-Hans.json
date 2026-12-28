@@ -30,5 +30,10 @@
   "checkForUpdates": "检查更新",
   "checkForUpdatesDescription": "检查 GoDock 是否有新版本可用",
   "pluginsDescription": "选择参与搜索结果的插件",
+  "pluginSearchKeywords": "自定义搜索词",
+  "pluginSearchKeywordsHint": "每行输入一个搜索词。",
+  "pluginSearchKeywordsSaveFailed": "无法保存搜索词",
+  "cancelPluginSearchKeywords": "取消",
+  "savePluginSearchKeywords": "保存",
   "pluginVersion": "版本 {version}"
 }

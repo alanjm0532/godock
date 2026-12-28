@@ -19,27 +19,75 @@ type prefixMatchCandidate struct {
 type prefixMatchNode struct {
 	children map[rune]*prefixMatchNode
 	matches  []prefixMatchCandidate
+	leading  []int
 }
 
 func NewPrefixMatchCache(keywords [][]string) *PrefixMatchCache {
+	return NewPrefixMatchCacheWithLeading(keywords, nil)
+}
+
+func NewPrefixMatchCacheWithLeading(keywords, leadingKeywords [][]string) *PrefixMatchCache {
 	cache := &PrefixMatchCache{
 		root: &prefixMatchNode{children: make(map[rune]*prefixMatchNode)},
 	}
 	for itemIndex, itemKeywords := range keywords {
 		for _, keyword := range itemKeywords {
-			node := cache.root
-			for _, character := range strings.ToLower(keyword) {
-				child := node.children[character]
-				if child == nil {
-					child = &prefixMatchNode{children: make(map[rune]*prefixMatchNode)}
-					node.children[character] = child
-				}
-				node = child
-				node.matches = append(node.matches, prefixMatchCandidate{itemIndex: itemIndex, keyword: keyword})
-			}
+			cache.add(keyword, itemIndex, false)
+		}
+	}
+	for itemIndex, itemKeywords := range leadingKeywords {
+		for _, keyword := range itemKeywords {
+			cache.add(keyword, itemIndex, true)
 		}
 	}
 	return cache
+}
+
+func (c *PrefixMatchCache) add(keyword string, itemIndex int, leading bool) {
+	node := c.root
+	for _, character := range strings.ToLower(keyword) {
+		child := node.children[character]
+		if child == nil {
+			child = &prefixMatchNode{children: make(map[rune]*prefixMatchNode)}
+			node.children[character] = child
+		}
+		node = child
+		node.matches = append(node.matches, prefixMatchCandidate{itemIndex: itemIndex, keyword: keyword})
+	}
+	if leading {
+		node.leading = append(node.leading, itemIndex)
+	}
+}
+
+func (c *PrefixMatchCache) MatchLeading(query string) []int {
+	node := c.root
+	var matches []int
+	for _, character := range strings.ToLower(query) {
+		node = node.children[character]
+		if node == nil {
+			break
+		}
+		matches = append(matches, node.leading...)
+	}
+	return matches
+}
+
+func NormalizeSearchKeywords(keywords []string) []string {
+	seen := make(map[string]struct{}, len(keywords))
+	var normalized []string
+	for _, keyword := range keywords {
+		keyword = strings.TrimSpace(keyword)
+		if keyword == "" {
+			continue
+		}
+		key := strings.ToLower(keyword)
+		if _, exists := seen[key]; exists {
+			continue
+		}
+		seen[key] = struct{}{}
+		normalized = append(normalized, keyword)
+	}
+	return normalized
 }
 
 func (c *PrefixMatchCache) Match(query string) []PrefixMatch {

@@ -42,13 +42,14 @@ func (*Request) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID: pluginID, Name: message("name"), Version: "1.0.0",
 		Description: message("description"), Priority: 175, SettingsPriority: 450,
+		SearchPrefixes: []string{"curl"}, SearchByKeyword: true,
 	}
 }
 
 func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.Result {
-	query := strings.TrimSpace(req.Query)
-	if ctx.Err() != nil || !strings.HasPrefix(strings.ToLower(query), "curl") {
-		return nil
+	query := "curl"
+	if req.SearchPrefixMatch {
+		query = req.Query
 	}
 	return []plugin.Result{{
 		ID: "open", UniqueKey: req.RequestID.String(),

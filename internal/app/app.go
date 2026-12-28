@@ -94,7 +94,7 @@ func (l *App) toggle() {
 func (l *App) Ready() {
 	l.openStore()
 	l.loadSettings()
-	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.applyResults)
+	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.settings.pluginKeywords, l.applyResults)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
 		Title:           constants.WindowTitle,
 		Panel:           true,
@@ -130,7 +130,7 @@ func (l *App) Ready() {
 			log.Printf("close settings database: %v", err)
 		}
 	})
-	mygo.App.OnLocaleChanged(func(string) { l.coordinator.Search(l.query.Peek()) })
+	mygo.App.OnLocaleChanged(func(string) { l.refreshSearchPlugins() })
 
 	l.registerInitialShortcut()
 	l.startPluginSettingsTimers()
@@ -205,6 +205,15 @@ func (l *App) open() {
 		return
 	}
 	l.hide()
+	if shortcut, ok := pluginapi.PayloadAs[pluginShortcut](result); ok {
+		if opener, ok := shortcut.plugin.(pluginapi.WindowOpener); ok {
+			opener.OpenWindow()
+		} else {
+			l.settings.selected.Set("plugins")
+			l.OpenSettings()
+		}
+		return
+	}
 	if err := l.registry.Execute(context.Background(), pluginapi.ExecuteRequest{Result: result}); err != nil {
 		log.Printf("execute %s result %s: %v", result.PluginID, result.Display.Title, err)
 	}

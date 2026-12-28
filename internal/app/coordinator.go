@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/google/uuid"
 )
@@ -19,11 +20,20 @@ type pluginInfo struct {
 	manifest plugin.Manifest
 }
 
+type pluginSearchIndex struct {
+	plugins []pluginInfo
+	cache   *util.PrefixMatchCache
+}
+
+type pluginShortcut struct {
+	plugin plugin.Plugin
+}
+
 // Coordinator runs all registered plugins for a query, then publishes one
 // complete, sorted result list.
 type Coordinator struct {
 	mu        sync.Mutex
-	plugins   []pluginInfo
+	index     pluginSearchIndex
 	cancel    context.CancelFunc
 	debounce  *time.Timer
 	query     string
@@ -31,26 +41,34 @@ type Coordinator struct {
 	publish   func([]plugin.Result)
 }
 
-func NewCoordinator(plugins []plugin.Plugin, publish func([]plugin.Result)) *Coordinator {
-	return &Coordinator{plugins: pluginInfos(plugins), publish: publish}
+func NewCoordinator(plugins []plugin.Plugin, keywords map[string][]string, publish func([]plugin.Result)) *Coordinator {
+	return &Coordinator{index: buildPluginSearchIndex(plugins, keywords), publish: publish}
 }
 
-func pluginInfos(plugins []plugin.Plugin) []pluginInfo {
-	infos := make([]pluginInfo, 0, len(plugins))
+func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][]string) pluginSearchIndex {
+	index := pluginSearchIndex{plugins: make([]pluginInfo, 0, len(plugins))}
+	keywords := make([][]string, 0, len(plugins))
+	prefixes := make([][]string, 0, len(plugins))
 	for _, p := range plugins {
 		if p == nil {
 			continue
 		}
-		infos = append(infos, pluginInfo{plugin: p, manifest: p.Manifest()})
+		manifest := p.Manifest()
+		index.plugins = append(index.plugins, pluginInfo{plugin: p, manifest: manifest})
+		words := append([]string{manifest.Name}, manifest.SearchKeywords...)
+		words = append(words, customKeywords[manifest.ID]...)
+		keywords = append(keywords, util.NormalizeSearchKeywords(words))
+		prefixes = append(prefixes, util.NormalizeSearchKeywords(manifest.SearchPrefixes))
 	}
-	return infos
+	index.cache = util.NewPrefixMatchCacheWithLeading(keywords, prefixes)
+	return index
 }
 
 // SetPlugins replaces the plugins used by future searches and refreshes the
 // current query so a settings change takes effect immediately.
-func (c *Coordinator) SetPlugins(plugins []plugin.Plugin) {
+func (c *Coordinator) SetPlugins(plugins []plugin.Plugin, keywords map[string][]string) {
 	c.mu.Lock()
-	c.plugins = pluginInfos(plugins)
+	c.index = buildPluginSearchIndex(plugins, keywords)
 	query := c.query
 	c.mu.Unlock()
 	c.Search(query)
@@ -97,28 +115,50 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	if c.cancel != nil {
 		c.cancel()
 	}
-	plugins := c.plugins
+	index := c.index
 	ctx, cancel := context.WithCancel(context.Background())
 	c.query = query
 	c.cancel = cancel
 	c.mu.Unlock()
 
+	plugins := index.plugins
 	results := make([][]plugin.Result, len(plugins))
 	request := plugin.SearchRequest{
 		Query:     strings.TrimSpace(query),
 		RequestID: requestID,
 		Limit:     100,
 	}
+	keywordMatches := make([]bool, len(plugins))
+	for _, match := range index.cache.Match(request.Query) {
+		keywordMatches[match.ItemIndex] = true
+	}
+	prefixMatches := make([]bool, len(plugins))
+	for _, match := range index.cache.MatchLeading(request.Query) {
+		prefixMatches[match] = true
+	}
 	var waitGroup sync.WaitGroup
 	for i, info := range plugins {
-		if request.Query == "" && !info.manifest.SearchEmptyQuery {
+		pluginRequest := request
+		pluginRequest.KeywordMatch = keywordMatches[i]
+		pluginRequest.SearchPrefixMatch = prefixMatches[i]
+		if (request.Query == "" && !info.manifest.SearchEmptyQuery) ||
+			(info.manifest.SearchByKeyword && !pluginRequest.KeywordMatch && !pluginRequest.SearchPrefixMatch) {
 			continue
 		}
 		waitGroup.Add(1)
-		go func(i int, info pluginInfo) {
+		go func() {
 			defer waitGroup.Done()
-			results[i] = info.plugin.Search(ctx, request)
-		}(i, info)
+			results[i] = info.plugin.Search(ctx, pluginRequest)
+			_, opensWindow := info.plugin.(plugin.WindowOpener)
+			if pluginRequest.KeywordMatch && (!opensWindow || len(results[i]) == 0) {
+				results[i] = append(results[i], plugin.Result{
+					ID: "plugin-shortcut", UniqueKey: "plugin-shortcut",
+					Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: info.manifest.Name},
+					Executable: true,
+					Payload:    pluginShortcut{plugin: info.plugin},
+				})
+			}
+		}()
 	}
 	waitGroup.Wait()
 

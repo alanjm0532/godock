@@ -126,6 +126,11 @@
   "@pluginsDescription": {
     "description": "Description shown on the plugin settings page."
   },
+  "pluginSearchKeywords": "Custom search keywords",
+  "pluginSearchKeywordsHint": "Enter one keyword per line.",
+  "pluginSearchKeywordsSaveFailed": "Could not save search keywords",
+  "cancelPluginSearchKeywords": "Cancel",
+  "savePluginSearchKeywords": "Save",
   "pluginVersion": "Version {version}",
   "@pluginVersion": {
     "description": "Plugin version shown in the plugin list.",

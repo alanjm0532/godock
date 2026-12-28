@@ -47,20 +47,19 @@ func (p *JSONFormatter) Manifest() plugin.Manifest {
 		Description:      jsonLocales.JSONDescription(),
 		Priority:         manifestPriority,
 		SettingsPriority: 400,
-		SearchEmptyQuery: false,
+		SearchKeywords:   []string{"json"},
 	}
 }
 
 func (p *JSONFormatter) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	query := strings.TrimSpace(request.Query)
-	if query == "json" {
-		return p.result(query, "{}")
-	}
-	formatted, err := formatJSON(query)
+	formatted, err := formatJSON(request.Query)
 	if err != nil {
+		if request.KeywordMatch {
+			return p.result(request.Query, "{}")
+		}
 		return nil
 	}
-	return p.result(query, formatted)
+	return p.result(request.Query, formatted)
 }
 
 func (p *JSONFormatter) result(query, text string) []plugin.Result {

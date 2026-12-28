@@ -4,7 +4,6 @@ package diff
 import (
 	"context"
 	"fmt"
-	"strings"
 	"sync"
 
 	diffLocales "github.com/alanjm0532/godock/internal/plugins/diff/locales"
@@ -18,13 +17,6 @@ import (
 const (
 	manifestPriority = 200
 )
-
-var searchKeywords = map[string]struct{}{
-	"di":   {},
-	"df":   {},
-	"dif":  {},
-	"diff": {},
-}
 
 type Diff struct {
 	mu    sync.Mutex
@@ -57,15 +49,12 @@ func (p *Diff) Manifest() plugin.Manifest {
 		Description:      diffLocales.DiffDescription(),
 		Priority:         manifestPriority,
 		SettingsPriority: 300,
-		SearchEmptyQuery: false,
+		SearchKeywords:   []string{"diff", "df"},
+		SearchByKeyword:  true,
 	}
 }
 
 func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	query := strings.ToLower(request.Query)
-	if _, ok := searchKeywords[query]; !ok && query != strings.ToLower(diffLocales.DiffName()) {
-		return nil
-	}
 	return []plugin.Result{{
 		ID:        "open",
 		UniqueKey: "open",

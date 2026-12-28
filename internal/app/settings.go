@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"maps"
 	"path/filepath"
 	"slices"
 
+	"github.com/alanjm0532/godock/internal/components/searchkeywords"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -19,12 +21,13 @@ import (
 )
 
 type settingsState struct {
-	selected     *ui.Signal[string]
-	language     *ui.Signal[string]
-	theme        *ui.Signal[string]
-	openAtLogin  *ui.Signal[bool]
-	shortcut     *ui.Signal[ui.KeyShortcut]
-	pluginEnable map[string]*ui.Signal[bool]
+	selected       *ui.Signal[string]
+	language       *ui.Signal[string]
+	theme          *ui.Signal[string]
+	openAtLogin    *ui.Signal[bool]
+	shortcut       *ui.Signal[ui.KeyShortcut]
+	pluginEnable   map[string]*ui.Signal[bool]
+	pluginKeywords map[string][]string
 }
 
 const (
@@ -32,10 +35,11 @@ const (
 )
 
 type mainSettings struct {
-	Theme        mygo.ThemeSource `json:"theme"`
-	OpenAtLogin  bool             `json:"openAtLogin"`
-	Shortcut     string           `json:"shortcut"`
-	PluginEnable map[string]bool  `json:"pluginEnable"`
+	Theme          mygo.ThemeSource    `json:"theme"`
+	OpenAtLogin    bool                `json:"openAtLogin"`
+	Shortcut       string              `json:"shortcut"`
+	PluginEnable   map[string]bool     `json:"pluginEnable"`
+	PluginKeywords map[string][]string `json:"pluginKeywords,omitempty"`
 }
 
 func (m *mainSettings) newDefaultSetting() error {
@@ -84,13 +88,15 @@ func (l *App) loadSettings() {
 		mygo.Theme.SetSource(mainSetting.Theme)
 	}
 	l.settings = &settingsState{
-		selected:     ui.NewSignal("general"),
-		language:     ui.NewSignal(mygo.App.ChosenLocale()),
-		theme:        ui.NewSignal(string(mainSetting.Theme)),
-		openAtLogin:  ui.NewSignal(mainSetting.OpenAtLogin),
-		shortcut:     ui.NewSignal(shortcut),
-		pluginEnable: make(map[string]*ui.Signal[bool], len(l.registry.Plugins())),
+		selected:       ui.NewSignal("general"),
+		language:       ui.NewSignal(mygo.App.ChosenLocale()),
+		theme:          ui.NewSignal(string(mainSetting.Theme)),
+		openAtLogin:    ui.NewSignal(mainSetting.OpenAtLogin),
+		shortcut:       ui.NewSignal(shortcut),
+		pluginEnable:   make(map[string]*ui.Signal[bool], len(l.registry.Plugins())),
+		pluginKeywords: make(map[string][]string, len(mainSetting.PluginKeywords)),
 	}
+	maps.Copy(l.settings.pluginKeywords, mainSetting.PluginKeywords)
 	for _, p := range l.registry.Plugins() {
 		manifest := p.Manifest()
 		enabled, ok := mainSetting.PluginEnable[manifest.ID]
@@ -361,21 +367,22 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 	ui.Column().Children(func() {
 		ui.Row().Style(rowStyle).Children(func() {
 			ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
-				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel)
-				if manifest.Description != "" {
-					ui.Icon(appstyle.InfoIcon).Style(appstyle.SettingsInfoIcon).
-						Label(manifest.Name).Tooltip(manifest.Description).Focusable()
-				}
+				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel).Tooltip(manifest.Description).Focusable()
+				searchkeywords.Editor(manifest.Name, func() []string {
+					return l.settings.pluginKeywords[manifest.ID]
+				}, func(words []string) error {
+					return l.setPluginKeywords(manifest.ID, words)
+				})
 				if opener, ok := p.(pluginapi.WindowOpener); ok {
 					ui.Button("").Children(func() {
-						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsWindowIcon)
-					}).Style(appstyle.SettingsWindowButton).Label(manifest.Name).OnClick(opener.OpenWindow)
+						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsActionIcon)
+					}).Style(appstyle.SettingsIconButton).Label(manifest.Name).OnClick(opener.OpenWindow)
 				}
 			})
 			ui.Switch(enabled, "").Style(appstyle.SettingsPluginSwitch).Label(manifest.Name).OnChange(func() {
 				l.registry.SetEnabled(manifest.ID, enabled.Peek())
 				l.saveMainSettings()
-				l.coordinator.SetPlugins(l.registry.EnabledPlugins())
+				l.refreshSearchPlugins()
 			})
 		})
 		if view == nil {
@@ -396,20 +403,41 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 	})
 }
 
-func (l *App) saveMainSettings() {
+func (l *App) refreshSearchPlugins() {
+	l.coordinator.SetPlugins(l.registry.EnabledPlugins(), l.settings.pluginKeywords)
+}
+
+func (l *App) setPluginKeywords(id string, words []string) error {
+	previous := l.settings.pluginKeywords[id]
+	l.settings.pluginKeywords[id] = words
+	if len(words) == 0 {
+		delete(l.settings.pluginKeywords, id)
+	}
+	if err := l.saveMainSettings(); err != nil {
+		l.settings.pluginKeywords[id] = previous
+		return err
+	}
+	l.refreshSearchPlugins()
+	return nil
+}
+
+func (l *App) saveMainSettings() error {
 	if l.store == nil {
-		return
+		return nil
 	}
 	main := mainSettings{
-		Theme:        mygo.ThemeSource(l.settings.theme.Peek()),
-		OpenAtLogin:  l.settings.openAtLogin.Peek(),
-		Shortcut:     l.settings.shortcut.Peek().Accelerator(),
-		PluginEnable: make(map[string]bool, len(l.settings.pluginEnable)),
+		Theme:          mygo.ThemeSource(l.settings.theme.Peek()),
+		OpenAtLogin:    l.settings.openAtLogin.Peek(),
+		Shortcut:       l.settings.shortcut.Peek().Accelerator(),
+		PluginEnable:   make(map[string]bool, len(l.settings.pluginEnable)),
+		PluginKeywords: l.settings.pluginKeywords,
 	}
 	for id, enabled := range l.settings.pluginEnable {
 		main.PluginEnable[id] = enabled.Peek()
 	}
 	if err := l.store.Set(context.Background(), mainSettingsKey, main); err != nil {
 		log.Printf("save main settings: %v", err)
+		return err
 	}
+	return nil
 }

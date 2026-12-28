@@ -3,6 +3,7 @@ package web
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -19,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/components/searchkeywords"
 	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -42,10 +44,11 @@ const (
 var defaultIconPNG []byte
 
 type storedPlugin struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	URL     string `json:"url,omitempty"`
-	Enabled *bool  `json:"enabled,omitempty"`
+	ID             string   `json:"id"`
+	Name           string   `json:"name"`
+	URL            string   `json:"url,omitempty"`
+	Enabled        *bool    `json:"enabled,omitempty"`
+	SearchKeywords []string `json:"searchKeywords,omitempty"`
 }
 
 type settings struct {
@@ -53,11 +56,12 @@ type settings struct {
 }
 
 type webPlugin struct {
-	ID      string
-	Name    string
-	URL     string
-	Enabled bool
-	IconPNG []byte
+	ID             string
+	Name           string
+	URL            string
+	Enabled        bool
+	IconPNG        []byte
+	SearchKeywords []string
 }
 
 type webPayload struct{ ID string }
@@ -77,20 +81,21 @@ type webWindow struct {
 	view   *ui.Signal[*mygo.WebView]
 }
 
-// WebPlugins provides uploaded Web bundles as exact-match search results.
+// WebPlugins provides uploaded Web bundles and web links as search results.
 type WebPlugins struct {
-	mu        sync.RWMutex
-	files     *util.PluginFiles
-	plugins   []webPlugin
-	signal    *ui.Signal[[]webPlugin]
-	index     *searchIndex
-	drafts    map[string]*webDraft
-	icons     map[string]*ui.Bitmap
-	urlDialog *ui.Signal[bool]
-	urlDraft  *ui.Signal[string]
-	windows   map[string]*webWindow
-	server    *http.Server
-	baseURL   string
+	mu            sync.RWMutex
+	files         *util.PluginFiles
+	plugins       []webPlugin
+	signal        *ui.Signal[[]webPlugin]
+	index         *searchIndex
+	drafts        map[string]*webDraft
+	icons         map[string]*ui.Bitmap
+	urlDialog     *ui.Signal[bool]
+	urlDraft      *ui.Signal[string]
+	windows       map[string]*webWindow
+	server        *http.Server
+	baseURL       string
+	writeSettings func(any) error
 }
 
 func New() *WebPlugins {
@@ -134,25 +139,19 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 		return nil
 	}
 	matches := index.cache.Match(query)
-	matched := make(map[int]int, len(matches))
-	pluginIndexes := make([]int, 0, len(matches))
-	for _, candidate := range matches {
+	slices.SortStableFunc(matches, func(a, b util.PrefixMatch) int { return cmp.Compare(a.Score, b.Score) })
+	results := make([]plugin.Result, 0, len(matches))
+	for rank, match := range matches {
 		if err := ctx.Err(); err != nil {
 			return nil
 		}
-		matched[candidate.ItemIndex] = candidate.Score
-		pluginIndexes = append(pluginIndexes, candidate.ItemIndex)
-	}
-	slices.Sort(pluginIndexes)
-	results := make([]plugin.Result, 0)
-	for _, pluginIndex := range pluginIndexes {
-		item := index.plugins[pluginIndex]
+		item := index.plugins[match.ItemIndex]
 		results = append(results, plugin.Result{
 			ID:         item.ID,
 			UniqueKey:  item.ID,
 			PluginID:   pluginID,
 			Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: item.Name, Icon: plugin.DataIcon(item.IconPNG)},
-			Index:      matched[pluginIndex],
+			Index:      rank,
 			Executable: true,
 			Payload:    webPayload{ID: item.ID},
 		})
@@ -162,14 +161,14 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 
 func buildSearchIndex(plugins []webPlugin) *searchIndex {
 	snapshot := append([]webPlugin(nil), plugins...)
-	names := make([][]string, len(snapshot))
+	keywords := make([][]string, len(snapshot))
 	for pluginIndex, item := range snapshot {
 		if item.Enabled {
-			names[pluginIndex] = []string{item.Name}
+			keywords[pluginIndex] = util.NormalizeSearchKeywords(append([]string{item.Name}, item.SearchKeywords...))
 		}
 	}
 	index := &searchIndex{
-		cache:   util.NewPrefixMatchCache(names),
+		cache:   util.NewPrefixMatchCache(keywords),
 		plugins: snapshot,
 	}
 	return index
@@ -200,8 +199,12 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 		if item.Enabled != nil {
 			enabled = *item.Enabled
 		}
+		loadedPlugin := webPlugin{
+			ID: item.ID, Name: item.Name, URL: item.URL, Enabled: enabled,
+			SearchKeywords: util.NormalizeSearchKeywords(item.SearchKeywords),
+		}
 		if item.URL != "" {
-			loaded = append(loaded, webPlugin{ID: item.ID, Name: item.Name, URL: item.URL, Enabled: enabled})
+			loaded = append(loaded, loadedPlugin)
 			continue
 		}
 		if p.files == nil {
@@ -212,12 +215,8 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 			log.Printf("load Web plugin %s: %v", item.ID, err)
 			continue
 		}
-		loaded = append(loaded, webPlugin{
-			ID:      item.ID,
-			Name:    item.Name,
-			Enabled: enabled,
-			IconPNG: iconPNG,
-		})
+		loadedPlugin.IconPNG = iconPNG
+		loaded = append(loaded, loadedPlugin)
 	}
 	p.mu.Lock()
 	p.plugins = loaded
@@ -246,12 +245,23 @@ func readBundleIcon(files *util.PluginFiles, id string) ([]byte, error) {
 func (p *WebPlugins) SettingsData() (any, error) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	items := make([]storedPlugin, 0, len(p.plugins))
-	for _, item := range p.plugins {
+	return snapshotSettings(p.plugins), nil
+}
+
+func (p *WebPlugins) SetSettingsWriter(write func(any) error) {
+	p.writeSettings = write
+}
+
+func snapshotSettings(plugins []webPlugin) settings {
+	items := make([]storedPlugin, 0, len(plugins))
+	for _, item := range plugins {
 		enabled := item.Enabled
-		items = append(items, storedPlugin{ID: item.ID, Name: item.Name, URL: item.URL, Enabled: &enabled})
+		items = append(items, storedPlugin{
+			ID: item.ID, Name: item.Name, URL: item.URL, Enabled: &enabled,
+			SearchKeywords: item.SearchKeywords,
+		})
 	}
-	return settings{Plugins: items}, nil
+	return settings{Plugins: items}
 }
 
 func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
@@ -306,15 +316,20 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 				p.update(item.ID, name, ctx)
 			})
 			ui.Row().Style(pluginActionGroup).Children(func() {
-				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(pluginActionButton).Children(func() {
-					ui.Icon(openPluginIcon).Style(pluginActionIcon)
+				searchkeywords.Editor(item.Name, func() []string {
+					return item.SearchKeywords
+				}, func(words []string) error {
+					return p.setKeywords(item.ID, words, ctx)
+				})
+				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
+					ui.Icon(openPluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
 					if err := p.openWindow(item.ID); err != nil {
 						ui.Current().Toast(err.Error())
 					}
 				})
-				ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(pluginActionButton).Children(func() {
-					ui.Icon(removePluginIcon).Style(pluginActionIcon)
+				ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
+					ui.Icon(removePluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
 					p.remove(item.ID, ctx)
 				})
@@ -324,6 +339,28 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 			})
 		})
 	})
+}
+
+func (p *WebPlugins) setKeywords(id string, words []string, ctx plugin.SettingsContext) error {
+	p.mu.Lock()
+	index := slices.IndexFunc(p.plugins, func(item webPlugin) bool { return item.ID == id })
+	if index < 0 {
+		p.mu.Unlock()
+		return fmt.Errorf("unknown Web plugin %q", id)
+	}
+	items := slices.Clone(p.plugins)
+	items[index].SearchKeywords = words
+	if err := p.writeSettings(snapshotSettings(items)); err != nil {
+		p.mu.Unlock()
+		log.Printf("save Web plugin %s search keywords: %v", id, err)
+		return err
+	}
+	p.plugins = items
+	p.index = buildSearchIndex(items)
+	p.mu.Unlock()
+	p.signal.Set(items)
+	ctx.Refresh()
+	return nil
 }
 
 func (p *WebPlugins) pluginBitmap(item webPlugin) *ui.Bitmap {
@@ -566,7 +603,8 @@ func equalPlugins(a, b []webPlugin) bool {
 		return false
 	}
 	for index := range a {
-		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].URL != b[index].URL || a[index].Enabled != b[index].Enabled {
+		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].URL != b[index].URL ||
+			a[index].Enabled != b[index].Enabled || !slices.Equal(a[index].SearchKeywords, b[index].SearchKeywords) {
 			return false
 		}
 	}

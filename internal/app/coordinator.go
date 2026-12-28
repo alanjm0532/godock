@@ -132,7 +132,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	request := plugin.SearchRequest{
 		Query:     strings.TrimSpace(query),
 		RequestID: requestID,
-		Limit:     100,
+		Limit:     10,
 	}
 	keywordMatches := make([]bool, len(plugins))
 	for _, match := range index.cache.Match(request.Query) {

@@ -18,22 +18,19 @@ type Permissions struct {
 	open   *ui.Signal[bool]
 }
 
-func (p *Permissions) Initialize(refreshSearch, showSettings func()) {
+func (p *Permissions) Initialize(refreshSearch func()) {
 	granted := checkFileAccess()
 	util.SetFileAccess(granted)
 	p.denied = ui.NewSignal(!granted)
-	p.open = ui.NewSignal(!granted)
+	p.open = ui.NewSignal(false)
 	mygo.App.OnDidBecomeActive(func() {
 		granted := checkFileAccess()
 		if !util.SetFileAccess(granted) {
 			return
 		}
 		p.denied.Set(!granted)
-		p.open.Set(!granted)
+		p.DismissDialog()
 		refreshSearch()
-		if !granted {
-			showSettings()
-		}
 	})
 }
 
@@ -50,6 +47,10 @@ func (p *Permissions) ShowDialog() {
 	if p.denied.Peek() {
 		p.open.Set(true)
 	}
+}
+
+func (p *Permissions) DismissDialog() {
+	p.open.Set(false)
 }
 
 func (p *Permissions) Settings(hasAffectedPlugins func() bool) {
@@ -75,9 +76,9 @@ func (p *Permissions) Dialog() {
 		ui.Text(locales.Catalog.Say("fileAccessPluginsInactive", nil)).Style(appstyle.SettingsLabel)
 		ui.Text(locales.Catalog.Say("fileAccessInstructions", nil)).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsPermissionActions).Children(func() {
-			ui.Button(locales.Catalog.Say("fileAccessLater", nil)).OnClick(func() { p.open.Set(false) })
+			ui.Button(locales.Catalog.Say("fileAccessLater", nil)).OnClick(p.DismissDialog)
 			ui.PrimaryButton(locales.Catalog.Say("openFullDiskAccess", nil)).OnClick(func() {
-				p.open.Set(false)
+				p.DismissDialog()
 				openFileAccessSettings()
 			})
 		})

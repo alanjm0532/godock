@@ -98,7 +98,8 @@ func (l *App) Ready() {
 	util.InitializeDefaultBrowser()
 	l.openStore()
 	l.loadSettings()
-	l.coordinator = NewCoordinator(l.registry.EnabledPlugins(), l.settings.pluginKeywords, l.applyResults)
+	l.permissions.Initialize(l.refreshSearchPlugins)
+	l.coordinator = NewCoordinator(l.searchPlugins(), l.settings.pluginKeywords, l.applyResults)
 	l.panel = mygo.NewWindow(mygo.WindowOptions{
 		Title:           constants.WindowTitle,
 		Panel:           true,
@@ -112,16 +113,6 @@ func (l *App) Ready() {
 		Height:          appstyle.PanelHeight,
 		DisableResize:   true,
 		Content:         appstyle.View(l.view),
-	})
-	l.permissions.Initialize(l.panel, func() {
-		l.coordinator.Search(l.query.Peek())
-	}, func() {
-		for _, p := range l.registry.EnabledPlugins() {
-			if p.Manifest().RequiresFileAccess {
-				l.OpenSettings()
-				return
-			}
-		}
 	})
 	l.panel.OnClose(func(e *mygo.CloseEvent) {
 		if e.Quitting {

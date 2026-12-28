@@ -217,6 +217,7 @@ func (l *App) OpenSettings() {
 				return
 			}
 			e.PreventDefault()
+			l.permissions.DismissDialog()
 			l.settingsWin.Hide()
 			l.Show()
 		})

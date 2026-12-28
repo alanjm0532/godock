@@ -33,7 +33,6 @@ import (
 )
 
 const (
-	pluginID     = "webplugins"
 	windowWidth  = 1100
 	windowHeight = 760
 )
@@ -120,9 +119,8 @@ func New() *WebPlugins {
 
 func (p *WebPlugins) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               pluginID,
+		ID:               constants.WebPluginID,
 		Name:             weblocales.WebPluginsName(),
-		Version:          "1.0.0",
 		Description:      weblocales.WebPluginsDescription(),
 		Priority:         constants.WebPriority,
 		SettingsPriority: constants.WebSettingsPriority,
@@ -149,7 +147,7 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 		results = append(results, plugin.Result{
 			ID:         item.ID,
 			UniqueKey:  item.ID,
-			PluginID:   pluginID,
+			PluginID:   constants.WebPluginID,
 			Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: item.Name, Icon: plugin.DataIcon(item.IconPNG)},
 			Index:      rank,
 			Executable: true,

@@ -46,9 +46,8 @@ func New() *Launcher {
 
 func (p *Launcher) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               "launcher",
+		ID:               constants.LauncherPluginID,
 		Name:             launcherLocales.LauncherName(),
-		Version:          "1.0.0",
 		Description:      launcherLocales.ApplicationLauncherDescription(),
 		Priority:         constants.LauncherPriority,
 		SettingsPriority: constants.LauncherSettingsPriority,
@@ -192,7 +191,7 @@ func toResult(app rankedApp, index int) plugin.Result {
 	return plugin.Result{
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
-		PluginID:  "launcher",
+		PluginID:  constants.LauncherPluginID,
 		Display: plugin.Display{
 			Title:    app.app.Name,
 			Subtitle: where(app.app),

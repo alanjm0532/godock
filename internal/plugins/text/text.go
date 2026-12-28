@@ -22,10 +22,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const (
-	pluginID    = "text"
-	recoveryExt = ".json"
-)
+const recoveryExt = ".json"
 
 type tab struct {
 	ID   string
@@ -80,9 +77,8 @@ func New() *Text {
 
 func (p *Text) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               pluginID,
+		ID:               constants.TextPluginID,
 		Name:             textLocales.Catalog.Say("textName", nil),
-		Version:          "1.0.0",
 		Description:      textLocales.Catalog.Say("textDescription", nil),
 		Priority:         constants.TextPriority,
 		SettingsPriority: constants.TextSettingsPriority,
@@ -96,7 +92,7 @@ func (p *Text) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 	return []plugin.Result{{
 		ID:        "open",
 		UniqueKey: "open",
-		PluginID:  pluginID,
+		PluginID:  constants.TextPluginID,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
 			Title: title,

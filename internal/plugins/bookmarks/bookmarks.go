@@ -25,7 +25,6 @@ import (
 )
 
 const (
-	pluginID             = "bookmarks"
 	defaultBookmarkLimit = 1000
 	maxBookmarkLimit     = 1000
 	bookmarkCacheTTL     = time.Minute
@@ -73,9 +72,8 @@ func New() *Bookmarks {
 
 func (p *Bookmarks) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:                pluginID,
+		ID:                constants.BookmarksPluginID,
 		Name:              bookmarksLocales.Message("name"),
-		Version:           "1.0.0",
 		Description:       bookmarksLocales.Message("description"),
 		Priority:          constants.BookmarksPriority,
 		SettingsPriority:  constants.BookmarksSettingsPriority,
@@ -106,7 +104,7 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		results = append(results, plugin.Result{
 			ID:        item.URL,
 			UniqueKey: item.URL,
-			PluginID:  pluginID,
+			PluginID:  constants.BookmarksPluginID,
 			Display: plugin.Display{
 				Mode:     plugin.DisplayModeTwoLine,
 				Title:    item.Name,

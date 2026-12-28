@@ -23,6 +23,18 @@ const (
 )
 
 const (
+	BookmarksPluginID     = "bookmarks"
+	BrowserPluginID       = "browser"
+	CalculatorPluginID    = "calculator"
+	DiffPluginID          = "diff"
+	JSONFormatterPluginID = "jsonformatter"
+	LauncherPluginID      = "launcher"
+	RequestPluginID       = "request"
+	TextPluginID          = "text"
+	WebPluginID           = "webplugins"
+)
+
+const (
 	CalculatorPriority    = 200
 	DiffPriority          = 200
 	JSONFormatterPriority = 180

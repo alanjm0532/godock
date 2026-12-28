@@ -15,8 +15,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-const pluginID = "request"
-
 //go:embed assets/request.png
 var icon []byte
 
@@ -41,7 +39,7 @@ func message(key string) string { return locales.Catalog.Say(key, nil) }
 
 func (*Request) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID: pluginID, Name: message("name"), Version: "1.0.0",
+		ID: constants.RequestPluginID, Name: message("name"),
 		Description: message("description"), Priority: constants.RequestPriority, SettingsPriority: constants.RequestSettingsPriority,
 		SearchPrefixes: []string{"curl"}, SearchByKeyword: true,
 	}
@@ -54,7 +52,7 @@ func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.R
 	}
 	return []plugin.Result{{
 		ID: "open", UniqueKey: req.RequestID.String(),
-		PluginID: pluginID, Executable: true, Payload: query,
+		PluginID: constants.RequestPluginID, Executable: true, Payload: query,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
 			Title: message("name"),

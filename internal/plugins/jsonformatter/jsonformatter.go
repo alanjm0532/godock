@@ -41,9 +41,8 @@ func New() *JSONFormatter {
 
 func (p *JSONFormatter) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               "jsonformatter",
+		ID:               constants.JSONFormatterPluginID,
 		Name:             jsonLocales.JSONName(),
-		Version:          "1.0.0",
 		Description:      jsonLocales.JSONDescription(),
 		Priority:         constants.JSONFormatterPriority,
 		SettingsPriority: constants.JSONFormatterSettingsPriority,
@@ -66,7 +65,7 @@ func (p *JSONFormatter) result(query, text string) []plugin.Result {
 	return []plugin.Result{{
 		ID:        query,
 		UniqueKey: query,
-		PluginID:  "jsonformatter",
+		PluginID:  constants.JSONFormatterPluginID,
 		Display: plugin.Display{
 			Mode:     plugin.DisplayModeSingleLine,
 			Title:    jsonLocales.FormatJSON(),

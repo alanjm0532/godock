@@ -4,9 +4,7 @@ package plugin
 type Manifest struct {
 	ID                string
 	Name              string
-	Version           string
 	Description       string
-	Icon              string
 	Priority          int // search result priority
 	SettingsPriority  int // settings page card priority
 	SearchEmptyQuery  bool

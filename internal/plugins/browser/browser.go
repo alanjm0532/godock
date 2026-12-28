@@ -122,9 +122,8 @@ func defaultEngines() []Engine {
 
 func (p *Browser) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               "browser",
+		ID:               constants.BrowserPluginID,
 		Name:             browserLocales.BrowserName(),
-		Version:          "1.0.0",
 		Description:      browserLocales.BrowserDescription(),
 		Priority:         constants.BrowserPriority,
 		SettingsPriority: constants.BrowserSettingsPriority,
@@ -175,7 +174,7 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 			results = append(results, plugin.Result{
 				ID:        historyDestination,
 				UniqueKey: "history:" + historyQuery,
-				PluginID:  "browser",
+				PluginID:  constants.BrowserPluginID,
 				Display:   plugin.Display{Mode: plugin.DisplayModeTwoLine, Title: historyQuery, Subtitle: engineTitle, Icon: plugin.DataIcon(historyIcon)},
 				// Keep history suggestions visible before results from other plugins.
 				Index:      0,
@@ -189,7 +188,7 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 	results = append(results, plugin.Result{
 		ID:         destination,
 		UniqueKey:  destination,
-		PluginID:   "browser",
+		PluginID:   constants.BrowserPluginID,
 		Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
 		Index:      0,
 		Executable: true,

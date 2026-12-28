@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
@@ -47,7 +48,7 @@ func (l *App) keywordSettings() {
 				defaults:             defaults,
 				editable:             opensWindow,
 			}
-			if manifest.ID != "webplugins" {
+			if manifest.ID != constants.WebPluginID {
 				items = append(items, item)
 			}
 			if provider, ok := p.(pluginapi.KeywordSettingsProvider); ok {

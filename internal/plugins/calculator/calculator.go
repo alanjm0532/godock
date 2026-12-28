@@ -49,9 +49,8 @@ func New() *Calculator {
 
 func (p *Calculator) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               "calculator",
+		ID:               constants.CalculatorPluginID,
 		Name:             calculatorLocales.CalculatorName(),
-		Version:          "1.0.0",
 		Description:      calculatorLocales.CalculatorDescription(),
 		Priority:         constants.CalculatorPriority,
 		SettingsPriority: constants.CalculatorSettingsPriority,

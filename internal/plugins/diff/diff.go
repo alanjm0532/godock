@@ -40,9 +40,8 @@ func New() *Diff {
 
 func (p *Diff) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID:               "diff",
+		ID:               constants.DiffPluginID,
 		Name:             diffLocales.DiffName(),
-		Version:          "1.0.0",
 		Description:      diffLocales.DiffDescription(),
 		Priority:         constants.DiffPriority,
 		SettingsPriority: constants.DiffSettingsPriority,
@@ -55,7 +54,7 @@ func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 	return []plugin.Result{{
 		ID:        "open",
 		UniqueKey: "open",
-		PluginID:  "diff",
+		PluginID:  constants.DiffPluginID,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
 			Title: diffLocales.DiffName(),

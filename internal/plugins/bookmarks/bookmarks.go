@@ -6,6 +6,8 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"net/netip"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -22,6 +24,7 @@ import (
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"golang.org/x/net/publicsuffix"
 )
 
 const (
@@ -229,30 +232,37 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 		}
 		items = append(items, bookmarks...)
 	}
-	for _, path := range safari.Discover(access) {
-		bookmarks, err := safari.ParseFile(path)
-		if err != nil {
-			continue
-		}
-		items = append(items, bookmarks...)
-		if len(bookmarks) == 0 {
-			if builtInPath := safari.BuiltInPath(); builtInPath != "" {
-				builtIns, err := safari.ParseFile(builtInPath)
-				if err == nil {
-					items = append(items, builtIns...)
-				}
-			}
-		}
-	}
+	items = append(items, safari.Load(access)...)
 	items = deduplicateByDefaultBrowser(items, defaultBrowser)
 	if len(items) > limit {
 		items = items[:limit]
 	}
 	keywords := make([][]string, len(items))
 	for index, item := range items {
-		keywords[index] = []string{item.Name, item.URL}
+		keywords[index] = bookmarkKeywords(item)
 	}
 	return bookmarkSnapshot{items: items, cache: util.NewPrefixMatchCache(keywords)}, nil
+}
+
+func bookmarkKeywords(item model.Bookmark) []string {
+	var words []string
+	if item.Name != item.URL {
+		words = append(words, item.Name)
+	}
+	parsed, err := url.Parse(item.URL)
+	if err != nil {
+		return words
+	}
+	host := strings.ToLower(strings.TrimSuffix(parsed.Hostname(), "."))
+	if _, parseErr := netip.ParseAddr(host); parseErr == nil {
+		return append(words, host)
+	}
+	// Strip public suffixes such as com and co.uk before indexing the domain labels.
+	if suffix, icann := publicsuffix.PublicSuffix(host); icann {
+		host = strings.TrimSuffix(host, "."+suffix)
+	}
+	host = strings.TrimPrefix(host, "www.")
+	return util.NormalizeSearchKeywords(append(words, strings.Split(host, ".")...))
 }
 
 func deduplicateByDefaultBrowser(items []model.Bookmark, defaultBrowser util.Browser) []model.Bookmark {

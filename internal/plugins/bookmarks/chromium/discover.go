@@ -12,16 +12,10 @@ type Source struct {
 	Path    string
 }
 
-func Discover(access *util.FileAccess) []Source {
+func Discover() []Source {
 	var sources []Source
 	for _, root := range platform.ChromiumRoots() {
-		if access.Denied(root.Path) {
-			continue
-		}
 		for _, path := range root.BookmarkPaths() {
-			if access.Denied(path) {
-				continue
-			}
 			sources = append(sources, Source{Browser: root.Browser, Path: path})
 		}
 	}

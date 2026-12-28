@@ -109,7 +109,7 @@ func (l *App) loadSettings() {
 		l.settings.pluginEnable[manifest.ID] = ui.NewSignal(enabled)
 	}
 	if needSaveMainSetting {
-		l.saveMainSettings()
+		_ = l.saveMainSettings()
 	}
 	l.dispatchPluginSettings(values)
 }
@@ -197,7 +197,7 @@ func (l *App) updateShortcut() {
 		}
 	}
 	l.shortcut.Set(requested)
-	l.saveMainSettings()
+	_ = l.saveMainSettings()
 	l.setTrayMenu()
 }
 
@@ -300,7 +300,7 @@ func (l *App) generalSettings() {
 					log.Printf("set open at login: %v", err)
 					l.settings.openAtLogin.Set(mygo.App.OpenAtLogin())
 				} else {
-					l.saveMainSettings()
+					_ = l.saveMainSettings()
 				}
 				l.setTrayMenu()
 			})
@@ -334,7 +334,7 @@ func (l *App) generalSettings() {
 			return
 		}
 		mygo.Theme.SetSource(source)
-		l.saveMainSettings()
+		_ = l.saveMainSettings()
 	})
 }
 
@@ -381,7 +381,7 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 			})
 			ui.Switch(enabled, "").Style(appstyle.SettingsPluginSwitch).Label(manifest.Name).OnChange(func() {
 				l.registry.SetEnabled(manifest.ID, enabled.Peek())
-				l.saveMainSettings()
+				_ = l.saveMainSettings()
 				l.refreshSearchPlugins()
 			})
 		})

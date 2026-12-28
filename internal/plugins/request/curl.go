@@ -25,6 +25,9 @@ func isCurl(s string) bool {
 }
 
 func parseCurl(input string) (draft, bool) {
+	if !isCurl(strings.TrimSpace(input)) {
+		return draft{}, false
+	}
 	// Split escaped quotes without executing shell expressions. The launcher
 	// converts line continuations to a backslash followed by a space.
 	input = strings.ReplaceAll(input, "\\\r\n", "\\\n")

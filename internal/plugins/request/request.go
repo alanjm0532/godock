@@ -47,7 +47,7 @@ func (*Request) Manifest() plugin.Manifest {
 
 func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.Result {
 	query := strings.TrimSpace(req.Query)
-	if ctx.Err() != nil || (!strings.EqualFold(query, "curl") && !isCurl(query)) {
+	if ctx.Err() != nil || !strings.HasPrefix(strings.ToLower(query), "curl") {
 		return nil
 	}
 	return []plugin.Result{{
@@ -75,15 +75,16 @@ func (p *Request) Execute(ctx context.Context, req plugin.ExecuteRequest) error 
 	}
 	d, ok := parseCurl(query)
 	if !ok {
-		return errors.New(message("invalidCurl"))
+		p.openWindow(nil, true)
+		return nil
 	}
-	p.openWindow(&d)
+	p.openWindow(&d, false)
 	return nil
 }
 
-func (p *Request) OpenWindow() { p.openWindow(nil) }
+func (p *Request) OpenWindow() { p.openWindow(nil, false) }
 
-func (p *Request) openWindow(d *draft) {
+func (p *Request) openWindow(d *draft, invalidCurl bool) {
 	mygo.App.WhenReady(func() {
 		if p.closed {
 			return
@@ -103,10 +104,16 @@ func (p *Request) openWindow(d *draft) {
 			})
 		}
 		p.win.Update(func() {
+			if p.closed {
+				return
+			}
 			if d != nil {
 				p.addTab(*d)
 			} else if len(p.tabs.Peek()) == 0 {
 				p.newTab()
+			}
+			if invalidCurl {
+				ui.Current().Toast(message("invalidCurl"))
 			}
 		})
 		p.win.Show()

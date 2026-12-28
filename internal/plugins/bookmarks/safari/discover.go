@@ -17,3 +17,7 @@ func Discover(access *util.FileAccess) []string {
 	}
 	return []string{path}
 }
+
+func BuiltInPath() string {
+	return util.SafariBuiltInBookmarksPath()
+}

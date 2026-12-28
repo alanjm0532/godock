@@ -235,6 +235,14 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 			continue
 		}
 		items = append(items, bookmarks...)
+		if len(bookmarks) == 0 {
+			if builtInPath := safari.BuiltInPath(); builtInPath != "" {
+				builtIns, err := safari.ParseFile(builtInPath)
+				if err == nil {
+					items = append(items, builtIns...)
+				}
+			}
+		}
 	}
 	items = deduplicateByDefaultBrowser(items, defaultBrowser)
 	if len(items) > limit {

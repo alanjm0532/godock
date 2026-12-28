@@ -30,6 +30,10 @@ func collect(value any, bookmarks *[]model.Bookmark) {
 	dict, ok := value.(map[string]any)
 	if ok {
 		title, _ := dict["Title"].(string)
+		if title == "" {
+			uriDictionary, _ := dict["URIDictionary"].(map[string]any)
+			title, _ = uriDictionary["title"].(string)
+		}
 		url, _ := dict["URLString"].(string)
 		if title != "" && url != "" {
 			*bookmarks = append(*bookmarks, model.Bookmark{Browser: util.BrowserSafari, Name: title, URL: url})

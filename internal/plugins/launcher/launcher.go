@@ -10,11 +10,12 @@ import (
 	"time"
 
 	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 )
 
-const cacheTTL = 30 * time.Second
+const cacheTTL = time.Minute
 
 // Plugin searches installed applications and launches the selected one.
 type launcherPayload struct {
@@ -24,23 +25,23 @@ type launcherPayload struct {
 }
 
 type Launcher struct {
-	mu       sync.Mutex
-	apps     []mygo.InstalledApp
-	recent   []string
-	saved    []string
-	loadedAt time.Time
-	loading  chan struct{}
-	ticker   *time.Ticker
-	done     chan struct{}
-	wait     sync.WaitGroup
-	save     func()
+	mu        sync.Mutex
+	appsCache *util.RefreshCache[[]mygo.InstalledApp]
+	recent    []string
+	saved     []string
+	ticker    *time.Ticker
+	done      chan struct{}
+	wait      sync.WaitGroup
+	save      func()
 }
 
 type launcherSettings struct {
 	Recent []string `json:"recent"`
 }
 
-func New() *Launcher { return &Launcher{} }
+func New() *Launcher {
+	return &Launcher{appsCache: util.NewRefreshCache[[]mygo.InstalledApp](cacheTTL)}
+}
 
 func (p *Launcher) Manifest() plugin.Manifest {
 	return plugin.Manifest{
@@ -207,34 +208,9 @@ func toResult(app rankedApp, index int) plugin.Result {
 }
 
 func (p *Launcher) installedApps(ctx context.Context) ([]mygo.InstalledApp, error) {
-	p.mu.Lock()
-	if time.Since(p.loadedAt) < cacheTTL && p.apps != nil {
-		apps := append([]mygo.InstalledApp(nil), p.apps...)
-		p.mu.Unlock()
-		return apps, nil
+	apps, err := p.appsCache.Get(ctx, mygo.Shell.InstalledApps)
+	if err != nil {
+		return nil, err
 	}
-	if p.loading != nil {
-		done := p.loading
-		p.mu.Unlock()
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-done:
-			return p.installedApps(ctx)
-		}
-	}
-	p.loading = make(chan struct{})
-	done := p.loading
-	p.mu.Unlock()
-
-	apps, err := mygo.Shell.InstalledApps()
-	p.mu.Lock()
-	if err == nil {
-		p.apps = append([]mygo.InstalledApp(nil), apps...)
-		p.loadedAt = time.Now()
-	}
-	p.loading = nil
-	close(done)
-	p.mu.Unlock()
-	return apps, err
+	return append([]mygo.InstalledApp(nil), apps...), nil
 }

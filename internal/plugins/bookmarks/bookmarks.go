@@ -1,0 +1,244 @@
+// Package bookmarks searches bookmarks stored by desktop browsers.
+package bookmarks
+
+import (
+	"context"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/alanjm0532/godock/internal/plugins/bookmarks/chromium"
+	bookmarksLocales "github.com/alanjm0532/godock/internal/plugins/bookmarks/locales"
+	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
+	"github.com/alanjm0532/godock/internal/plugins/bookmarks/safari"
+	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
+	"github.com/alanjm0532/godock/pkg/plugin"
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+)
+
+const (
+	pluginID             = "bookmarks"
+	defaultBookmarkLimit = 1000
+	maxBookmarkLimit     = 1000
+	bookmarkCacheTTL     = time.Minute
+)
+
+//go:embed assets/browser.png
+var browserIcon []byte
+
+type settings struct {
+	Limit int `json:"limit"`
+}
+
+type bookmarkSnapshot struct {
+	items []model.Bookmark
+	cache *util.PrefixMatchCache
+}
+
+type bookmarkPayload struct {
+	URL string
+}
+
+type Bookmarks struct {
+	mu          sync.RWMutex
+	limit       int
+	limitSignal *ui.Signal[string]
+	cache       *util.RefreshCache[bookmarkSnapshot]
+}
+
+func New() *Bookmarks {
+	return &Bookmarks{
+		limit:       defaultBookmarkLimit,
+		limitSignal: ui.NewSignal(strconv.Itoa(defaultBookmarkLimit)),
+		cache:       util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL),
+	}
+}
+
+func (p *Bookmarks) Manifest() plugin.Manifest {
+	return plugin.Manifest{
+		ID:                pluginID,
+		Name:              bookmarksLocales.Message("name"),
+		Version:           "1.0.0",
+		Description:       bookmarksLocales.Message("description"),
+		Priority:          125,
+		SettingsPriority:  475,
+		SearchEmptyQuery:  false,
+		DisabledByDefault: true,
+	}
+}
+
+func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+	if request.Query == "" {
+		return nil
+	}
+	snapshot, err := p.cache.Get(ctx, p.load)
+	if err != nil {
+		return nil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil
+	}
+	matches := snapshot.cache.Match(request.Query)
+	sort.SliceStable(matches, func(i, j int) bool { return matches[i].Score < matches[j].Score })
+	if request.Limit > 0 && len(matches) > request.Limit {
+		matches = matches[:request.Limit]
+	}
+	results := make([]plugin.Result, 0, len(matches))
+	for index, match := range matches {
+		item := snapshot.items[match.ItemIndex]
+		results = append(results, plugin.Result{
+			ID:        item.URL,
+			UniqueKey: item.Browser + ":" + item.URL,
+			PluginID:  pluginID,
+			Display: plugin.Display{
+				Mode:     plugin.DisplayModeTwoLine,
+				Title:    item.Name,
+				Subtitle: item.URL,
+				Icon:     plugin.DataIcon(browserIcon),
+			},
+			Index:      index,
+			Executable: true,
+			Payload:    bookmarkPayload{URL: item.URL},
+		})
+	}
+	return results
+}
+
+func (p *Bookmarks) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	payload, ok := plugin.PayloadAs[bookmarkPayload](request.Result)
+	if !ok || payload.URL == "" {
+		return fmt.Errorf("bookmark result has invalid URL")
+	}
+	return mygo.Shell.OpenExternal(payload.URL)
+}
+
+func (p *Bookmarks) LoadSettings(raw json.RawMessage) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	var value settings
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return err
+	}
+	limit := normalizeLimit(value.Limit)
+	p.mu.Lock()
+	p.limit = limit
+	p.mu.Unlock()
+	p.limitSignal.Set(strconv.Itoa(limit))
+	p.cache.Invalidate()
+	return nil
+}
+
+func (p *Bookmarks) SettingsData() (any, error) {
+	p.mu.RLock()
+	limit := p.limit
+	p.mu.RUnlock()
+	return settings{Limit: limit}, nil
+}
+
+func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
+	ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+			ui.Text(bookmarksLocales.Message("limit")).Style(appstyle.SettingsLabel)
+			ui.Text(bookmarksLocales.Message("limitDescription")).Style(appstyle.SettingsDescription)
+		})
+		ui.TextInput(p.limitSignal).
+			Placeholder(bookmarksLocales.Message("limitPlaceholder")).
+			Label(bookmarksLocales.Message("limit")).
+			OnChange(func() {
+				value, err := strconv.Atoi(strings.TrimSpace(p.limitSignal.Peek()))
+				if err != nil {
+					return
+				}
+				value = normalizeLimit(value)
+				p.limitSignal.Set(strconv.Itoa(value))
+				p.mu.Lock()
+				changed := p.limit != value
+				p.limit = value
+				p.mu.Unlock()
+				if !changed {
+					return
+				}
+				p.cache.Invalidate()
+				if ctx.Save != nil {
+					ctx.Save()
+				}
+				if ctx.Refresh != nil {
+					ctx.Refresh()
+				}
+			}).Style(appstyle.SettingsSelect)
+	})
+}
+
+func (p *Bookmarks) load() (bookmarkSnapshot, error) {
+	p.mu.RLock()
+	limit := p.limit
+	p.mu.RUnlock()
+	items := make([]model.Bookmark, 0, limit)
+	seen := make(map[string]struct{}, limit)
+	for _, source := range chromium.Discover() {
+		bookmarks, err := chromium.ParseFile(source)
+		if err != nil {
+			continue
+		}
+		for _, item := range bookmarks {
+			if addBookmark(&items, seen, item, limit) {
+				break
+			}
+		}
+		if len(items) >= limit {
+			break
+		}
+	}
+	if len(items) < limit {
+		for _, path := range safari.Discover() {
+			bookmarks, err := safari.ParseFile(path)
+			if err != nil {
+				continue
+			}
+			for _, item := range bookmarks {
+				if addBookmark(&items, seen, item, limit) {
+					break
+				}
+			}
+			if len(items) >= limit {
+				break
+			}
+		}
+	}
+	keywords := make([][]string, len(items))
+	for index, item := range items {
+		keywords[index] = []string{item.Name, item.URL}
+	}
+	return bookmarkSnapshot{items: items, cache: util.NewPrefixMatchCache(keywords)}, nil
+}
+
+func addBookmark(items *[]model.Bookmark, seen map[string]struct{}, item model.Bookmark, limit int) bool {
+	key := item.Name + "\x00" + item.URL
+	if _, exists := seen[key]; exists {
+		return false
+	}
+	seen[key] = struct{}{}
+	*items = append(*items, item)
+	return len(*items) >= limit
+}
+
+func normalizeLimit(value int) int {
+	if value < 1 {
+		return defaultBookmarkLimit
+	}
+	if value > maxBookmarkLimit {
+		return maxBookmarkLimit
+	}
+	return value
+}

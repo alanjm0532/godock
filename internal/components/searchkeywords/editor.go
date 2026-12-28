@@ -13,8 +13,8 @@ func Editor(name string, load func() []string, save func([]string) error) {
 	open := ui.NewSignal(false)
 	draft := ui.NewSignal("")
 	label := locales.Catalog.Say("pluginSearchKeywords", nil)
-	ui.Button("").Style(appstyle.SettingsIconButton).Label(label).Tooltip(label).Children(func() {
-		ui.Icon(appstyle.SettingsIcon).Style(appstyle.SettingsActionIcon)
+	ui.Button("").Style(appstyle.SettingsKeywordButton).Label(label).Tooltip(label).Children(func() {
+		ui.Icon(appstyle.SettingsIcon).Style(appstyle.SettingsGearIcon)
 	}).OnClick(func() {
 		var text strings.Builder
 		for i, word := range load() {

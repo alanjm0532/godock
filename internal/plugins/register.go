@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/alanjm0532/godock/internal/app"
+	bookmarksplugin "github.com/alanjm0532/godock/internal/plugins/bookmarks"
 	browserplugin "github.com/alanjm0532/godock/internal/plugins/browser"
 	calculatorplugin "github.com/alanjm0532/godock/internal/plugins/calculator"
 	diffplugin "github.com/alanjm0532/godock/internal/plugins/diff"
@@ -16,6 +17,7 @@ import (
 )
 
 var builtinPluginFactories = []func() plugin.Plugin{
+	func() plugin.Plugin { return bookmarksplugin.New() },
 	func() plugin.Plugin { return diffplugin.New() },
 	func() plugin.Plugin { return browserplugin.New() },
 	func() plugin.Plugin { return calculatorplugin.New() },

@@ -101,7 +101,7 @@ func (l *App) loadSettings() {
 		manifest := p.Manifest()
 		enabled, ok := mainSetting.PluginEnable[manifest.ID]
 		if !ok {
-			enabled = true
+			enabled = !manifest.DisabledByDefault
 			mainSetting.PluginEnable[manifest.ID] = enabled
 			needSaveMainSetting = true
 		}

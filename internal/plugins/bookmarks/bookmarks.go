@@ -229,17 +229,19 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 		}
 		items = append(items, bookmarks...)
 	}
-	for _, path := range safari.Discover(access) {
-		bookmarks, err := safari.ParseFile(path)
-		if err != nil {
-			continue
-		}
-		items = append(items, bookmarks...)
-		if len(bookmarks) == 0 {
-			if builtInPath := safari.BuiltInPath(); builtInPath != "" {
-				builtIns, err := safari.ParseFile(builtInPath)
-				if err == nil {
-					items = append(items, builtIns...)
+	if util.IsDarwin() {
+		for _, path := range safari.Discover(access) {
+			bookmarks, err := safari.ParseFile(path)
+			if err != nil {
+				continue
+			}
+			items = append(items, bookmarks...)
+			if len(bookmarks) == 0 {
+				if builtInPath := safari.BuiltInPath(); builtInPath != "" {
+					builtIns, err := safari.ParseFile(builtInPath)
+					if err == nil {
+						items = append(items, builtIns...)
+					}
 				}
 			}
 		}

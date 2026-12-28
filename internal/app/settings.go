@@ -377,7 +377,7 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel).Tooltip(manifest.Description).Focusable()
 				if opener, ok := p.(pluginapi.WindowOpener); ok {
 					ui.Button("").Children(func() {
-						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsActionIcon)
+						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsOpenWindowIcon)
 					}).Style(appstyle.SettingsIconButton).Label(manifest.Name).OnClick(opener.OpenWindow)
 				}
 			})

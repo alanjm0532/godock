@@ -1,4 +1,6 @@
-package app
+//go:build darwin
+
+package access
 
 import (
 	"errors"
@@ -6,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/plugins/bookmarks/platform"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
@@ -13,14 +16,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func (l *App) initializePermissions() {
+type Permissions struct {
+	blocked *ui.Signal[string]
+}
+
+func (p *Permissions) Initialize(window *mygo.Window, refreshSearch, showStartupPermission func()) {
 	// Keep searches away from protected files until the first check completes.
-	pending := []string{util.SafariBookmarksPath()}
-	for _, root := range util.ChromiumRoots() {
+	pending := []string{platform.SafariBookmarksPath()}
+	for _, root := range platform.ChromiumRoots() {
 		pending = append(pending, root.Path)
 	}
 	util.SetDeniedPaths(pending)
-	l.fileAccess = ui.NewSignal(fileAccessStatus{})
+	p.blocked = ui.NewSignal("")
+	checked := false
 	checking := false
 	check := func() {
 		if checking {
@@ -29,35 +37,36 @@ func (l *App) initializePermissions() {
 		checking = true
 		go func() {
 			denied, names := checkFileAccess()
-			l.panel.Update(func() {
+			window.Update(func() {
 				checking = false
-				firstCheck := !l.fileAccess.Peek().checked
-				l.fileAccess.Set(fileAccessStatus{checked: true, blocked: names})
+				firstCheck := !checked
+				checked = true
+				p.blocked.Set(names)
 				if util.SetDeniedPaths(denied) {
-					l.coordinator.Search(l.query.Peek())
+					refreshSearch()
 				}
 				// A login launch stays in the background until settings are opened.
-				if firstCheck && names != "" && !mygo.App.WasOpenedAtLogin() && l.needsFileAccess() {
-					l.OpenSettings()
+				if firstCheck && names != "" && !mygo.App.WasOpenedAtLogin() {
+					showStartupPermission()
 				}
 			})
 		}()
 	}
 	check()
 	mygo.App.OnDidBecomeActive(func() {
-		if l.fileAccess.Peek().blocked != "" {
+		if p.blocked.Peek() != "" {
 			check()
 		}
 	})
 }
 
-func (l *App) permissionSettings() {
-	ui.Show(func() bool { return l.fileAccess.Get().blocked != "" }, func() {
+func (p *Permissions) Settings() {
+	ui.Show(func() bool { return p.blocked.Get() != "" }, func() {
 		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(locales.Catalog.Say("fileAccess", nil)).Style(appstyle.SettingsLabel)
 				ui.Text(func() string {
-					return locales.Catalog.Say("fileAccessDenied", nil) + " · " + l.fileAccess.Get().blocked
+					return locales.Catalog.Say("fileAccessDenied", nil) + " · " + p.blocked.Get()
 				}).Style(appstyle.SettingsDescription)
 			})
 			ui.Button(locales.Catalog.Say("openFullDiskAccess", nil)).Style(appstyle.SettingsActionButton).OnClick(openFileAccessSettings)
@@ -65,26 +74,11 @@ func (l *App) permissionSettings() {
 	})
 }
 
-func (l *App) needsFileAccess() bool {
-	for _, p := range l.registry.EnabledPlugins() {
-		if p.Manifest().RequiresFileAccess {
-			return true
-		}
-	}
-	return false
-}
-
-func (l *App) permissionDialog() {
+func (p *Permissions) Dialog(needsFileAccess func() bool) {
 	open := ui.NewSignal(false)
 	// Dismissing the dialog keeps it closed until the need for access changes.
 	ui.Watch(func() bool {
-		for _, p := range l.registry.Plugins() {
-			manifest := p.Manifest()
-			if manifest.RequiresFileAccess && l.settings.pluginEnable[manifest.ID].Get() {
-				return l.fileAccess.Get().blocked != ""
-			}
-		}
-		return false
+		return needsFileAccess() && p.blocked.Get() != ""
 	}, func(required, _ bool) {
 		open.Set(required)
 	})
@@ -93,7 +87,7 @@ func (l *App) permissionDialog() {
 		panel.Label(title)
 		ui.Text(title).Style(appstyle.SettingsPermissionTitle)
 		ui.Text(func() string {
-			return locales.Catalog.Say("fileAccessAffected", nil) + " " + l.fileAccess.Get().blocked
+			return locales.Catalog.Say("fileAccessAffected", nil) + " " + p.blocked.Get()
 		}).Style(appstyle.SettingsLabel)
 		ui.Text(locales.Catalog.Say("fileAccessInstructions", nil)).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsPermissionActions).Children(func() {
@@ -116,12 +110,12 @@ func openFileAccessSettings() {
 func checkFileAccess() ([]string, string) {
 	var denied []string
 	var names []string
-	safariPath := util.SafariBookmarksPath()
+	safariPath := platform.SafariBookmarksPath()
 	if accessDenied(safariPath) {
 		denied = append(denied, safariPath)
 		names = append(names, "Safari")
 	}
-	for _, root := range util.ChromiumRoots() {
+	for _, root := range platform.ChromiumRoots() {
 		restricted := deniedBookmarkPaths(root)
 		denied = append(denied, restricted...)
 		if len(restricted) == 0 {
@@ -137,7 +131,7 @@ func checkFileAccess() ([]string, string) {
 	return denied, strings.Join(names, ", ")
 }
 
-func deniedBookmarkPaths(root util.BrowserRoot) []string {
+func deniedBookmarkPaths(root platform.BrowserRoot) []string {
 	// Glob skips directories it cannot list.
 	_, err := os.ReadDir(root.Path)
 	if permissionDenied(err) {

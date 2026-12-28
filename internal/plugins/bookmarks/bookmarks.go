@@ -241,8 +241,8 @@ func (p *Bookmarks) load(access *util.FileAccess) (bookmarkSnapshot, error) {
 			items = append(items, bookmarks...)
 			if len(bookmarks) == 0 {
 				if builtInPath := safari.BuiltInPath(); builtInPath != "" {
-					builtIns, err := safari.ParseFile(builtInPath)
-					if err == nil {
+					builtIns, builtInErr := safari.ParseFile(builtInPath)
+					if builtInErr == nil {
 						items = append(items, builtIns...)
 					}
 				}

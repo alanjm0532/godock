@@ -1,6 +1,6 @@
 //go:build !darwin && !windows
 
-package launcher
+package platform
 
 import (
 	"strings"
@@ -8,6 +8,6 @@ import (
 	"github.com/egoist/mygo"
 )
 
-func where(app mygo.InstalledApp) string {
+func Location(app mygo.InstalledApp) string {
 	return strings.TrimSuffix(app.ID, ".desktop")
 }

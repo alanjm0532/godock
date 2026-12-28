@@ -5,6 +5,7 @@ import (
 	"log"
 	"slices"
 
+	"github.com/alanjm0532/godock/internal/app/access"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -13,11 +14,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
-
-type fileAccessStatus struct {
-	checked bool
-	blocked string
-}
 
 // App is the search host window. Individual capabilities are supplied
 // by plugins registered during construction.
@@ -31,7 +27,7 @@ type App struct {
 	settings    *settingsState
 	store       *storage.Store
 	settingsWin *mygo.Window
-	fileAccess  *ui.Signal[fileAccessStatus]
+	permissions access.Permissions
 	searchOpen  *ui.Signal[bool]
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
@@ -117,7 +113,16 @@ func (l *App) Ready() {
 		DisableResize:   true,
 		Content:         appstyle.View(l.view),
 	})
-	l.initializePermissions()
+	l.permissions.Initialize(l.panel, func() {
+		l.coordinator.Search(l.query.Peek())
+	}, func() {
+		for _, p := range l.registry.EnabledPlugins() {
+			if p.Manifest().RequiresFileAccess {
+				l.OpenSettings()
+				return
+			}
+		}
+	})
 	l.panel.OnClose(func(e *mygo.CloseEvent) {
 		if e.Quitting {
 			return

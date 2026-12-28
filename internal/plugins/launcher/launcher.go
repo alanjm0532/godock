@@ -11,6 +11,7 @@ import (
 
 	"github.com/alanjm0532/godock/internal/constants"
 	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
+	"github.com/alanjm0532/godock/internal/plugins/launcher/platform"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
@@ -194,7 +195,7 @@ func toResult(app rankedApp, index int) plugin.Result {
 		PluginID:  constants.LauncherPluginID,
 		Display: plugin.Display{
 			Title:    app.app.Name,
-			Subtitle: where(app.app),
+			Subtitle: platform.Location(app.app),
 			Icon:     plugin.SystemIcon(app.app.Path),
 		},
 		Index:      index,

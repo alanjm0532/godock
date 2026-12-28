@@ -1,6 +1,6 @@
 //go:build darwin
 
-package launcher
+package platform
 
 import (
 	"os"
@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo"
 )
 
-func where(app mygo.InstalledApp) string {
+func Location(app mygo.InstalledApp) string {
 	dir := filepath.Dir(app.Path)
 	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(dir, home) {
 		return "~" + dir[len(home):]

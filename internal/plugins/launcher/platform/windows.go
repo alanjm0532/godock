@@ -1,6 +1,6 @@
 //go:build windows
 
-package launcher
+package platform
 
 import (
 	"strings"
@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo"
 )
 
-func where(app mygo.InstalledApp) string {
+func Location(app mygo.InstalledApp) string {
 	if i := strings.LastIndex(app.ID, `\`); i >= 0 {
 		return app.ID[i+1:]
 	}

@@ -247,7 +247,15 @@ func (l *App) settingsView() {
 			})
 		})
 	})
-	l.permissionDialog()
+	l.permissions.Dialog(func() bool {
+		for _, p := range l.registry.Plugins() {
+			manifest := p.Manifest()
+			if manifest.RequiresFileAccess && l.settings.pluginEnable[manifest.ID].Get() {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 func (l *App) generalSettings() {
@@ -325,7 +333,7 @@ func (l *App) generalSettings() {
 			})
 			ui.Button(locales.CheckForUpdates()).Style(appstyle.SettingsButton).OnClick(updater.CheckForUpdates)
 		})
-		l.permissionSettings()
+		l.permissions.Settings()
 	})
 	ui.Watch(l.settings.language.Get, func(value, _ string) {
 		if value == mygo.App.ChosenLocale() {

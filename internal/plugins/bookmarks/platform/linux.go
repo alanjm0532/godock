@@ -20,3 +20,5 @@ func ChromiumRoots() []BrowserRoot {
 }
 
 func SafariBookmarksPath() string { return "" }
+
+func SafariBuiltInBookmarksPath() string { return "" }

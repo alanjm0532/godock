@@ -73,7 +73,6 @@ type Bookmarks struct {
 	limit       int
 	limitSignal *ui.Signal[string]
 	cache       *util.RefreshCache[bookmarkSnapshot]
-	access      *util.FileAccess
 }
 
 func New() *Bookmarks {
@@ -98,21 +97,15 @@ func (p *Bookmarks) Manifest() plugin.Manifest {
 }
 
 func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	if request.Query == "" {
+	if request.Query == "" || !util.CurrentFileAccess() {
 		return nil
 	}
-	p.mu.Lock()
-	access := util.CurrentFileAccess()
-	// A permission change must drop cached results from inaccessible browsers immediately.
-	if p.access != access {
-		p.access = access
-		p.cache = util.NewRefreshCache[bookmarkSnapshot](bookmarkCacheTTL)
-	}
+	p.mu.RLock()
 	cache := p.cache
 	limit := p.limit
-	p.mu.Unlock()
+	p.mu.RUnlock()
 	snapshot, err := cache.Get(ctx, func() (bookmarkSnapshot, error) {
-		return loadBookmarks(access, limit)
+		return loadBookmarks(limit)
 	})
 	if err != nil {
 		return nil
@@ -267,17 +260,17 @@ func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func loadBookmarks(access *util.FileAccess, limit int) (bookmarkSnapshot, error) {
+func loadBookmarks(limit int) (bookmarkSnapshot, error) {
 	items := make([]model.Bookmark, 0)
 	defaultBrowser := util.DefaultBrowser
-	for _, source := range chromium.Discover(access) {
+	for _, source := range chromium.Discover() {
 		bookmarks, err := chromium.ParseFile(source)
 		if err != nil {
 			continue
 		}
 		items = append(items, bookmarks...)
 	}
-	items = append(items, safari.Load(access)...)
+	items = append(items, safari.Load()...)
 	items = deduplicateByDefaultBrowser(items, defaultBrowser)
 	if len(items) > limit {
 		items = items[:limit]

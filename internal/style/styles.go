@@ -86,7 +86,6 @@ var (
 	SettingsPluginLabelRow    = s.Of(s.Grow(1), s.MinWidth(0), s.Gap(5))
 	SettingsPluginLabel       = s.Of(SettingsLabel, s.SingleLine(true))
 	SettingsPluginSwitch      = s.Of(s.NoShrink(true))
-	SettingsPluginStatus      = s.Of(SettingsDescription, s.Padding(0, 10, 6))
 	SettingsPluginOptions     = s.Of(s.Gap(10), s.Padding(4, 14, 14))
 	SettingsEngineRow         = s.Of(s.Gap(6), s.Padding(8, 0))
 	SettingsEngineName        = s.Of(settingsControlBackground, s.Grow(1), s.MinWidth(120))

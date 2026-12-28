@@ -338,6 +338,70 @@ func (msgs Messages) LanguageChinese() string {
 	return Catalog.Format(msgs.locale, "languageChinese", nil)
 }
 
+// Appearance says "Appearance"
+// in the language the app shows.
+//
+// Label for the application appearance setting.
+func Appearance() string {
+	return Catalog.Say("appearance", nil)
+}
+
+// Appearance says "Appearance"
+// in the language of msgs.
+//
+// Label for the application appearance setting.
+func (msgs Messages) Appearance() string {
+	return Catalog.Format(msgs.locale, "appearance", nil)
+}
+
+// AppearanceSystem says "Follow System"
+// in the language the app shows.
+//
+// Option to follow the system appearance.
+func AppearanceSystem() string {
+	return Catalog.Say("appearanceSystem", nil)
+}
+
+// AppearanceSystem says "Follow System"
+// in the language of msgs.
+//
+// Option to follow the system appearance.
+func (msgs Messages) AppearanceSystem() string {
+	return Catalog.Format(msgs.locale, "appearanceSystem", nil)
+}
+
+// AppearanceLight says "Light"
+// in the language the app shows.
+//
+// Option to use the light appearance.
+func AppearanceLight() string {
+	return Catalog.Say("appearanceLight", nil)
+}
+
+// AppearanceLight says "Light"
+// in the language of msgs.
+//
+// Option to use the light appearance.
+func (msgs Messages) AppearanceLight() string {
+	return Catalog.Format(msgs.locale, "appearanceLight", nil)
+}
+
+// AppearanceDark says "Dark"
+// in the language the app shows.
+//
+// Option to use the dark appearance.
+func AppearanceDark() string {
+	return Catalog.Say("appearanceDark", nil)
+}
+
+// AppearanceDark says "Dark"
+// in the language of msgs.
+//
+// Option to use the dark appearance.
+func (msgs Messages) AppearanceDark() string {
+	return Catalog.Format(msgs.locale, "appearanceDark", nil)
+}
+
 // OpenAtLoginDescription says "Start GoDock automatically when you sign in."
 // in the language the app shows.
 //
@@ -448,6 +512,114 @@ func PluginsDescription() string {
 // Description shown on the plugin settings page.
 func (msgs Messages) PluginsDescription() string {
 	return Catalog.Format(msgs.locale, "pluginsDescription", nil)
+}
+
+// SearchKeywords says "Search Keywords"
+// in the language the app shows.
+func SearchKeywords() string {
+	return Catalog.Say("searchKeywords", nil)
+}
+
+// SearchKeywords says "Search Keywords"
+// in the language of msgs.
+func (msgs Messages) SearchKeywords() string {
+	return Catalog.Format(msgs.locale, "searchKeywords", nil)
+}
+
+// DefaultSearchKeywords says "Default keywords"
+// in the language the app shows.
+func DefaultSearchKeywords() string {
+	return Catalog.Say("defaultSearchKeywords", nil)
+}
+
+// DefaultSearchKeywords says "Default keywords"
+// in the language of msgs.
+func (msgs Messages) DefaultSearchKeywords() string {
+	return Catalog.Format(msgs.locale, "defaultSearchKeywords", nil)
+}
+
+// PluginSearchKeywords says "Custom keywords"
+// in the language the app shows.
+func PluginSearchKeywords() string {
+	return Catalog.Say("pluginSearchKeywords", nil)
+}
+
+// PluginSearchKeywords says "Custom keywords"
+// in the language of msgs.
+func (msgs Messages) PluginSearchKeywords() string {
+	return Catalog.Format(msgs.locale, "pluginSearchKeywords", nil)
+}
+
+// NoCustomSearchKeywords says "No custom keywords"
+// in the language the app shows.
+func NoCustomSearchKeywords() string {
+	return Catalog.Say("noCustomSearchKeywords", nil)
+}
+
+// NoCustomSearchKeywords says "No custom keywords"
+// in the language of msgs.
+func (msgs Messages) NoCustomSearchKeywords() string {
+	return Catalog.Format(msgs.locale, "noCustomSearchKeywords", nil)
+}
+
+// SearchKeywordInput says "Enter a keyword"
+// in the language the app shows.
+func SearchKeywordInput() string {
+	return Catalog.Say("searchKeywordInput", nil)
+}
+
+// SearchKeywordInput says "Enter a keyword"
+// in the language of msgs.
+func (msgs Messages) SearchKeywordInput() string {
+	return Catalog.Format(msgs.locale, "searchKeywordInput", nil)
+}
+
+// AddSearchKeyword says "Add"
+// in the language the app shows.
+func AddSearchKeyword() string {
+	return Catalog.Say("addSearchKeyword", nil)
+}
+
+// AddSearchKeyword says "Add"
+// in the language of msgs.
+func (msgs Messages) AddSearchKeyword() string {
+	return Catalog.Format(msgs.locale, "addSearchKeyword", nil)
+}
+
+// RemoveSearchKeyword says "Remove keyword"
+// in the language the app shows.
+func RemoveSearchKeyword() string {
+	return Catalog.Say("removeSearchKeyword", nil)
+}
+
+// RemoveSearchKeyword says "Remove keyword"
+// in the language of msgs.
+func (msgs Messages) RemoveSearchKeyword() string {
+	return Catalog.Format(msgs.locale, "removeSearchKeyword", nil)
+}
+
+// DuplicateSearchKeyword says "This keyword already exists"
+// in the language the app shows.
+func DuplicateSearchKeyword() string {
+	return Catalog.Say("duplicateSearchKeyword", nil)
+}
+
+// DuplicateSearchKeyword says "This keyword already exists"
+// in the language of msgs.
+func (msgs Messages) DuplicateSearchKeyword() string {
+	return Catalog.Format(msgs.locale, "duplicateSearchKeyword", nil)
+}
+
+// PluginSearchKeywordsSaveFailed says "Could not save search keywords"
+// in the language the app shows.
+func PluginSearchKeywordsSaveFailed() string {
+	return Catalog.Say("pluginSearchKeywordsSaveFailed", nil)
+}
+
+// PluginSearchKeywordsSaveFailed says "Could not save search keywords"
+// in the language of msgs.
+func (msgs Messages) PluginSearchKeywordsSaveFailed() string {
+	return Catalog.Format(msgs.locale, "pluginSearchKeywordsSaveFailed", nil)
 }
 
 // PluginVersion says "Version {version}"

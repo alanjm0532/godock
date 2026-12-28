@@ -12,6 +12,7 @@ import (
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
 	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
@@ -200,7 +201,7 @@ func (l *App) updateShortcut() {
 	l.setTrayMenu()
 }
 
-// OpenSettings shows the settings window opened from the tray menu.
+// OpenSettings shows the settings window.
 func (l *App) OpenSettings() {
 	if l.settingsWin == nil {
 		l.settingsWin = mygo.NewWindow(mygo.WindowOptions{
@@ -247,15 +248,7 @@ func (l *App) settingsView() {
 			})
 		})
 	})
-	l.permissions.Dialog(func() bool {
-		for _, p := range l.registry.Plugins() {
-			manifest := p.Manifest()
-			if manifest.RequiresFileAccess && l.settings.pluginEnable[manifest.ID].Get() {
-				return true
-			}
-		}
-		return false
-	})
+	l.permissions.Dialog()
 }
 
 func (l *App) generalSettings() {
@@ -333,7 +326,15 @@ func (l *App) generalSettings() {
 			})
 			ui.Button(locales.CheckForUpdates()).Style(appstyle.SettingsButton).OnClick(updater.CheckForUpdates)
 		})
-		l.permissions.Settings()
+		l.permissions.Settings(func() bool {
+			for _, p := range l.registry.Plugins() {
+				manifest := p.Manifest()
+				if manifest.RequiresFileAccess && l.settings.pluginEnable[manifest.ID].Get() {
+					return true
+				}
+			}
+			return false
+		})
 	})
 	ui.Watch(l.settings.language.Get, func(value, _ string) {
 		if value == mygo.App.ChosenLocale() {
@@ -392,7 +393,13 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 				}
 			})
 			ui.Switch(enabled, "").Style(appstyle.SettingsPluginSwitch).Label(manifest.Name).OnChange(func() {
-				l.registry.SetEnabled(manifest.ID, enabled.Peek())
+				requested := enabled.Peek()
+				if requested && manifest.RequiresFileAccess && !util.CurrentFileAccess() {
+					enabled.Set(false)
+					l.permissions.ShowDialog()
+					return
+				}
+				l.registry.SetEnabled(manifest.ID, requested)
 				_ = l.saveMainSettings()
 				l.refreshSearchPlugins()
 			})
@@ -416,7 +423,17 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 }
 
 func (l *App) refreshSearchPlugins() {
-	l.coordinator.SetPlugins(l.registry.EnabledPlugins(), l.settings.pluginKeywords)
+	l.coordinator.SetPlugins(l.searchPlugins(), l.settings.pluginKeywords)
+}
+
+func (l *App) searchPlugins() []pluginapi.Plugin {
+	plugins := l.registry.EnabledPlugins()
+	if util.CurrentFileAccess() {
+		return plugins
+	}
+	return slices.DeleteFunc(plugins, func(p pluginapi.Plugin) bool {
+		return p.Manifest().RequiresFileAccess
+	})
 }
 
 func (l *App) setPluginKeywords(id string, words []string) error {

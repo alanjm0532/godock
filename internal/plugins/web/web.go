@@ -20,7 +20,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alanjm0532/godock/internal/components/searchkeywords"
 	"github.com/alanjm0532/godock/internal/constants"
 	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -317,11 +316,6 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 				p.update(item.ID, name, ctx)
 			})
 			ui.Row().Style(pluginActionGroup).Children(func() {
-				searchkeywords.Editor(item.Name, func() []string {
-					return item.SearchKeywords
-				}, func(words []string) error {
-					return p.setKeywords(item.ID, words, ctx)
-				})
 				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
 					ui.Icon(openPluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
@@ -342,7 +336,28 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *WebPlugins) setKeywords(id string, words []string, ctx plugin.SettingsContext) error {
+func (p *WebPlugins) KeywordSettingsEntries() []plugin.KeywordSettingsEntry {
+	items := p.signal.Get()
+	entries := make([]plugin.KeywordSettingsEntry, 0, len(items))
+	for _, item := range items {
+		entries = append(entries, plugin.KeywordSettingsEntry{
+			ID:   item.ID,
+			Name: item.Name,
+			LoadKeywords: func() []string {
+				p.mu.RLock()
+				defer p.mu.RUnlock()
+				current, _ := p.pluginByID(item.ID)
+				return current.SearchKeywords
+			},
+			SaveKeywords: func(words []string) error {
+				return p.setKeywords(item.ID, words)
+			},
+		})
+	}
+	return entries
+}
+
+func (p *WebPlugins) setKeywords(id string, words []string) error {
 	p.mu.Lock()
 	index := slices.IndexFunc(p.plugins, func(item webPlugin) bool { return item.ID == id })
 	if index < 0 {
@@ -360,7 +375,6 @@ func (p *WebPlugins) setKeywords(id string, words []string, ctx plugin.SettingsC
 	p.index = buildSearchIndex(items)
 	p.mu.Unlock()
 	p.signal.Set(items)
-	ctx.Refresh()
 	return nil
 }
 

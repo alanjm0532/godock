@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/alanjm0532/godock/internal/components/searchkeywords"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -231,14 +230,18 @@ func (l *App) settingsView() {
 			ui.Sidebar(l.settings.selected, func() {
 				ui.SidebarItem("general", appstyle.GeneralIcon, locales.GeneralSettings())
 				ui.SidebarItem("plugins", appstyle.PluginsIcon, locales.Plugins())
+				ui.SidebarItem("keywords", appstyle.SearchIcon, locales.Catalog.Say("searchKeywords", nil))
 			}).Label(locales.Settings()).Style(appstyle.SettingsSidebarList)
 		})
 		ui.Divider()
 		ui.Column().Style(appstyle.SettingsContent).Children(func() {
 			ui.Dynamic(func() {
-				if l.settings.selected.Get() == "plugins" {
+				switch l.settings.selected.Get() {
+				case "plugins":
 					l.pluginsSettings()
-				} else {
+				case "keywords":
+					l.keywordSettings()
+				default:
 					l.generalSettings()
 				}
 			})
@@ -338,15 +341,19 @@ func (l *App) generalSettings() {
 	})
 }
 
+func (l *App) settingsPlugins() []pluginapi.Plugin {
+	plugins := l.registry.Plugins()
+	slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
+		return cmp.Compare(b.Manifest().SettingsPriority, a.Manifest().SettingsPriority)
+	})
+	return plugins
+}
+
 func (l *App) pluginsSettings() {
 	ui.Text(locales.Plugins()).Style(appstyle.SettingsTitle)
 	ui.Column().Children(func() {
-		plugins := l.registry.Plugins()
-		slices.SortStableFunc(plugins, func(a, b pluginapi.Plugin) int {
-			return cmp.Compare(b.Manifest().SettingsPriority, a.Manifest().SettingsPriority)
-		})
 		previousConfigurable := false
-		for i, p := range plugins {
+		for i, p := range l.settingsPlugins() {
 			view, configurable := p.(pluginapi.SettingsView)
 			if i > 0 && (previousConfigurable || configurable) {
 				ui.Divider()
@@ -368,11 +375,6 @@ func (l *App) pluginSettingRow(p pluginapi.Plugin, view pluginapi.SettingsView) 
 		ui.Row().Style(rowStyle).Children(func() {
 			ui.Row().Style(appstyle.SettingsPluginLabelRow).Children(func() {
 				ui.Text(manifest.Name).Style(appstyle.SettingsPluginLabel).Tooltip(manifest.Description).Focusable()
-				searchkeywords.Editor(manifest.Name, func() []string {
-					return l.settings.pluginKeywords[manifest.ID]
-				}, func(words []string) error {
-					return l.setPluginKeywords(manifest.ID, words)
-				})
 				if opener, ok := p.(pluginapi.WindowOpener); ok {
 					ui.Button("").Children(func() {
 						ui.Icon(appstyle.OpenWindowIcon).Style(appstyle.SettingsActionIcon)

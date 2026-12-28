@@ -45,6 +45,10 @@ func NewCoordinator(plugins []plugin.Plugin, keywords map[string][]string, publi
 	return &Coordinator{index: buildPluginSearchIndex(plugins, keywords), publish: publish}
 }
 
+func manifestKeywords(manifest plugin.Manifest) []string {
+	return append([]string{manifest.Name}, manifest.SearchKeywords...)
+}
+
 func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][]string) pluginSearchIndex {
 	index := pluginSearchIndex{plugins: make([]pluginInfo, 0, len(plugins))}
 	keywords := make([][]string, 0, len(plugins))
@@ -55,8 +59,10 @@ func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][
 		}
 		manifest := p.Manifest()
 		index.plugins = append(index.plugins, pluginInfo{plugin: p, manifest: manifest})
-		words := append([]string{manifest.Name}, manifest.SearchKeywords...)
-		words = append(words, customKeywords[manifest.ID]...)
+		words := manifestKeywords(manifest)
+		if _, opensWindow := p.(plugin.WindowOpener); opensWindow {
+			words = append(words, customKeywords[manifest.ID]...)
+		}
 		keywords = append(keywords, util.NormalizeSearchKeywords(words))
 		prefixes = append(prefixes, util.NormalizeSearchKeywords(manifest.SearchPrefixes))
 	}

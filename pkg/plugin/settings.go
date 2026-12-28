@@ -40,3 +40,14 @@ type SettingsTimer interface {
 	StartSettingsTimer(func())
 	StopSettingsTimer()
 }
+
+type KeywordSettingsProvider interface {
+	KeywordSettingsEntries() []KeywordSettingsEntry
+}
+
+type KeywordSettingsEntry struct {
+	ID           string
+	Name         string
+	LoadKeywords func() []string
+	SaveKeywords func([]string) error
+}

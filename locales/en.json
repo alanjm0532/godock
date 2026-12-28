@@ -126,11 +126,15 @@
   "@pluginsDescription": {
     "description": "Description shown on the plugin settings page."
   },
-  "pluginSearchKeywords": "Custom search keywords",
-  "pluginSearchKeywordsHint": "Enter one keyword per line.",
+  "searchKeywords": "Search Keywords",
+  "defaultSearchKeywords": "Default keywords",
+  "pluginSearchKeywords": "Custom keywords",
+  "noCustomSearchKeywords": "No custom keywords",
+  "searchKeywordInput": "Enter a keyword",
+  "addSearchKeyword": "Add",
+  "removeSearchKeyword": "Remove keyword",
+  "duplicateSearchKeyword": "This keyword already exists",
   "pluginSearchKeywordsSaveFailed": "Could not save search keywords",
-  "cancelPluginSearchKeywords": "Cancel",
-  "savePluginSearchKeywords": "Save",
   "pluginVersion": "Version {version}",
   "@pluginVersion": {
     "description": "Plugin version shown in the plugin list.",

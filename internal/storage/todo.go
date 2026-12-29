@@ -13,7 +13,6 @@ import (
 const (
 	TodoStatusPending   = "pending"
 	TodoStatusCompleted = "completed"
-	TodoStatusDeleted   = "deleted"
 )
 
 type Todo struct {
@@ -37,7 +36,7 @@ type TodoStatusCounts struct {
 }
 
 func (s *Store) ListTodos(ctx context.Context) ([]Todo, error) {
-	items, err := s.client.Todo.Query().Where(todo.StatusNEQ(TodoStatusDeleted)).Order(todo.ByID(sql.OrderDesc())).All(ctx)
+	items, err := s.client.Todo.Query().Order(todo.ByID(sql.OrderDesc())).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query todos: %w", err)
 	}
@@ -102,7 +101,7 @@ func (s *Store) CountDayTodos(ctx context.Context, day string) (int, error) {
 }
 
 func (s *Store) listTodos(ctx context.Context, predicates ...predicate.Todo) ([]Todo, error) {
-	query := s.client.Todo.Query().Where(append([]predicate.Todo{todo.StatusNEQ(TodoStatusDeleted)}, predicates...)...)
+	query := s.client.Todo.Query().Where(predicates...)
 	items, err := query.Order(todo.ByID(sql.OrderDesc())).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query todos: %w", err)
@@ -131,6 +130,13 @@ func (s *Store) UpdateTodoStatus(ctx context.Context, id int, status string) err
 	_, err := s.client.Todo.UpdateOneID(id).SetStatus(status).Save(ctx)
 	if err != nil {
 		return fmt.Errorf("update todo status: %w", err)
+	}
+	return nil
+}
+
+func (s *Store) DeleteTodo(ctx context.Context, id int) error {
+	if err := s.client.Todo.DeleteOneID(id).Exec(ctx); err != nil {
+		return fmt.Errorf("delete todo: %w", err)
 	}
 	return nil
 }

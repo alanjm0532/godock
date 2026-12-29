@@ -402,7 +402,7 @@ func (p *Todo) taskRow(item task) {
 		}
 		if p.view.Peek() == viewCompleted {
 			ui.Button("").Style(taskDeleteStyle).Label(locales.Message("deleteTask")).Tooltip(locales.Message("deleteTask")).OnClick(func() {
-				p.setStatus(item.ID, storage.TodoStatusDeleted)
+				p.deleteTask(item.ID)
 			}).Children(func() {
 				ui.Icon(closeIcon)
 			})
@@ -499,6 +499,14 @@ func (p *Todo) add() {
 
 func (p *Todo) setStatus(id int, status string) {
 	if err := p.store.UpdateTodoStatus(context.Background(), id, status); err != nil {
+		ui.Current().Toast(err.Error())
+		return
+	}
+	p.refreshTasks()
+}
+
+func (p *Todo) deleteTask(id int) {
+	if err := p.store.DeleteTodo(context.Background(), id); err != nil {
 		ui.Current().Toast(err.Error())
 		return
 	}

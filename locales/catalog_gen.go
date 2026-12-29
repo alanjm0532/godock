@@ -634,28 +634,28 @@ func (msgs Messages) FileAccess() string {
 	return Catalog.Format(msgs.locale, "fileAccess", nil)
 }
 
-// FileAccessDenied says "macOS blocked file access"
+// FileAccessDenied says "Full Disk Access is unavailable"
 // in the language the app shows.
 func FileAccessDenied() string {
 	return Catalog.Say("fileAccessDenied", nil)
 }
 
-// FileAccessDenied says "macOS blocked file access"
+// FileAccessDenied says "Full Disk Access is unavailable"
 // in the language of msgs.
 func (msgs Messages) FileAccessDenied() string {
 	return Catalog.Format(msgs.locale, "fileAccessDenied", nil)
 }
 
-// FileAccessAffected says "Affected browsers:"
+// FileAccessPluginsInactive says "Enabled plugins that require Full Disk Access stay inactive until you grant it."
 // in the language the app shows.
-func FileAccessAffected() string {
-	return Catalog.Say("fileAccessAffected", nil)
+func FileAccessPluginsInactive() string {
+	return Catalog.Say("fileAccessPluginsInactive", nil)
 }
 
-// FileAccessAffected says "Affected browsers:"
+// FileAccessPluginsInactive says "Enabled plugins that require Full Disk Access stay inactive until you grant it."
 // in the language of msgs.
-func (msgs Messages) FileAccessAffected() string {
-	return Catalog.Format(msgs.locale, "fileAccessAffected", nil)
+func (msgs Messages) FileAccessPluginsInactive() string {
+	return Catalog.Format(msgs.locale, "fileAccessPluginsInactive", nil)
 }
 
 // FileAccessInstructions says "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it."

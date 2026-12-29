@@ -23,6 +23,7 @@
   "noTasks": "No tasks",
   "scheduleTask": "Schedule task",
   "deleteTask": "Delete task",
+  "emptyTaskTitle": "Enter a task title first",
   "removeSchedule": "Remove schedule",
   "taskName": "Task name",
   "calendarAndLists": "Calendar and lists",

@@ -23,6 +23,7 @@
   "noTasks": "暂无任务",
   "scheduleTask": "为任务选择日期和时间",
   "deleteTask": "删除任务",
+  "emptyTaskTitle": "请输入待办标题",
   "removeSchedule": "清除任务排期",
   "taskName": "任务名称",
   "calendarAndLists": "日历和清单",

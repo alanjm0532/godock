@@ -22,3 +22,7 @@ func init() {
 func Message(key string) string {
 	return Catalog.Say(key, nil)
 }
+
+func Format(key string, args map[string]any) string {
+	return Catalog.Say(key, args)
+}

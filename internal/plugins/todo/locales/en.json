@@ -22,8 +22,19 @@
   "noDayTasks": "No tasks for this day",
   "noTasks": "No tasks",
   "scheduleTask": "Schedule task",
+  "deleteTask": "Delete task",
   "removeSchedule": "Remove schedule",
   "taskName": "Task name",
   "calendarAndLists": "Calendar and lists",
-  "todoList": "Todo list"
+  "todoList": "Todo list",
+  "monthLabel": "{month}/{year}",
+  "dateLabel": "{month}/{day}",
+  "dayDetail": "{month}/{day} · {weekday}",
+  "weekdaySunday": "Sunday",
+  "weekdayMonday": "Monday",
+  "weekdayTuesday": "Tuesday",
+  "weekdayWednesday": "Wednesday",
+  "weekdayThursday": "Thursday",
+  "weekdayFriday": "Friday",
+  "weekdaySaturday": "Saturday"
 }

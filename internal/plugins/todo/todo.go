@@ -74,7 +74,7 @@ func New() *Todo {
 	today := dayKey(time.Now())
 	return &Todo{
 		searchCache:  util.NewMemoryCache[[]plugin.Result](),
-		tasks:        ui.NewSignalFunc[[]task]([]task{}, func(a, b []task) bool { return slices.Equal(a, b) }),
+		tasks:        ui.NewSignalFunc[[]task]([]task{}, slices.Equal),
 		counts:       ui.NewSignal(todoCounts{}),
 		selectedDay:  ui.NewSignal(today),
 		calendarDate: ui.NewSignal(time.Now()),

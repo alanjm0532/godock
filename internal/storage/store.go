@@ -23,7 +23,7 @@ type Store struct {
 	client *ent.Client
 }
 
-// Open opens or creates a settings database at path and runs the Ent schema migration.
+// Open opens or creates the application database at path and runs the Ent schema migration.
 func Open(path string, debug bool) (*Store, error) {
 	if path == "" {
 		return nil, errors.New("settings database path cannot be empty")

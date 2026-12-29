@@ -14,6 +14,7 @@ import (
 	"github.com/alanjm0532/godock/internal/plugins/todo/locales"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
@@ -45,6 +46,8 @@ type Todo struct {
 	store *storage.Store
 	win   *mygo.Window
 
+	searchCache *util.MemoryCache[[]plugin.Result]
+
 	tasks        *ui.Signal[[]task]
 	counts       *ui.Signal[todoCounts]
 	selectedDay  *ui.Signal[string]
@@ -69,6 +72,7 @@ type Todo struct {
 func New() *Todo {
 	today := dayKey(time.Now())
 	return &Todo{
+		searchCache:  util.NewMemoryCache[[]plugin.Result](),
 		tasks:        ui.NewSignalFunc[[]task]([]task{}, func(a, b []task) bool { return slices.Equal(a, b) }),
 		counts:       ui.NewSignal(todoCounts{}),
 		selectedDay:  ui.NewSignal(today),
@@ -97,6 +101,7 @@ func (p *Todo) Manifest() plugin.Manifest {
 		Description:      locales.Message("todoDescription"),
 		Priority:         constants.TodoPriority,
 		SettingsPriority: constants.TodoSettingsPriority,
+		SearchEmptyQuery: true,
 		SearchKeywords:   []string{"todo", "task", "to", "td"},
 		SearchByKeyword:  true,
 	}
@@ -106,6 +111,20 @@ func (p *Todo) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 	if err := ctx.Err(); err != nil {
 		return nil
 	}
+	if request.Query != "" {
+		if request.KeywordMatch || request.SearchPrefixMatch {
+			return p.searchShortcut()
+		}
+		return nil
+	}
+	cached, ready := p.searchCache.Get()
+	if !ready || len(cached) == 0 {
+		return nil
+	}
+	return append([]plugin.Result(nil), cached...)
+}
+
+func (p *Todo) searchShortcut() []plugin.Result {
 	return []plugin.Result{{
 		ID:        "open",
 		UniqueKey: "open",
@@ -117,6 +136,22 @@ func (p *Todo) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 		Index:      0,
 		Executable: true,
 	}}
+}
+
+func sortSearchItems(items []storage.Todo) []storage.Todo {
+	slices.SortStableFunc(items, func(a, b storage.Todo) int {
+		if a.ScheduledTime == "" && b.ScheduledTime != "" {
+			return -1
+		}
+		if a.ScheduledTime != "" && b.ScheduledTime == "" {
+			return 1
+		}
+		if order := cmp.Compare(a.ScheduledTime, b.ScheduledTime); order != 0 {
+			return order
+		}
+		return cmp.Compare(b.ID, a.ID)
+	})
+	return items
 }
 
 func (p *Todo) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
@@ -160,6 +195,7 @@ func (p *Todo) openWindow() {
 }
 
 func (p *Todo) refreshTasks() {
+	p.searchCache.Delete()
 	if p.store == nil {
 		return
 	}
@@ -190,12 +226,45 @@ func (p *Todo) refreshTasks() {
 		log.Printf("count todo statuses: %v", err)
 		return
 	}
+	p.refreshSearchCache(ctx)
 	loaded := make([]task, 0, len(items))
 	for _, item := range items {
 		loaded = append(loaded, taskFromStorage(item))
 	}
 	p.tasks.Set(loaded)
 	p.counts.Set(todoCounts{today: todayCount, pending: statusCounts.Pending, completed: statusCounts.Completed})
+}
+
+func (p *Todo) refreshSearchCache(ctx context.Context) {
+	items, err := p.store.ListScheduledDayTodos(ctx, dayKey(time.Now()))
+	if err != nil {
+		log.Printf("load todo search cache: %v", err)
+		return
+	}
+	items = sortSearchItems(items)
+	if len(items) == 0 {
+		p.searchCache.Set([]plugin.Result{})
+		return
+	}
+	item := taskFromStorage(items[0])
+	p.searchCache.Set([]plugin.Result{p.searchResult(item)})
+}
+
+func (p *Todo) searchResult(item task) plugin.Result {
+	return plugin.Result{
+		ID:        strconv.Itoa(item.ID),
+		UniqueKey: strconv.Itoa(item.ID),
+		PluginID:  constants.TodoPluginID,
+		Display: plugin.Display{
+			Mode:     plugin.DisplayModeTwoLine,
+			Title:    locales.Message("todoName") + ": " + item.Title,
+			Subtitle: p.taskTime(item),
+			Icon:     plugin.DataIcon(todoIconPNG),
+		},
+		Index:      4,
+		Executable: true,
+		Payload:    item.ID,
+	}
 }
 
 func (p *Todo) viewContent() {

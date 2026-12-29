@@ -177,7 +177,7 @@ var (
 	)
 	taskScheduleStyle = s.Of(
 		s.Padding(5, 0),
-		s.FontSize(12),
+		s.FontSize(14),
 		s.FontWeight(s.Medium),
 		s.BorderWidth(0),
 		s.TextColor(s.Palette.Accent),

@@ -148,7 +148,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 		pluginRequest.KeywordMatch = keywordMatches[i]
 		pluginRequest.SearchPrefixMatch = prefixMatches[i]
 		if (request.Query == "" && !info.manifest.SearchEmptyQuery) ||
-			(info.manifest.SearchByKeyword && !pluginRequest.KeywordMatch && !pluginRequest.SearchPrefixMatch) {
+			(request.Query != "" && info.manifest.SearchByKeyword && !pluginRequest.KeywordMatch && !pluginRequest.SearchPrefixMatch) {
 			continue
 		}
 		waitGroup.Go(func() {

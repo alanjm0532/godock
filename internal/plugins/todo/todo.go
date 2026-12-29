@@ -575,7 +575,7 @@ func (p *Todo) openComposePicker() {
 	p.pickerDate.Set(parseDay(day))
 	p.pickerMonth.Set(day)
 	p.pickerTime.Set(p.composeTime.Peek())
-	hour, minute, _ := timeParts(p.composeTime.Peek())
+	hour, minute := pickerTimeParts(p.composeTime.Peek())
 	p.pickerHour.Set(hour)
 	p.pickerMinute.Set(minute)
 	p.pickerAllDay.Set(p.composeTime.Peek() == "")
@@ -592,7 +592,7 @@ func (p *Todo) openTaskPicker(item task) {
 	p.pickerDate.Set(parseDay(day))
 	p.pickerMonth.Set(day)
 	p.pickerTime.Set(item.ScheduledTime)
-	hour, minute, _ := timeParts(item.ScheduledTime)
+	hour, minute := pickerTimeParts(item.ScheduledTime)
 	p.pickerHour.Set(hour)
 	p.pickerMinute.Set(minute)
 	p.pickerAllDay.Set(item.ScheduledTime == "")
@@ -769,6 +769,15 @@ func timeParts(value string) (string, string, bool) {
 		return "00", "00", false
 	}
 	return value[:2], value[3:], true
+}
+
+func pickerTimeParts(value string) (string, string) {
+	hour, minute, ok := timeParts(value)
+	if ok {
+		return hour, minute
+	}
+	next := time.Now().Add(time.Hour)
+	return fmt.Sprintf("%02d", next.Hour()), "00"
 }
 
 func hourOptions() []string {

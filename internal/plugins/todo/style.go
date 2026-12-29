@@ -156,8 +156,6 @@ var (
 		s.Gap(12),
 		s.Padding(7, 3),
 		s.MinHeight(52),
-		s.BorderWidth(0, 0, 1, 0),
-		s.BorderColor(s.Palette.Border),
 	)
 	taskTextStyle = s.Of(
 		s.Grow(1),

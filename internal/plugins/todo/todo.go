@@ -303,7 +303,6 @@ func (p *Todo) viewContent() {
 				p.view.Get()
 				p.sidebar()
 			})
-			ui.Divider()
 			ui.Dynamic(func() {
 				p.tasks.Get()
 				p.selectedDay.Get()
@@ -321,7 +320,6 @@ func (p *Todo) viewContent() {
 func (p *Todo) sidebar() {
 	ui.Column().Style(sidebarStyle).Children(func() {
 		p.calendar(false)
-		ui.Divider()
 		p.navigation()
 	})
 }

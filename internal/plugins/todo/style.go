@@ -260,28 +260,4 @@ var (
 		s.Gap(2),
 		s.MarginLeft(s.AutoMargin),
 	)
-	pickerSelectStyle = s.Of(
-		s.Width(52),
-		s.MinWidth(0),
-		s.Padding(3, 6),
-		s.FontSize(14),
-		s.Background(s.LightDark(s.Transparent, s.Palette.Surface)),
-	)
-	timeMenuStyle = s.Of(
-		s.Padding(4),
-		s.MinWidth(60),
-	)
-	timeMenuItemStyle = s.Of(
-		s.Padding(0),
-	)
-	timeOptionStyle = s.Of(
-		s.Width(s.Fill),
-		s.Padding(4, 8),
-		s.Radius(5),
-	)
-	timeOptionSelectedStyle = s.Of(
-		timeOptionStyle,
-		s.Background(s.Palette.Accent),
-		s.TextColor(s.Palette.AccentText),
-	)
 )

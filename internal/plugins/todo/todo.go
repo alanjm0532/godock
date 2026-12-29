@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/components/timeselect"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/todo/locales"
 	"github.com/alanjm0532/godock/internal/storage"
@@ -502,9 +503,9 @@ func (p *Todo) picker(panel ui.Element) {
 						ui.Text(locales.Message("time"))
 					})
 					ui.Row().Style(pickerClockStyle).Children(func() {
-						p.timeSelect(p.pickerHour, hourOptions())
+						timeselect.New(p.pickerHour, hourOptions(), locales.Message("time"))
 						ui.Text(":")
-						p.timeSelect(p.pickerMinute, minuteOptions())
+						timeselect.New(p.pickerMinute, minuteOptions(), locales.Message("time"))
 					})
 				})
 			})
@@ -517,32 +518,6 @@ func (p *Todo) picker(panel ui.Element) {
 				ui.Button(locales.Message("confirm")).Style(primaryButtonStyle).OnClick(p.confirmPicker)
 			})
 		})
-	})
-}
-
-func (p *Todo) timeSelect(selected *ui.Signal[string], options []string) ui.Element {
-	button := ui.Button("").Style(pickerSelectStyle).Label(locales.Message("time"))
-	button.Children(func() {
-		ui.Text(selected).Style(s.SingleLine(true), s.Grow(1))
-		ui.Icon(downIcon).Style(s.Width(14), s.Height(14))
-	})
-	return button.PopoverMenuButton(func(menu *ui.Menu) {
-		menu.Style(timeMenuStyle).ItemStyle(timeMenuItemStyle)
-		for _, option := range options {
-			value := option
-			menu.Item(value).OnClick(func() {
-				selected.Set(value)
-			}).Content(func(content ui.MenuItemContent) {
-				ui.Row().Style(s.Dynamic(func() s.Attr {
-					if selected.Get() == value {
-						return timeOptionSelectedStyle
-					}
-					return timeOptionStyle
-				})).Children(func() {
-					ui.Text(value)
-				})
-			})
-		}
 	})
 }
 

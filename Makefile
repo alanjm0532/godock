@@ -20,7 +20,7 @@ i18n:
 	$(GO) tool mygo i18n check -generated .
 
 ent:
-	$(GO) run entgo.io/ent/cmd/ent generate --feature sql/upsert ./internal/storage/ent/schema
+	$(GO) tool ent generate --feature sql/upsert ./internal/storage/ent/schema
 
 vet:
 	$(GO) tool mygo vet .

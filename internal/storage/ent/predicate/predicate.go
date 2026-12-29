@@ -8,3 +8,6 @@ import (
 
 // Setting is the predicate function for setting builders.
 type Setting func(*sql.Selector)
+
+// Todo is the predicate function for todo builders.
+type Todo func(*sql.Selector)

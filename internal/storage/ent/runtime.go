@@ -2,8 +2,39 @@
 
 package ent
 
+import (
+	"time"
+
+	"github.com/alanjm0532/godock/internal/storage/ent/schema"
+	"github.com/alanjm0532/godock/internal/storage/ent/todo"
+)
+
 // The init function reads all schema descriptors with runtime code
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	todoFields := schema.Todo{}.Fields()
+	_ = todoFields
+	// todoDescScheduledDay is the schema descriptor for scheduled_day field.
+	todoDescScheduledDay := todoFields[1].Descriptor()
+	// todo.DefaultScheduledDay holds the default value on creation for the scheduled_day field.
+	todo.DefaultScheduledDay = todoDescScheduledDay.Default.(string)
+	// todoDescScheduledTime is the schema descriptor for scheduled_time field.
+	todoDescScheduledTime := todoFields[2].Descriptor()
+	// todo.DefaultScheduledTime holds the default value on creation for the scheduled_time field.
+	todo.DefaultScheduledTime = todoDescScheduledTime.Default.(string)
+	// todoDescStatus is the schema descriptor for status field.
+	todoDescStatus := todoFields[3].Descriptor()
+	// todo.DefaultStatus holds the default value on creation for the status field.
+	todo.DefaultStatus = todoDescStatus.Default.(string)
+	// todoDescCreatedAt is the schema descriptor for created_at field.
+	todoDescCreatedAt := todoFields[4].Descriptor()
+	// todo.DefaultCreatedAt holds the default value on creation for the created_at field.
+	todo.DefaultCreatedAt = todoDescCreatedAt.Default.(func() time.Time)
+	// todoDescUpdatedAt is the schema descriptor for updated_at field.
+	todoDescUpdatedAt := todoFields[5].Descriptor()
+	// todo.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	todo.DefaultUpdatedAt = todoDescUpdatedAt.Default.(func() time.Time)
+	// todo.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	todo.UpdateDefaultUpdatedAt = todoDescUpdatedAt.UpdateDefault.(func() time.Time)
 }

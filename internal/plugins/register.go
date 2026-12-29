@@ -12,6 +12,7 @@ import (
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
 	requestplugin "github.com/alanjm0532/godock/internal/plugins/request"
 	textplugin "github.com/alanjm0532/godock/internal/plugins/text"
+	todoplugin "github.com/alanjm0532/godock/internal/plugins/todo"
 	webplugin "github.com/alanjm0532/godock/internal/plugins/web"
 	"github.com/alanjm0532/godock/pkg/plugin"
 )
@@ -25,6 +26,7 @@ var builtinPluginFactories = []func() plugin.Plugin{
 	func() plugin.Plugin { return launcherplugin.New() },
 	func() plugin.Plugin { return requestplugin.New() },
 	func() plugin.Plugin { return textplugin.New() },
+	func() plugin.Plugin { return todoplugin.New() },
 	func() plugin.Plugin { return webplugin.New() },
 }
 

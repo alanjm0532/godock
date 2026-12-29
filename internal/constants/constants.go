@@ -31,6 +31,7 @@ const (
 	LauncherPluginID      = "launcher"
 	RequestPluginID       = "request"
 	TextPluginID          = "text"
+	TodoPluginID          = "todo"
 	WebPluginID           = "webplugins"
 )
 
@@ -41,6 +42,7 @@ const (
 	RequestPriority       = 175
 	WebPriority           = 170
 	TextPriority          = 160
+	TodoPriority          = 155
 	BrowserPriority       = 150
 	BookmarksPriority     = 125
 	LauncherPriority      = 100
@@ -51,6 +53,7 @@ const (
 	BrowserSettingsPriority       = 525
 	BookmarksSettingsPriority     = 500
 	TextSettingsPriority          = 475
+	TodoSettingsPriority          = 325
 	RequestSettingsPriority       = 450
 	JSONFormatterSettingsPriority = 400
 	DiffSettingsPriority          = 300

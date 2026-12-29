@@ -29,7 +29,7 @@ const (
 	dateLayout      = "2006-01-02"
 	searchDelay     = 250 * time.Millisecond
 	completionDelay = 350 * time.Millisecond
-	completionFade  = 180 * time.Millisecond
+	completionFade  = 150 * time.Millisecond
 )
 
 type task struct {
@@ -565,7 +565,7 @@ func (p *Todo) searchTaskRow(item task) {
 func (p *Todo) renderTaskRow(item task, searching bool) {
 	rowOpacity := ui.NewSignal(float32(1))
 	ui.Row().Style(taskRowStyle, s.Opacity(rowOpacity), ui.Animate(&ui.Transition{
-		Animation: ui.Animation{Duration: completionFade},
+		Animation: ui.Animation{Duration: completionFade, Ease: ui.EaseInOut},
 		Opacity:   true,
 	})).Children(func() {
 		if !searching && p.view.Peek() == viewDay && item.ScheduledDay != "" {

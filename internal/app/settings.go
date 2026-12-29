@@ -128,6 +128,9 @@ func (l *App) openStore() {
 func (l *App) dispatchPluginSettings(values map[string]json.RawMessage) {
 	for _, p := range l.registry.Plugins() {
 		id := p.Manifest().ID
+		if binder, ok := p.(interface{ BindStore(*storage.Store) }); ok {
+			binder.BindStore(l.store)
+		}
 		if writer, ok := p.(pluginapi.SettingsWriter); ok {
 			writer.SetSettingsWriter(func(value any) error {
 				return l.store.Set(context.Background(), id, value)

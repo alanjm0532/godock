@@ -23,11 +23,13 @@ import (
 )
 
 const (
-	viewDay       = "day"
-	viewPending   = "pending"
-	viewCompleted = "completed"
-	dateLayout    = "2006-01-02"
-	searchDelay   = 250 * time.Millisecond
+	viewDay         = "day"
+	viewPending     = "pending"
+	viewCompleted   = "completed"
+	dateLayout      = "2006-01-02"
+	searchDelay     = 250 * time.Millisecond
+	completionDelay = 350 * time.Millisecond
+	completionFade  = 180 * time.Millisecond
 )
 
 type task struct {
@@ -561,8 +563,11 @@ func (p *Todo) searchTaskRow(item task) {
 }
 
 func (p *Todo) renderTaskRow(item task, searching bool) {
-	checked := ui.NewSignal(item.Status == storage.TodoStatusCompleted)
-	ui.Row().Style(taskRowStyle).Children(func() {
+	rowOpacity := ui.NewSignal(float32(1))
+	ui.Row().Style(taskRowStyle, s.Opacity(rowOpacity), ui.Animate(&ui.Transition{
+		Animation: ui.Animation{Duration: completionFade},
+		Opacity:   true,
+	})).Children(func() {
 		if !searching && p.view.Peek() == viewDay && item.ScheduledDay != "" {
 			ui.Box().Style(taskSlotStyle).Children(func() {
 				ui.Button(p.taskTime(item)).Style(taskScheduleStyle).Label(locales.Message("scheduleTask")).OnClick(func() {
@@ -570,13 +575,7 @@ func (p *Todo) renderTaskRow(item task, searching bool) {
 				})
 			})
 		}
-		ui.Checkbox(checked, "").OnChange(func() {
-			status := storage.TodoStatusPending
-			if checked.Peek() {
-				status = storage.TodoStatusCompleted
-			}
-			p.setStatus(item.ID, status)
-		})
+		p.completionCheckbox(item, rowOpacity)
 		ui.Column().Style(taskTextStyle).Children(func() {
 			style := taskTitleStyle
 			if item.Status == storage.TodoStatusCompleted {
@@ -606,6 +605,47 @@ func (p *Todo) renderTaskRow(item task, searching bool) {
 			})
 		}
 	})
+}
+
+func (p *Todo) completionCheckbox(item task, rowOpacity *ui.Signal[float32]) ui.Element {
+	checked := ui.NewSignal(item.Status == storage.TodoStatusCompleted)
+	completing := ui.NewSignal(false)
+	checkbox := ui.CheckboxBase(checked).Label(item.Title).Style(completionToggleStyle).Disabled(completing)
+	checkbox.Children(func() {
+		ui.Box().Style(s.Dynamic(func() s.Attr {
+			if checked.Get() {
+				return completionBoxDoneStyle
+			}
+			return completionBoxStyle
+		})).Children(func() {
+			ui.Show(checked.Get, func() {
+				ui.Icon(checkMarkIcon).Style(completionCheckStyle)
+			})
+		})
+	})
+	checkbox.OnChange(func() {
+		if item.Status == storage.TodoStatusPending && checked.Peek() {
+			completing.Set(true)
+			current := ui.Current()
+			current.After(completionDelay, func() {
+				rowOpacity.Set(0)
+				current.After(completionFade, func() {
+					if !p.setStatus(item.ID, storage.TodoStatusCompleted) {
+						completing.Set(false)
+						checked.Set(false)
+						rowOpacity.Set(1)
+					}
+				})
+			})
+			return
+		}
+		status := storage.TodoStatusPending
+		if checked.Peek() {
+			status = storage.TodoStatusCompleted
+		}
+		p.setStatus(item.ID, status)
+	})
+	return checkbox
 }
 
 func (p *Todo) picker(panel ui.Element) {
@@ -669,12 +709,13 @@ func (p *Todo) add() {
 	p.draft.Set("")
 }
 
-func (p *Todo) setStatus(id int, status string) {
+func (p *Todo) setStatus(id int, status string) bool {
 	if err := p.store.UpdateTodoStatus(context.Background(), id, status); err != nil {
 		ui.Current().Toast(err.Error())
-		return
+		return false
 	}
 	p.refreshTasks()
+	return true
 }
 
 func (p *Todo) deleteTask(id int) {

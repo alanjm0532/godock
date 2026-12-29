@@ -157,6 +157,35 @@ var (
 		s.Padding(7, 3),
 		s.MinHeight(52),
 	)
+	completionToggleStyle = s.Of(
+		s.Width(20),
+		s.Height(20),
+		s.NoShrink(true),
+		s.Padding(0),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+	)
+	completionBoxStyle = s.Of(
+		s.Width(18),
+		s.Height(18),
+		s.Radius(4),
+		s.BorderWidth(1),
+		s.BorderColor(s.Palette.BorderStrong),
+		s.Background(s.Palette.Background),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+	)
+	completionBoxDoneStyle = s.Of(
+		completionBoxStyle,
+		s.BorderWidth(2),
+		s.BorderColor(s.Hex("#16a34a")),
+	)
+	completionCheckStyle = s.Of(
+		s.Width(14),
+		s.Height(14),
+		s.TextColor(s.Hex("#16a34a")),
+		s.Translate(0, 1),
+	)
 	taskTextStyle = s.Of(
 		s.Grow(1),
 		s.MinWidth(0),

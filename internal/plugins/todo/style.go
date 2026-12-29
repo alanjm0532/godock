@@ -203,18 +203,37 @@ var (
 		s.Width(260),
 		s.MaxWidth(520),
 		s.Padding(14),
-		s.Gap(12),
+		s.Gap(6),
 		s.Background(s.LightDark(s.Palette.Background, s.Palette.Surface)),
 		s.Radius(10),
 		s.BorderWidth(1),
 		s.BorderColor(s.Palette.Border),
 	)
-	pickerTitleStyle = s.Of(
+	pickerSummaryStyle = s.Of(
+		s.Direction(s.Horizontal),
+		s.Align(s.Center),
 		s.Width(s.Fill),
-		s.MinWidth(0),
-		s.SingleLine(true),
-		s.Overflow(s.Clip),
-		s.FontWeight(s.Semibold),
+		s.MinHeight(32),
+		s.Gap(8),
+	)
+	pickerSummaryLabelStyle = s.Of(
+		s.FontSize(14),
+		s.TextColor(s.Palette.Text),
+	)
+	pickerSummarySwitchStyle = s.Of(
+		s.MarginLeft(s.AutoMargin),
+	)
+	pickerTimeRowStyle = s.Of(
+		s.Direction(s.Horizontal),
+		s.Align(s.Center),
+		s.Width(s.Fill),
+		s.MinHeight(36),
+		s.Gap(8),
+	)
+	pickerTimeLabelStyle = s.Of(
+		s.Direction(s.Horizontal),
+		s.Align(s.Center),
+		s.Gap(8),
 	)
 	pickerCalendarStyle = s.Of(
 		s.Width(224),
@@ -227,23 +246,42 @@ var (
 		s.Width(s.Fill),
 		s.Gap(8),
 	)
-	pickerTimeLineStyle = s.Of(
-		s.Direction(s.Horizontal),
-		s.Align(s.Center),
-		s.Width(s.Fill),
-		s.MinHeight(40),
-		s.Gap(8),
+	pickerTodayButtonStyle = s.Of(
+		s.BorderWidth(0),
+		s.Padding(6, 8),
+		s.TextColor(s.Palette.Accent),
+		s.Background(s.Transparent),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		s.MarginRight(s.AutoMargin),
 	)
 	pickerClockStyle = s.Of(
 		s.Direction(s.Horizontal),
 		s.Align(s.Center),
 		s.Gap(2),
+		s.MarginLeft(s.AutoMargin),
 	)
 	pickerSelectStyle = s.Of(
 		s.Width(52),
 		s.MinWidth(0),
 		s.Padding(3, 6),
-		s.FontSize(12),
+		s.FontSize(14),
 		s.Background(s.LightDark(s.Transparent, s.Palette.Surface)),
+	)
+	timeMenuStyle = s.Of(
+		s.Padding(4),
+		s.MinWidth(60),
+	)
+	timeMenuItemStyle = s.Of(
+		s.Padding(0),
+	)
+	timeOptionStyle = s.Of(
+		s.Width(s.Fill),
+		s.Padding(4, 8),
+		s.Radius(5),
+	)
+	timeOptionSelectedStyle = s.Of(
+		timeOptionStyle,
+		s.Background(s.Palette.Accent),
+		s.TextColor(s.Palette.AccentText),
 	)
 )

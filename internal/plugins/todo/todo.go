@@ -419,20 +419,28 @@ func (p *Todo) picker(panel ui.Element) {
 			p.pickerAllDay.Get()
 			p.pickerHour.Get()
 			p.pickerMinute.Get()
-			ui.Text(locales.Message("chooseDateTime")).Style(pickerTitleStyle)
 			p.calendar(true)
-			ui.Row().Style(pickerTimeLineStyle).Children(func() {
-				ui.Checkbox(p.pickerAllDay, locales.Message("allDay"))
-				ui.Show(func() bool { return !p.pickerAllDay.Get() }, func() {
+			ui.Divider().Style(s.Width(s.Fill))
+			ui.Row().Style(pickerSummaryStyle).Children(func() {
+				ui.Icon(calendarDaysIcon).Style(s.Width(18), s.Height(18))
+				ui.Text(dayTitle(p.pickerDay.Peek())).Style(pickerSummaryLabelStyle)
+				ui.Switch(p.pickerAllDay, locales.Message("allDay")).Style(pickerSummarySwitchStyle)
+			})
+			ui.Show(func() bool { return !p.pickerAllDay.Get() }, func() {
+				ui.Row().Style(pickerTimeRowStyle).Children(func() {
+					ui.Row().Style(pickerTimeLabelStyle).Children(func() {
+						ui.Icon(clockIcon).Style(s.Width(18), s.Height(18))
+						ui.Text(locales.Message("time"))
+					})
 					ui.Row().Style(pickerClockStyle).Children(func() {
-						ui.Text(locales.Message("time")).Style(s.SingleLine(true), s.NoShrink(true))
-						ui.SelectNamed(p.pickerHour, hourOptions(), func(value string) string { return value }).Style(pickerSelectStyle)
+						p.timeSelect(p.pickerHour, hourOptions())
 						ui.Text(":")
-						ui.SelectNamed(p.pickerMinute, minuteOptions(), func(value string) string { return value }).Style(pickerSelectStyle)
+						p.timeSelect(p.pickerMinute, minuteOptions())
 					})
 				})
 			})
 			ui.Row().Style(pickerToolbarStyle).Children(func() {
+				ui.Button(locales.Message("today")).Style(pickerTodayButtonStyle).OnClick(p.setPickerToday)
 				ui.Button(locales.Message("cancel")).OnClick(func() { p.pickerOpen.Set(false) })
 				if p.pickerTaskID.Peek() != 0 {
 					ui.Button(locales.Message("clear")).OnClick(p.clearTaskSchedule)
@@ -440,6 +448,32 @@ func (p *Todo) picker(panel ui.Element) {
 				ui.Button(locales.Message("confirm")).Style(primaryButtonStyle).OnClick(p.confirmPicker)
 			})
 		})
+	})
+}
+
+func (p *Todo) timeSelect(selected *ui.Signal[string], options []string) ui.Element {
+	button := ui.Button("").Style(pickerSelectStyle).Label(locales.Message("time"))
+	button.Children(func() {
+		ui.Text(selected).Style(s.SingleLine(true), s.Grow(1))
+		ui.Icon(downIcon).Style(s.Width(14), s.Height(14))
+	})
+	return button.PopoverMenuButton(func(menu *ui.Menu) {
+		menu.Style(timeMenuStyle).ItemStyle(timeMenuItemStyle)
+		for _, option := range options {
+			value := option
+			menu.Item(value).OnClick(func() {
+				selected.Set(value)
+			}).Content(func(content ui.MenuItemContent) {
+				ui.Row().Style(s.Dynamic(func() s.Attr {
+					if selected.Get() == value {
+						return timeOptionSelectedStyle
+					}
+					return timeOptionStyle
+				})).Children(func() {
+					ui.Text(value)
+				})
+			})
+		}
 	})
 }
 
@@ -535,6 +569,13 @@ func (p *Todo) clearTaskSchedule() {
 func (p *Todo) clearComposeSchedule() {
 	p.composeDay.Set("")
 	p.composeTime.Set("")
+}
+
+func (p *Todo) setPickerToday() {
+	today := time.Now()
+	p.pickerDay.Set(dayKey(today))
+	p.pickerDate.Set(today)
+	p.pickerMonth.Set(dayKey(today))
 }
 
 func (p *Todo) visibleTasks(currentView string, selected string) []task {

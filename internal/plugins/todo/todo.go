@@ -27,6 +27,7 @@ const (
 	viewPending   = "pending"
 	viewCompleted = "completed"
 	dateLayout    = "2006-01-02"
+	searchDelay   = 250 * time.Millisecond
 )
 
 type task struct {
@@ -48,6 +49,13 @@ type Todo struct {
 	win   *mygo.Window
 
 	searchCache *util.MemoryCache[[]plugin.Result]
+
+	searchQuery          *ui.Signal[string]
+	searchTasks          *ui.Signal[[]task]
+	searchLoading        *ui.Signal[bool]
+	searchVersion        *ui.Signal[int]
+	searchCancel         context.CancelFunc
+	searchDebounceCancel func()
 
 	tasks        *ui.Signal[[]task]
 	counts       *ui.Signal[todoCounts]
@@ -73,25 +81,29 @@ type Todo struct {
 func New() *Todo {
 	today := dayKey(time.Now())
 	return &Todo{
-		searchCache:  util.NewMemoryCache[[]plugin.Result](),
-		tasks:        ui.NewSignalFunc[[]task]([]task{}, slices.Equal),
-		counts:       ui.NewSignal(todoCounts{}),
-		selectedDay:  ui.NewSignal(today),
-		calendarDate: ui.NewSignal(time.Now()),
-		month:        ui.NewSignal(today),
-		view:         ui.NewSignal(viewDay),
-		draft:        ui.NewSignal(""),
-		composeDay:   ui.NewSignal(""),
-		composeTime:  ui.NewSignal(""),
-		pickerOpen:   ui.NewSignal(false),
-		pickerTaskID: ui.NewSignal(0),
-		pickerDay:    ui.NewSignal(today),
-		pickerDate:   ui.NewSignal(time.Now()),
-		pickerMonth:  ui.NewSignal(today),
-		pickerTime:   ui.NewSignal(""),
-		pickerHour:   ui.NewSignal("00"),
-		pickerMinute: ui.NewSignal("00"),
-		pickerAllDay: ui.NewSignal(true),
+		searchCache:   util.NewMemoryCache[[]plugin.Result](),
+		searchQuery:   ui.NewSignal(""),
+		searchTasks:   ui.NewSignalFunc[[]task]([]task{}, slices.Equal),
+		searchLoading: ui.NewSignal(false),
+		searchVersion: ui.NewSignal(0),
+		tasks:         ui.NewSignalFunc[[]task]([]task{}, slices.Equal),
+		counts:        ui.NewSignal(todoCounts{}),
+		selectedDay:   ui.NewSignal(today),
+		calendarDate:  ui.NewSignal(time.Now()),
+		month:         ui.NewSignal(today),
+		view:          ui.NewSignal(viewDay),
+		draft:         ui.NewSignal(""),
+		composeDay:    ui.NewSignal(""),
+		composeTime:   ui.NewSignal(""),
+		pickerOpen:    ui.NewSignal(false),
+		pickerTaskID:  ui.NewSignal(0),
+		pickerDay:     ui.NewSignal(today),
+		pickerDate:    ui.NewSignal(time.Now()),
+		pickerMonth:   ui.NewSignal(today),
+		pickerTime:    ui.NewSignal(""),
+		pickerHour:    ui.NewSignal("00"),
+		pickerMinute:  ui.NewSignal("00"),
+		pickerAllDay:  ui.NewSignal(true),
 	}
 }
 
@@ -196,6 +208,15 @@ func (p *Todo) openWindow() {
 }
 
 func (p *Todo) refreshTasks() {
+	if p.searchDebounceCancel != nil {
+		p.searchDebounceCancel()
+		p.searchDebounceCancel = nil
+	}
+	if p.searchCancel != nil {
+		p.searchCancel()
+		p.searchCancel = nil
+		p.searchVersion.Set(p.searchVersion.Peek() + 1)
+	}
 	p.searchCache.Delete()
 	if p.store == nil {
 		return
@@ -234,6 +255,9 @@ func (p *Todo) refreshTasks() {
 	}
 	p.tasks.Set(loaded)
 	p.counts.Set(todoCounts{today: todayCount, pending: statusCounts.Pending, completed: statusCounts.Completed})
+	if strings.TrimSpace(p.searchQuery.Peek()) != "" {
+		p.search()
+	}
 }
 
 func (p *Todo) refreshSearchCache(ctx context.Context) {
@@ -284,6 +308,9 @@ func (p *Todo) viewContent() {
 				p.tasks.Get()
 				p.selectedDay.Get()
 				p.view.Get()
+				p.searchQuery.Get()
+				p.searchTasks.Get()
+				p.searchLoading.Get()
 				p.main()
 			})
 		})
@@ -370,6 +397,7 @@ func (p *Todo) main() {
 	ui.Column().Style(mainStyle).Children(func() {
 		selected := p.selectedDay.Peek()
 		currentView := p.view.Peek()
+		searching := strings.TrimSpace(p.searchQuery.Peek()) != ""
 		title := locales.Message("pending")
 		if currentView == viewDay {
 			title = dayTitle(selected)
@@ -379,7 +407,12 @@ func (p *Todo) main() {
 			if currentView == viewDay {
 				ui.Text(dayDetail(selected)).Style(headingDetailStyle)
 			}
+			p.searchBox()
 		})
+		if searching {
+			p.searchSection()
+			return
+		}
 		if currentView != viewCompleted {
 			p.compose()
 		}
@@ -394,6 +427,91 @@ func (p *Todo) main() {
 		}
 		p.section(locales.Message(currentView), len(items), items, locales.Message("noTasks"))
 	})
+}
+
+func (p *Todo) searchBox() {
+	ui.SearchField(p.searchQuery).
+		Placeholder(locales.Message("searchTodos")).
+		Label(locales.Message("searchTodos")).
+		OnChange(p.search).
+		Style(searchStyle)
+}
+
+func (p *Todo) searchSection() {
+	items := p.searchTasks.Peek()
+	ui.Row().Style(sectionTitleStyle).Children(func() {
+		ui.Text(locales.Message("searchResults"))
+		ui.Text(strconv.Itoa(len(items))).Style(sectionCountStyle)
+	})
+	if p.searchLoading.Peek() {
+		ui.Text(locales.Message("searching")).Style(emptyStyle)
+		return
+	}
+	if len(items) == 0 {
+		ui.Text(locales.Message("noSearchResults")).Style(emptyStyle)
+		return
+	}
+	ui.Column().Style(listStyle).Children(func() {
+		for _, item := range items {
+			p.searchTaskRow(item)
+		}
+	})
+}
+
+func (p *Todo) search() {
+	query := strings.TrimSpace(p.searchQuery.Peek())
+	if p.searchDebounceCancel != nil {
+		p.searchDebounceCancel()
+		p.searchDebounceCancel = nil
+	}
+	if p.searchCancel != nil {
+		p.searchCancel()
+		p.searchCancel = nil
+	}
+	version := p.searchVersion.Peek() + 1
+	p.searchVersion.Set(version)
+	if query == "" {
+		p.searchLoading.Set(false)
+		p.searchTasks.Set([]task{})
+		return
+	}
+	store := p.store
+	if store == nil {
+		p.searchLoading.Set(false)
+		p.searchTasks.Set([]task{})
+		return
+	}
+	ctx := ui.Current()
+	p.searchLoading.Set(true)
+	p.searchTasks.Set([]task{})
+	p.searchDebounceCancel = ctx.After(searchDelay, func() {
+		p.searchDebounceCancel = nil
+		p.runSearch(store, query, version, ctx)
+	})
+}
+
+func (p *Todo) runSearch(store *storage.Store, query string, version int, ctx *ui.Context) {
+	searchCtx, cancel := context.WithCancel(context.Background())
+	p.searchCancel = cancel
+	go func() {
+		items, err := store.SearchTodos(searchCtx, query)
+		ctx.Post(func() {
+			if p.searchVersion.Peek() != version {
+				return
+			}
+			p.searchCancel = nil
+			p.searchLoading.Set(false)
+			if err != nil {
+				log.Printf("search todo titles: %v", err)
+				return
+			}
+			loaded := make([]task, 0, len(items))
+			for _, item := range items {
+				loaded = append(loaded, taskFromStorage(item))
+			}
+			p.searchTasks.Set(loaded)
+		})
+	}()
 }
 
 func (p *Todo) compose() {
@@ -437,9 +555,17 @@ func (p *Todo) section(title string, count int, items []task, empty string) {
 }
 
 func (p *Todo) taskRow(item task) {
+	p.renderTaskRow(item, false)
+}
+
+func (p *Todo) searchTaskRow(item task) {
+	p.renderTaskRow(item, true)
+}
+
+func (p *Todo) renderTaskRow(item task, searching bool) {
 	checked := ui.NewSignal(item.Status == storage.TodoStatusCompleted)
 	ui.Row().Style(taskRowStyle).Children(func() {
-		if p.view.Peek() == viewDay && item.ScheduledDay != "" {
+		if !searching && p.view.Peek() == viewDay && item.ScheduledDay != "" {
 			ui.Box().Style(taskSlotStyle).Children(func() {
 				ui.Button(p.taskTime(item)).Style(taskScheduleStyle).Label(locales.Message("scheduleTask")).OnClick(func() {
 					p.openTaskPicker(item)
@@ -459,18 +585,22 @@ func (p *Todo) taskRow(item task) {
 				style = taskDoneStyle
 			}
 			ui.Text(item.Title).Style(style)
-			if meta := p.taskMeta(item); meta != "" {
+			meta := p.taskMeta(item)
+			if searching {
+				meta = p.taskDateTime(item)
+			}
+			if meta != "" {
 				ui.Text(meta).Style(taskMetaStyle)
 			}
 		})
-		if item.Status == storage.TodoStatusPending && item.ScheduledDay == "" && (p.view.Peek() == viewDay || p.view.Peek() == viewPending) {
+		if item.Status == storage.TodoStatusPending && item.ScheduledDay == "" && (searching || p.view.Peek() == viewDay || p.view.Peek() == viewPending) {
 			ui.Button("").Style(taskScheduleStyle).Label(locales.Message("scheduleTask")).OnClick(func() {
 				p.openTaskPicker(item)
 			}).Children(func() {
 				ui.Icon(calendarPlusIcon).Style(s.Width(18), s.Height(18))
 			})
 		}
-		if p.view.Peek() == viewCompleted {
+		if (searching && item.Status == storage.TodoStatusCompleted) || p.view.Peek() == viewCompleted {
 			ui.Button("").Style(taskDeleteStyle).Label(locales.Message("deleteTask")).Tooltip(locales.Message("deleteTask")).OnClick(func() {
 				p.deleteTask(item.ID)
 			}).Children(func() {

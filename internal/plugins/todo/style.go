@@ -64,6 +64,7 @@ var (
 	headingStyle = s.Of(
 		s.Direction(s.Horizontal),
 		s.Align(s.Center),
+		s.Width(s.Fill),
 		s.Gap(13),
 	)
 	headingTitleStyle = s.Of(
@@ -74,6 +75,13 @@ var (
 		s.FontSize(13),
 		s.Padding(4, 0, 0, 0),
 		s.TextColor(s.Palette.TextMuted),
+	)
+	searchStyle = s.Of(
+		s.Width(200),
+		s.Height(36),
+		s.MarginLeft(s.AutoMargin),
+		s.AlignSelf(s.Center),
+		s.Background(s.Palette.Background),
 	)
 	composeStyle = s.Of(
 		s.Width(s.Fill),

@@ -71,6 +71,10 @@ func (s *Store) ListScheduledDayTodos(ctx context.Context, day string) ([]Todo, 
 	)
 }
 
+func (s *Store) SearchTodos(ctx context.Context, title string) ([]Todo, error) {
+	return s.listTodos(ctx, todo.TitleContainsFold(title))
+}
+
 func (s *Store) CountTodoStatuses(ctx context.Context) (TodoStatusCounts, error) {
 	var rows []struct {
 		Status string `json:"status"`

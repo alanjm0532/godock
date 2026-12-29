@@ -44,7 +44,7 @@ func (l *App) view() {
 		ui.Box().Style(appstyle.ResultsBox).Children(func() {
 			l.list = ui.List(l.results, resultKey, l.row).Select(l.chosen).RowLabel(func(result pluginapi.Result) string {
 				return result.Display.Title
-			}).RowStyle(appstyle.RowStyle).OnActivate(func(pluginapi.Result) { l.open() }).Style(appstyle.List)
+			}).RowStyle(appstyle.RowStyle).Style(appstyle.List)
 			ui.Show(func() bool { return len(l.results.Get()) == 0 }, func() {
 				ui.Text(locales.NoResults()).Style(appstyle.Empty)
 			})
@@ -72,6 +72,10 @@ func (l *App) view() {
 }
 
 func (l *App) row(result pluginapi.Result, r ui.ListRow) {
+	r.Element().OnClick(func() {
+		l.chosen.Set(resultKey(result))
+		l.open()
+	})
 	display := result.Display
 	ui.Row().Style(appstyle.SelectedRow(r.Selected)).Children(func() {
 		if bitmap := l.iconOf(display.Icon); bitmap != nil {

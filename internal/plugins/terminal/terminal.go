@@ -111,15 +111,17 @@ func (p *Terminal) open(command string, execute bool) error {
 			mygoterminal.View(term).Style(terminalViewStyle).Focus()
 		}),
 	})
-	if err := win.SetIcon(terminalIcon); err != nil {
-		log.Printf("set terminal icon: %v", err)
+	if iconErr := win.SetIcon(terminalIcon); iconErr != nil {
+		log.Printf("set terminal icon: %v", iconErr)
 	}
 	p.mu.Lock()
 	p.sessions[term] = terminalSession{term: term, win: win}
 	p.mu.Unlock()
 	close(ready)
 	win.OnClosed(func() {
-		term.Close()
+		if closeErr := term.Close(); closeErr != nil {
+			log.Printf("close terminal: %v", closeErr)
+		}
 		p.mu.Lock()
 		delete(p.sessions, term)
 		p.mu.Unlock()
@@ -144,7 +146,9 @@ func (p *Terminal) Close() {
 	p.mu.Unlock()
 
 	for _, session := range sessions {
-		session.term.Close()
+		if err := session.term.Close(); err != nil {
+			log.Printf("close terminal: %v", err)
+		}
 		session.win.Close()
 	}
 }

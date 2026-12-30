@@ -11,6 +11,7 @@ import (
 	jsonformatterplugin "github.com/alanjm0532/godock/internal/plugins/jsonformatter"
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
 	requestplugin "github.com/alanjm0532/godock/internal/plugins/request"
+	terminalplugin "github.com/alanjm0532/godock/internal/plugins/terminal"
 	textplugin "github.com/alanjm0532/godock/internal/plugins/text"
 	todoplugin "github.com/alanjm0532/godock/internal/plugins/todo"
 	webplugin "github.com/alanjm0532/godock/internal/plugins/web"
@@ -25,6 +26,7 @@ var builtinPluginFactories = []func() plugin.Plugin{
 	func() plugin.Plugin { return jsonformatterplugin.New() },
 	func() plugin.Plugin { return launcherplugin.New() },
 	func() plugin.Plugin { return requestplugin.New() },
+	func() plugin.Plugin { return terminalplugin.New() },
 	func() plugin.Plugin { return textplugin.New() },
 	func() plugin.Plugin { return todoplugin.New() },
 	func() plugin.Plugin { return webplugin.New() },

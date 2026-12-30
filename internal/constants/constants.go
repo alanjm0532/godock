@@ -30,6 +30,7 @@ const (
 	JSONFormatterPluginID = "jsonformatter"
 	LauncherPluginID      = "launcher"
 	RequestPluginID       = "request"
+	TerminalPluginID      = "terminal"
 	TextPluginID          = "text"
 	TodoPluginID          = "todo"
 	WebPluginID           = "webplugins"
@@ -40,6 +41,7 @@ const (
 	DiffPriority          = 200
 	JSONFormatterPriority = 180
 	RequestPriority       = 175
+	TerminalPriority      = 165
 	WebPriority           = 170
 	TextPriority          = 160
 	TodoPriority          = 155
@@ -55,6 +57,7 @@ const (
 	TextSettingsPriority          = 475
 	TodoSettingsPriority          = 325
 	RequestSettingsPriority       = 450
+	TerminalSettingsPriority      = 425
 	JSONFormatterSettingsPriority = 400
 	DiffSettingsPriority          = 300
 	CalculatorSettingsPriority    = 200

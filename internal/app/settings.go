@@ -167,6 +167,13 @@ func (l *App) savePluginSettings(p pluginapi.Plugin) {
 
 func (l *App) registerInitialShortcut() {
 	requested := l.settings.shortcut.Peek().Accelerator()
+	if requested == "" {
+		return
+	}
+	if mygo.GlobalShortcut.IsRegistered(requested) {
+		l.shortcut.Set(requested)
+		return
+	}
 	if err := mygo.GlobalShortcut.Register(requested, l.toggle); err != nil {
 		log.Printf("shortcut %s: %v", requested, err)
 		return

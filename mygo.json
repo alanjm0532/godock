@@ -2,7 +2,7 @@
   "name": "GoDock",
   "slug": "godock",
   "identifier": "godock",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "out": "build",
   "updates": {
     "publicKey": "rPtPe05lNbHs4yZqOxmTYtqjqGM12IIyJ13TzhrJnXY=",

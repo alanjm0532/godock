@@ -1,6 +1,7 @@
 {
   "name": "GoDock",
-  "identifier": "com.alanjm0532.godock",
+  "slug": "godock",
+  "identifier": "godock",
   "version": "0.1.25",
   "out": "build",
   "updates": {
@@ -8,9 +9,11 @@
     "github": "alanjm0532/dock"
   },
   "ios": {
+    "identifier": "com.alanjm0532.godock",
     "minimumSystemVersion": "17.0"
   },
   "android": {
+    "identifier": "com.alanjm0532.godock",
     "minSdk": 26
   },
   "icon": "internal/app/assets/icon.png",

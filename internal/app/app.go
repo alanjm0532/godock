@@ -4,7 +4,6 @@ import (
 	"context"
 	"log"
 	"slices"
-	"time"
 
 	"github.com/alanjm0532/godock/internal/app/access"
 	"github.com/alanjm0532/godock/internal/constants"
@@ -138,11 +137,9 @@ func (l *App) Ready() {
 	})
 	mygo.App.OnLocaleChanged(func(string) { l.refreshSearchPlugins() })
 
+	l.registerInitialShortcut()
 	l.startPluginSettingsTimers()
 	l.setUpTray()
-	time.AfterFunc(2*time.Second, func() {
-		mygo.RunOnMain(l.registerInitialShortcut)
-	})
 	if !mygo.App.WasOpenedAtLogin() {
 		l.Show()
 	}

@@ -18,6 +18,7 @@ func main() {
 }
 
 func run() error {
+	util.PrepareDesktopEntryEnvironment()
 	if !mygo.App.RequestSingleInstanceLock() {
 		return nil // the running launcher shows itself (OnSecondInstance)
 	}

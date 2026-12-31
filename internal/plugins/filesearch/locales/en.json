@@ -1,0 +1,5 @@
+{
+  "@@locale": "en",
+  "name": "File Search",
+  "description": "Search files with fd"
+}

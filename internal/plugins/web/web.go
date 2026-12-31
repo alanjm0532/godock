@@ -837,16 +837,16 @@ func (p *WebPlugins) openWindow(id string) error {
 		if existing >= 0 {
 			continue
 		}
-		webView, err := window.NewWebView(mygo.WebViewOptions{
+		webView, createErr := window.NewWebView(mygo.WebViewOptions{
 			URL:             targetURL,
 			Page:            mygo.PageOptions{Untrusted: true},
 			BackgroundColor: appstyle.WindowBackground,
 		})
-		if err != nil {
+		if createErr != nil {
 			for _, tab := range newTabs {
 				tab.View.Destroy()
 			}
-			return err
+			return createErr
 		}
 		webView.Page().OnDidFailLoad(func(loadErr *mygo.LoadError) {
 			log.Printf("load Web plugin %s: %v", id, loadErr)

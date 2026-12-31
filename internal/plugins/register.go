@@ -8,6 +8,7 @@ import (
 	browserplugin "github.com/alanjm0532/godock/internal/plugins/browser"
 	calculatorplugin "github.com/alanjm0532/godock/internal/plugins/calculator"
 	diffplugin "github.com/alanjm0532/godock/internal/plugins/diff"
+	filesearchplugin "github.com/alanjm0532/godock/internal/plugins/filesearch"
 	jsonformatterplugin "github.com/alanjm0532/godock/internal/plugins/jsonformatter"
 	launcherplugin "github.com/alanjm0532/godock/internal/plugins/launcher"
 	requestplugin "github.com/alanjm0532/godock/internal/plugins/request"
@@ -21,6 +22,7 @@ import (
 var builtinPluginFactories = []func() plugin.Plugin{
 	func() plugin.Plugin { return bookmarksplugin.New() },
 	func() plugin.Plugin { return diffplugin.New() },
+	func() plugin.Plugin { return filesearchplugin.New() },
 	func() plugin.Plugin { return browserplugin.New() },
 	func() plugin.Plugin { return calculatorplugin.New() },
 	func() plugin.Plugin { return jsonformatterplugin.New() },

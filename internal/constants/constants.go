@@ -27,6 +27,7 @@ const (
 	BrowserPluginID       = "browser"
 	CalculatorPluginID    = "calculator"
 	DiffPluginID          = "diff"
+	FileSearchPluginID    = "filesearch"
 	JSONFormatterPluginID = "jsonformatter"
 	LauncherPluginID      = "launcher"
 	RequestPluginID       = "request"
@@ -39,6 +40,7 @@ const (
 const (
 	CalculatorPriority    = 200
 	DiffPriority          = 200
+	FileSearchPriority    = 130
 	JSONFormatterPriority = 180
 	RequestPriority       = 175
 	TerminalPriority      = 165

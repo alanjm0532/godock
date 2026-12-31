@@ -144,6 +144,8 @@ func (p *JSONFormatter) view() {
 		})
 		ui.Row().Style(jsonToolbarStyle).Children(func() {
 			ui.Button(jsonLocales.Reformat()).Style(jsonButtonStyle).OnClick(p.reformat)
+			ui.Button(jsonLocales.Catalog.Say("escapeJSON", nil)).Style(jsonButtonStyle).OnClick(p.escape)
+			ui.Button(jsonLocales.Catalog.Say("unescapeJSON", nil)).Style(jsonButtonStyle).OnClick(p.unescape)
 			ui.Button(jsonLocales.CollapseAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.FoldAll) })
 			ui.Button(jsonLocales.ExpandAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.UnfoldAll) })
 			ui.Box().Style(jsonToolbarSpacerStyle)
@@ -154,12 +156,25 @@ func (p *JSONFormatter) view() {
 }
 
 func (p *JSONFormatter) reformat() {
-	formatted, err := formatJSON(p.buffer.String())
+	formatted, err := formatJSON(unescapeJSON(p.buffer.String()))
 	if err != nil {
 		ui.Current().Toast(jsonLocales.InvalidJSON())
 		return
 	}
 	p.buffer.Set(formatted)
+}
+
+func (p *JSONFormatter) escape() {
+	escaped, err := escapeJSON(p.buffer.String())
+	if err != nil {
+		ui.Current().Toast(jsonLocales.InvalidJSON())
+		return
+	}
+	p.buffer.Set(escaped)
+}
+
+func (p *JSONFormatter) unescape() {
+	p.buffer.Set(unescapeJSON(p.buffer.String()))
 }
 
 func (p *JSONFormatter) copy(escaped bool) {
@@ -169,10 +184,26 @@ func (p *JSONFormatter) copy(escaped bool) {
 		return
 	}
 	if escaped {
-		compact = strings.NewReplacer("\\", "\\\\", "\"", "\\\"").Replace(compact)
+		compact = escapeJSONText(compact)
 	}
 	mygo.Clipboard.WriteText(compact)
 	ui.Current().Toast(jsonLocales.Copied())
+}
+
+func escapeJSON(input string) (string, error) {
+	compact, err := compactJSON(input)
+	if err != nil {
+		return "", err
+	}
+	return escapeJSONText(compact), nil
+}
+
+func escapeJSONText(input string) string {
+	return strings.NewReplacer("\\", "\\\\", "\"", "\\\"").Replace(input)
+}
+
+func unescapeJSON(input string) string {
+	return strings.NewReplacer("\\\"", "\"", "\\\\", "\\").Replace(input)
 }
 
 func formatJSON(input string) (string, error) {

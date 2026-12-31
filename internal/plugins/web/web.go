@@ -831,8 +831,9 @@ func (p *WebPlugins) openWindow(id string) error {
 		}
 	}
 	for targetIndex, targetURL := range targetURLs {
+		tabID := fmt.Sprintf("%s:%d", id, targetIndex)
 		existing := slices.IndexFunc(tabs, func(tab *webTab) bool {
-			return tab.PluginID == id && tab.URL == targetURL
+			return tab.ID == tabID && tab.URL == targetURL
 		})
 		if existing >= 0 {
 			continue
@@ -852,7 +853,7 @@ func (p *WebPlugins) openWindow(id string) error {
 			log.Printf("load Web plugin %s: %v", id, loadErr)
 		})
 		tab := &webTab{
-			ID:       fmt.Sprintf("%s:%d", id, targetIndex),
+			ID:       tabID,
 			PluginID: id,
 			URL:      targetURL,
 			Name:     ui.NewSignal(limitTabTitle(item.Name)),
@@ -915,19 +916,21 @@ func (w *webWindow) viewContent() {
 		}
 	})
 	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Align(mygostyle.Stretch)).Children(func() {
-		ui.Row().Style(appstyle.DocumentTabBar).Children(func() {
-			tabs := ui.TabsBase(w.selected)
-			tabs.List.Style(appstyle.DocumentTabList).Scrollbars(false).Children(func() {
-				ui.For(w.tabs, func(item *webTab) string { return item.ID }, func(item *webTab) {
-					tabs.Tab().Label(item.Name).Style(appstyle.DocumentTab).Children(func() {
-						ui.Text(item.Name).Style(appstyle.DocumentTabName)
-						tabs.CloseButton().Style(appstyle.DocumentCloseTab).Children(func() {
-							ui.Text("×").Style(appstyle.DocumentCloseTabText)
+		ui.Show(func() bool { return len(w.tabs.Get()) > 1 }, func() {
+			ui.Row().Style(appstyle.DocumentTabBar).Children(func() {
+				tabs := ui.TabsBase(w.selected)
+				tabs.List.Style(appstyle.DocumentTabList).Scrollbars(false).Children(func() {
+					ui.For(w.tabs, func(item *webTab) string { return item.ID }, func(item *webTab) {
+						tabs.Tab().Label(item.Name).Style(appstyle.DocumentTab).Children(func() {
+							ui.Text(item.Name).Style(appstyle.DocumentTabName)
+							tabs.CloseButton().Style(appstyle.DocumentCloseTab).Children(func() {
+								ui.Text("×").Style(appstyle.DocumentCloseTabText)
+							})
 						})
 					})
 				})
+				tabs.OnClose(w.removeTab)
 			})
-			tabs.OnClose(w.removeTab)
 		})
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.MinHeight(0)).Children(func() {
 			ui.For(w.tabs, func(item *webTab) string { return item.ID }, func(item *webTab) {

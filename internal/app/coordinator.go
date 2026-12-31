@@ -3,6 +3,8 @@ package app
 import (
 	"cmp"
 	"context"
+	"log"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -152,6 +154,15 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 			continue
 		}
 		waitGroup.Go(func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					results[i] = nil
+					log.Printf("plugin %s search panicked (request %s): %v\n%s",
+						info.manifest.ID, pluginRequest.RequestID, recovered, debug.Stack(),
+					)
+				}
+			}()
+
 			results[i] = info.plugin.Search(ctx, pluginRequest)
 			_, opensWindow := info.plugin.(plugin.WindowOpener)
 			if pluginRequest.KeywordMatch && (!opensWindow || len(results[i]) == 0) {

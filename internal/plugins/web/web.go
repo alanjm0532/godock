@@ -34,8 +34,9 @@ import (
 )
 
 const (
-	windowWidth  = 1280
-	windowHeight = 900
+	windowWidth      = 1280
+	windowHeight     = 900
+	maxTabTitleRunes = 14
 )
 
 // This icon is used for Web plugins that do not provide a favicon.
@@ -441,7 +442,7 @@ func (p *WebPlugins) update(id, name string, ctx plugin.SettingsContext) {
 			if current := p.window; current != nil {
 				for tabIndex, tab := range current.tabs.Peek() {
 					if tab.PluginID == id {
-						tab.Name.Set(name)
+						tab.Name.Set(limitTabTitle(name))
 						if current.selected.Peek() == tabIndex {
 							current.window.SetTitle(name)
 						}
@@ -850,13 +851,13 @@ func (p *WebPlugins) openWindow(id string) error {
 			ID:       fmt.Sprintf("%s:%d", id, targetIndex),
 			PluginID: id,
 			URL:      targetURL,
-			Name:     ui.NewSignal(item.Name),
+			Name:     ui.NewSignal(limitTabTitle(item.Name)),
 			View:     webView,
 		}
 		tabs = append(tabs, tab)
 		newTabs = append(newTabs, tab)
 		tab.View.Page().OnPageTitleUpdated(func(event *mygo.TitleEvent) {
-			tab.Name.Set(event.Title)
+			tab.Name.Set(limitTabTitle(event.Title))
 			if slices.Index(current.tabs.Peek(), tab) == current.selected.Peek() {
 				window.SetTitle(event.Title)
 			}
@@ -892,6 +893,14 @@ func (p *WebPlugins) pluginByID(id string) (webPlugin, bool) {
 		}
 	}
 	return webPlugin{}, false
+}
+
+func limitTabTitle(title string) string {
+	runes := []rune(strings.TrimSpace(title))
+	if len(runes) > maxTabTitleRunes {
+		return string(runes[:maxTabTitleRunes])
+	}
+	return string(runes)
 }
 
 func (w *webWindow) viewContent() {

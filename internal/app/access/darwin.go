@@ -3,6 +3,7 @@
 package access
 
 import (
+	"context"
 	"log"
 
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -14,8 +15,11 @@ import (
 )
 
 type Permissions struct {
-	denied *ui.Signal[bool]
-	open   *ui.Signal[bool]
+	denied        *ui.Signal[bool]
+	open          *ui.Signal[bool]
+	refreshSearch func()
+	guideContext  context.Context
+	guiding       bool
 }
 
 func (p *Permissions) Initialize(refreshSearch func()) {
@@ -23,15 +27,22 @@ func (p *Permissions) Initialize(refreshSearch func()) {
 	util.SetFileAccess(granted)
 	p.denied = ui.NewSignal(!granted)
 	p.open = ui.NewSignal(false)
+	p.refreshSearch = refreshSearch
+	guideContext, cancelGuide := context.WithCancel(context.Background())
+	p.guideContext = guideContext
+	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { cancelGuide() })
 	mygo.App.OnDidBecomeActive(func() {
-		granted := checkFileAccess()
-		if !util.SetFileAccess(granted) {
-			return
-		}
-		p.denied.Set(!granted)
-		p.DismissDialog()
-		refreshSearch()
+		p.updateFileAccess(checkFileAccess())
 	})
+}
+
+func (p *Permissions) updateFileAccess(granted bool) {
+	if !util.SetFileAccess(granted) {
+		return
+	}
+	p.denied.Set(!granted)
+	p.DismissDialog()
+	p.refreshSearch()
 }
 
 func checkFileAccess() bool {
@@ -63,7 +74,7 @@ func (p *Permissions) Settings(hasAffectedPlugins func() bool) {
 					ui.Text(locales.Catalog.Say("fileAccessPluginsInactive", nil)).Style(appstyle.SettingsDescription)
 				})
 			})
-			ui.Button(locales.Catalog.Say("openFullDiskAccess", nil)).Style(appstyle.SettingsActionButton).OnClick(openFileAccessSettings)
+			ui.Button(locales.Catalog.Say("openFullDiskAccess", nil)).Style(appstyle.SettingsActionButton).OnClick(p.startFileAccessGuide)
 		})
 	})
 }
@@ -79,15 +90,34 @@ func (p *Permissions) Dialog() {
 			ui.Button(locales.Catalog.Say("fileAccessLater", nil)).OnClick(p.DismissDialog)
 			ui.PrimaryButton(locales.Catalog.Say("openFullDiskAccess", nil)).OnClick(func() {
 				p.DismissDialog()
-				openFileAccessSettings()
+				p.startFileAccessGuide()
 			})
 		})
 	})
 }
 
-func openFileAccessSettings() {
-	if err := permissionflow.OpenSettings(permissionflow.FullDiskAccess); err != nil {
-		log.Printf("open macOS Full Disk Access settings: %v", err)
-		ui.Current().Toast(err.Error())
+func (p *Permissions) startFileAccessGuide() {
+	if p.guiding || !p.denied.Peek() {
+		return
 	}
+	p.guiding = true
+	current := ui.Current()
+	ctx := p.guideContext
+	go func() {
+		status, err := permissionflow.Guide(ctx, permissionflow.FullDiskAccess, permissionflow.GuideOptions{})
+		current.Post(func() {
+			p.guiding = false
+			if ctx.Err() != nil {
+				return
+			}
+			if err != nil {
+				log.Printf("guide macOS Full Disk Access: %v", err)
+				current.Toast(err.Error())
+				return
+			}
+			if status == permissionflow.Granted {
+				p.updateFileAccess(true)
+			}
+		})
+	}()
 }

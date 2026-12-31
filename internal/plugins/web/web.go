@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/components/multiurl"
 	"github.com/alanjm0532/godock/internal/constants"
 	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
@@ -33,8 +34,8 @@ import (
 )
 
 const (
-	windowWidth  = 1100
-	windowHeight = 760
+	windowWidth  = 1280
+	windowHeight = 900
 )
 
 // This icon is used for Web plugins that do not provide a favicon.
@@ -46,6 +47,7 @@ type storedPlugin struct {
 	ID             string   `json:"id"`
 	Name           string   `json:"name"`
 	URL            string   `json:"url,omitempty"`
+	URLs           []string `json:"urls,omitempty"`
 	Enabled        *bool    `json:"enabled,omitempty"`
 	SearchKeywords []string `json:"searchKeywords,omitempty"`
 }
@@ -58,6 +60,7 @@ type webPlugin struct {
 	ID             string
 	Name           string
 	URL            string
+	URLs           []string
 	Enabled        bool
 	IconPNG        []byte
 	SearchKeywords []string
@@ -75,9 +78,18 @@ type searchIndex struct {
 	plugins []webPlugin
 }
 
+type webTab struct {
+	ID       string
+	PluginID string
+	URL      string
+	Name     *ui.Signal[string]
+	View     *mygo.WebView
+}
+
 type webWindow struct {
-	window *mygo.Window
-	view   *ui.Signal[*mygo.WebView]
+	window   *mygo.Window
+	tabs     *ui.Signal[[]*webTab]
+	selected *ui.Signal[int]
 }
 
 // WebPlugins provides uploaded Web bundles and web links as search results.
@@ -90,8 +102,8 @@ type WebPlugins struct {
 	drafts        map[string]*webDraft
 	icons         map[string]*ui.Bitmap
 	urlDialog     *ui.Signal[bool]
-	urlDraft      *ui.Signal[string]
-	windows       map[string]*webWindow
+	urlEditID     *ui.Signal[string]
+	window        *webWindow
 	server        *http.Server
 	baseURL       string
 	writeSettings func(any) error
@@ -104,8 +116,7 @@ func New() *WebPlugins {
 		drafts:    make(map[string]*webDraft),
 		icons:     make(map[string]*ui.Bitmap),
 		urlDialog: ui.NewSignal(false),
-		urlDraft:  ui.NewSignal(""),
-		windows:   make(map[string]*webWindow),
+		urlEditID: ui.NewSignal(""),
 	}
 	var err error
 	p.files, err = util.OpenPluginData(p)
@@ -198,10 +209,16 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 			enabled = *item.Enabled
 		}
 		loadedPlugin := webPlugin{
-			ID: item.ID, Name: item.Name, URL: item.URL, Enabled: enabled,
+			ID: item.ID, Name: item.Name, URL: item.URL, URLs: slices.Clone(item.URLs), Enabled: enabled,
 			SearchKeywords: util.NormalizeSearchKeywords(item.SearchKeywords),
 		}
-		if item.URL != "" {
+		if len(loadedPlugin.URLs) == 0 && item.URL != "" {
+			loadedPlugin.URLs = []string{item.URL}
+		}
+		if len(loadedPlugin.URLs) > 0 {
+			loadedPlugin.URL = loadedPlugin.URLs[0]
+		}
+		if len(loadedPlugin.URLs) > 0 {
 			loaded = append(loaded, loadedPlugin)
 			continue
 		}
@@ -255,7 +272,7 @@ func snapshotSettings(plugins []webPlugin) settings {
 	for _, item := range plugins {
 		enabled := item.Enabled
 		items = append(items, storedPlugin{
-			ID: item.ID, Name: item.Name, URL: item.URL, Enabled: &enabled,
+			ID: item.ID, Name: item.Name, URL: item.URL, URLs: slices.Clone(item.URLs), Enabled: &enabled,
 			SearchKeywords: item.SearchKeywords,
 		})
 	}
@@ -271,7 +288,7 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 			p.importPlugin(ctx)
 		})
 		ui.Button(weblocales.Catalog.Say("addWebLink", nil)).Style(appstyle.SettingsActionButton).OnClick(func() {
-			p.urlDraft.Set("")
+			p.urlEditID.Set("")
 			p.urlDialog.Set(true)
 		})
 	})
@@ -282,16 +299,30 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 		})
 	})
 	ui.Dialog(p.urlDialog, func(panel ui.Element) {
+		editID := p.urlEditID.Peek()
+		initialURLs := p.pluginURLsForEdit(editID)
+		input := multiurl.New(
+			initialURLs,
+			weblocales.Catalog.Say("webLinkURLPlaceholder", nil),
+			weblocales.Catalog.Say("addWebLinkURL", nil),
+			weblocales.Catalog.Say("removeWebLinkURL", nil),
+		)
 		add := func() {
-			if err := p.addURLPlugin(p.urlDraft.Peek(), ctx); err != nil {
+			var err error
+			if editID == "" {
+				err = p.addURLPlugin(input.Values(), ctx)
+			} else {
+				err = p.editURLPlugin(editID, input.Values(), ctx)
+			}
+			if err != nil {
 				ui.Current().Toast(err.Error())
 				return
 			}
 			p.urlDialog.Set(false)
 		}
 		panel.Label(weblocales.Catalog.Say("webLinkURL", nil)).Style(mygostyle.Gap(12))
-		ui.TextInput(p.urlDraft).Placeholder(weblocales.Catalog.Say("webLinkURLPlaceholder", nil)).OnSubmit(add).AutoFocus().Label(weblocales.Catalog.Say("webLinkURL", nil))
-		ui.Row().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Justify(mygostyle.End)).Children(func() {
+		input.Render()
+		ui.Row().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Justify(mygostyle.End), mygostyle.Gap(8)).Children(func() {
 			ui.PrimaryButton(weblocales.Catalog.Say("saveWebLink", nil)).OnClick(add)
 		})
 	})
@@ -314,6 +345,14 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 				p.update(item.ID, name, ctx)
 			})
 			ui.Row().Style(pluginActionGroup).Children(func() {
+				if item.URL != "" {
+					ui.Button("").Label(weblocales.Catalog.Say("editWebLink", nil)).Tooltip(weblocales.Catalog.Say("editWebLink", nil)).Style(appstyle.SettingsIconButton).Children(func() {
+						ui.Icon(editPluginIcon).Style(appstyle.SettingsActionIcon)
+					}).OnClick(func() {
+						p.urlEditID.Set(item.ID)
+						p.urlDialog.Set(true)
+					})
+				}
 				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
 					ui.Icon(openPluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
@@ -399,8 +438,16 @@ func (p *WebPlugins) update(id, name string, ctx plugin.SettingsContext) {
 	for index := range p.plugins {
 		if p.plugins[index].ID == id {
 			p.plugins[index].Name = name
-			if current := p.windows[id]; current != nil {
-				current.window.SetTitle(name)
+			if current := p.window; current != nil {
+				for tabIndex, tab := range current.tabs.Peek() {
+					if tab.PluginID == id {
+						tab.Name.Set(name)
+						if current.selected.Peek() == tabIndex {
+							current.window.SetTitle(name)
+						}
+						break
+					}
+				}
 			}
 			break
 		}
@@ -450,11 +497,11 @@ func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
 	}
 	p.plugins = filtered
 	p.index = buildSearchIndex(filtered)
-	if current := p.windows[id]; current != nil {
-		current.window.Close()
-		delete(p.windows, id)
-	}
+	current := p.window
 	p.mu.Unlock()
+	if current != nil {
+		current.removeTabsByPluginID(id)
+	}
 	delete(p.drafts, id)
 	if localBundle && p.files != nil {
 		if err := p.files.RemoveSubdir(id); err != nil {
@@ -507,12 +554,12 @@ func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 	}()
 }
 
-func (p *WebPlugins) addURLPlugin(raw string, ctx plugin.SettingsContext) error {
-	parsed, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
-		return errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+func (p *WebPlugins) addURLPlugin(rawURLs []string, ctx plugin.SettingsContext) error {
+	urls, name, err := parseURLList(rawURLs)
+	if err != nil {
+		return err
 	}
-	item := webPlugin{ID: uuid.NewString(), Name: parsed.Hostname(), URL: parsed.String(), Enabled: true}
+	item := webPlugin{ID: uuid.NewString(), Name: name, URL: urls[0], URLs: urls, Enabled: true}
 	p.mu.Lock()
 	p.plugins = append(p.plugins, item)
 	items := append([]webPlugin(nil), p.plugins...)
@@ -526,6 +573,69 @@ func (p *WebPlugins) addURLPlugin(raw string, ctx plugin.SettingsContext) error 
 		ctx.Refresh()
 	}
 	return nil
+}
+
+func (p *WebPlugins) pluginURLsForEdit(id string) []string {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	item, found := p.pluginByID(id)
+	if !found || item.URL == "" {
+		return nil
+	}
+	if len(item.URLs) > 0 {
+		return slices.Clone(item.URLs)
+	}
+	return []string{item.URL}
+}
+
+func (p *WebPlugins) editURLPlugin(id string, rawURLs []string, ctx plugin.SettingsContext) error {
+	urls, _, err := parseURLList(rawURLs)
+	if err != nil {
+		return err
+	}
+	p.mu.Lock()
+	index := slices.IndexFunc(p.plugins, func(item webPlugin) bool { return item.ID == id && item.URL != "" })
+	if index < 0 {
+		p.mu.Unlock()
+		return fmt.Errorf("web link plugin %q was not found", id)
+	}
+	items := slices.Clone(p.plugins)
+	items[index].URL = urls[0]
+	items[index].URLs = urls
+	p.plugins = items
+	p.index = buildSearchIndex(items)
+	current := p.window
+	p.mu.Unlock()
+	if current != nil {
+		current.removeTabsByPluginID(id)
+	}
+	p.signal.Set(items)
+	if ctx.Save != nil {
+		ctx.Save()
+	}
+	if ctx.Refresh != nil {
+		ctx.Refresh()
+	}
+	return nil
+}
+
+func parseURLList(rawURLs []string) ([]string, string, error) {
+	urls := make([]string, 0, len(rawURLs))
+	name := ""
+	for _, rawURL := range rawURLs {
+		parsed, err := url.Parse(rawURL)
+		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+			return nil, "", errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+		}
+		if len(urls) == 0 {
+			name = parsed.Hostname()
+		}
+		urls = append(urls, parsed.String())
+	}
+	if len(urls) == 0 {
+		return nil, "", errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+	}
+	return urls, name, nil
 }
 
 func (p *WebPlugins) installArchive(source *util.ImportFile) (webPlugin, error) {
@@ -617,6 +727,7 @@ func equalPlugins(a, b []webPlugin) bool {
 	}
 	for index := range a {
 		if a[index].ID != b[index].ID || a[index].Name != b[index].Name || a[index].URL != b[index].URL ||
+			!slices.Equal(a[index].URLs, b[index].URLs) ||
 			a[index].Enabled != b[index].Enabled || !slices.Equal(a[index].SearchKeywords, b[index].SearchKeywords) {
 			return false
 		}
@@ -669,9 +780,12 @@ func (p *WebPlugins) openWindow(id string) error {
 		p.mu.Unlock()
 		return fmt.Errorf("web plugin %q was not found", id)
 	}
-	current := p.windows[id]
+	current := p.window
 	if current == nil {
-		current = &webWindow{view: ui.NewSignal[*mygo.WebView](nil)}
+		current = &webWindow{
+			tabs:     ui.NewSignalFunc[[]*webTab](nil, nil),
+			selected: ui.NewSignal(-1),
+		}
 		current.window = mygo.NewWindow(mygo.WindowOptions{
 			Title:           item.Name,
 			Width:           windowWidth,
@@ -693,19 +807,30 @@ func (p *WebPlugins) openWindow(id string) error {
 			event.PreventDefault()
 			window.Hide()
 		})
-		p.windows[id] = current
+		p.window = current
 	}
 	window := current.window
-	view := current.view
 	baseURL := p.baseURL
-	targetURL := item.URL
 	p.mu.Unlock()
-	if view.Peek() == nil {
-		if targetURL == "" && baseURL == "" {
-			return errors.New("web plugin server is unavailable")
+	targetURLs, err := item.webViewURLs(baseURL)
+	if err != nil {
+		return err
+	}
+	tabs := slices.Clone(current.tabs.Peek())
+	newTabs := make([]*webTab, 0, len(targetURLs))
+	selected := -1
+	for index, tab := range tabs {
+		if tab.PluginID == id {
+			selected = index
+			break
 		}
-		if targetURL == "" {
-			targetURL = baseURL + "/plugins/" + id + "/index.html"
+	}
+	for targetIndex, targetURL := range targetURLs {
+		existing := slices.IndexFunc(tabs, func(tab *webTab) bool {
+			return tab.PluginID == id && tab.URL == targetURL
+		})
+		if existing >= 0 {
+			continue
 		}
 		webView, err := window.NewWebView(mygo.WebViewOptions{
 			URL:             targetURL,
@@ -713,15 +838,51 @@ func (p *WebPlugins) openWindow(id string) error {
 			BackgroundColor: appstyle.WindowBackground,
 		})
 		if err != nil {
+			for _, tab := range newTabs {
+				tab.View.Destroy()
+			}
 			return err
 		}
 		webView.Page().OnDidFailLoad(func(loadErr *mygo.LoadError) {
 			log.Printf("load Web plugin %s: %v", id, loadErr)
 		})
-		view.Set(webView)
+		tab := &webTab{
+			ID:       fmt.Sprintf("%s:%d", id, targetIndex),
+			PluginID: id,
+			URL:      targetURL,
+			Name:     ui.NewSignal(item.Name),
+			View:     webView,
+		}
+		tabs = append(tabs, tab)
+		newTabs = append(newTabs, tab)
+		tab.View.Page().OnPageTitleUpdated(func(event *mygo.TitleEvent) {
+			tab.Name.Set(event.Title)
+			if slices.Index(current.tabs.Peek(), tab) == current.selected.Peek() {
+				window.SetTitle(event.Title)
+			}
+		})
+		if selected < 0 {
+			selected = len(tabs) - 1
+		}
 	}
+	current.tabs.Set(tabs)
+	current.selected.Set(selected)
+	window.SetTitle(tabs[selected].Name.Peek())
 	window.Show()
 	return nil
+}
+
+func (item webPlugin) webViewURLs(baseURL string) ([]string, error) {
+	if len(item.URLs) > 0 {
+		return slices.Clone(item.URLs), nil
+	}
+	if item.URL != "" {
+		return []string{item.URL}, nil
+	}
+	if baseURL == "" {
+		return nil, errors.New("web plugin server is unavailable")
+	}
+	return []string{baseURL + "/plugins/" + item.ID + "/index.html"}, nil
 }
 
 func (p *WebPlugins) pluginByID(id string) (webPlugin, bool) {
@@ -734,21 +895,90 @@ func (p *WebPlugins) pluginByID(id string) (webPlugin, bool) {
 }
 
 func (w *webWindow) viewContent() {
+	ui.Watch(w.selected.Get, func(index, _ int) {
+		items := w.tabs.Peek()
+		if index >= 0 && index < len(items) {
+			w.window.SetTitle(items[index].Name.Peek())
+		}
+	})
 	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Align(mygostyle.Stretch)).Children(func() {
-		ui.Dynamic(func() {
-			if view := w.view.Get(); view != nil {
-				ui.WebView(view).Style(mygostyle.Grow(1))
-			}
+		ui.Row().Style(appstyle.DocumentTabBar).Children(func() {
+			tabs := ui.TabsBase(w.selected)
+			tabs.List.Style(appstyle.DocumentTabList).Scrollbars(false).Children(func() {
+				ui.For(w.tabs, func(item *webTab) string { return item.ID }, func(item *webTab) {
+					tabs.Tab().Label(item.Name).Style(appstyle.DocumentTab).Children(func() {
+						ui.Text(item.Name).Style(appstyle.DocumentTabName)
+						tabs.CloseButton().Style(appstyle.DocumentCloseTab).Children(func() {
+							ui.Text("×").Style(appstyle.DocumentCloseTabText)
+						})
+					})
+				})
+			})
+			tabs.OnClose(w.removeTab)
+		})
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.MinHeight(0)).Children(func() {
+			ui.For(w.tabs, func(item *webTab) string { return item.ID }, func(item *webTab) {
+				ui.OnCleanup(func() { item.View.Destroy() })
+				ui.WebView(item.View).Style(mygostyle.Grow(1), mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Hidden(func() bool {
+					return w.currentTab() != item
+				})
+			})
 		})
 	})
 }
 
+func (w *webWindow) currentTab() *webTab {
+	items := w.tabs.Get()
+	index := w.selected.Get()
+	if index < 0 || index >= len(items) {
+		return nil
+	}
+	return items[index]
+}
+
+func (w *webWindow) removeTab(index int) {
+	items := w.tabs.Peek()
+	if index < 0 || index >= len(items) {
+		return
+	}
+	selected := w.selected.Peek()
+	items = slices.Delete(slices.Clone(items), index, index+1)
+	if len(items) == 0 {
+		w.tabs.Set(items)
+		w.selected.Set(-1)
+		w.window.Hide()
+		return
+	}
+	if selected > index {
+		selected--
+	}
+	if selected < 0 {
+		selected = 0
+	}
+	if selected >= len(items) {
+		selected = len(items) - 1
+	}
+	w.tabs.Set(items)
+	w.selected.Set(selected)
+	w.window.SetTitle(items[selected].Name.Peek())
+}
+
+func (w *webWindow) removeTabsByPluginID(id string) {
+	for {
+		index := slices.IndexFunc(w.tabs.Peek(), func(item *webTab) bool { return item.PluginID == id })
+		if index < 0 {
+			return
+		}
+		w.removeTab(index)
+	}
+}
+
 func (p *WebPlugins) Close() {
 	p.mu.Lock()
-	for _, current := range p.windows {
-		current.window.Destroy()
+	if p.window != nil {
+		p.window.window.Destroy()
 	}
-	p.windows = make(map[string]*webWindow)
+	p.window = nil
 	server := p.server
 	p.server = nil
 	p.mu.Unlock()

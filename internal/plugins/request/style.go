@@ -18,7 +18,7 @@ var (
 	metricStyle         = s.Of(hintStyle, s.SingleLine(true), s.NoShrink(true))
 	windowStyle         = s.Of(s.Width(s.Fill), s.Height(s.Fill), background)
 	requestTabBarStyle  = s.Of(style.DocumentTabBar, background)
-	requestTabNameStyle = s.Of(style.DocumentTabName, s.SingleLine(true), s.FontSize(13))
+	requestTabNameStyle = s.Of(style.DocumentTabName, s.FontSize(13))
 	pageStyle           = s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Padding(16), s.Gap(14), background)
 	barStyle            = s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))
 	methodStyle         = s.Of(background, s.MinWidth(114), s.Height(38), s.TextColor(s.Palette.Accent), s.FontWeight(s.Semibold))

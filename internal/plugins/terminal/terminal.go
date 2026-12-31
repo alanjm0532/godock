@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -26,6 +27,8 @@ type terminalSession struct {
 	win  *mygo.Window
 }
 
+var defaultSearchKeywords = [...]string{"terminal", "term"}
+
 // Terminal opens a new native terminal window for each executed search result.
 type Terminal struct {
 	mu       sync.Mutex
@@ -43,7 +46,7 @@ func (p *Terminal) Manifest() plugin.Manifest {
 		Description:      terminalLocales.Message("description"),
 		Priority:         constants.TerminalPriority,
 		SettingsPriority: constants.TerminalSettingsPriority,
-		SearchKeywords:   []string{"terminal", "term"},
+		SearchKeywords:   defaultSearchKeywords[:],
 		SearchByKeyword:  true,
 	}
 }
@@ -52,6 +55,11 @@ func (p *Terminal) Search(_ context.Context, request plugin.SearchRequest) []plu
 	if !request.KeywordMatch && !request.SearchPrefixMatch {
 		return nil
 	}
+	execute := !isDefaultKeywordPrefix(request.Query)
+	command := request.Query
+	if !execute {
+		command = ""
+	}
 	return []plugin.Result{{
 		ID:        request.Query,
 		UniqueKey: request.RequestID.String(),
@@ -59,12 +67,22 @@ func (p *Terminal) Search(_ context.Context, request plugin.SearchRequest) []plu
 		Display: plugin.Display{
 			Mode:     plugin.DisplayModeTwoLine,
 			Title:    terminalLocales.Message("name"),
-			Subtitle: request.Query,
+			Subtitle: command,
 			Icon:     icon(),
 		},
 		Executable: true,
-		Payload:    terminalPayload{Command: request.Query, Execute: true},
+		Payload:    terminalPayload{Command: command, Execute: execute},
 	}}
+}
+
+func isDefaultKeywordPrefix(query string) bool {
+	query = strings.ToLower(strings.TrimSpace(query))
+	for _, keyword := range defaultSearchKeywords {
+		if strings.HasPrefix(keyword, query) {
+			return true
+		}
+	}
+	return false
 }
 
 func (p *Terminal) Execute(ctx context.Context, request plugin.ExecuteRequest) error {

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "searchPlaceholder": "Search apps, tools, and features",
+  "searchPlaceholder": "Search apps, files, and features",
   "@searchPlaceholder": {
     "description": "Placeholder and accessibility label for the main search field."
   },

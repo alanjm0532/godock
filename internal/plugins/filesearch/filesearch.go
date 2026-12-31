@@ -147,14 +147,15 @@ func search(ctx context.Context, pattern, root string, limit int) ([]string, err
 		return nil, err
 	}
 	args := []string{"--color", "never", "--print0", "--max-results", fmt.Sprint(limit), "--", pattern, root}
-	command := exec.CommandContext(ctx, executable, args...)
+	command := exec.CommandContext(ctx, executable, args...) // #nosec G204 -- executable is resolved from the app's packaged resources.
 	stdout, err := command.StdoutPipe()
 	if err != nil {
 		return nil, err
 	}
 	command.Stderr = io.Discard
-	if err := command.Start(); err != nil {
-		return nil, err
+	startErr := command.Start()
+	if startErr != nil {
+		return nil, startErr
 	}
 	paths, readErr := readPaths(stdout, limit)
 	waitErr := command.Wait()

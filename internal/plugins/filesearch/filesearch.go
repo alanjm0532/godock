@@ -41,8 +41,7 @@ func (p *FileSearch) Manifest() plugin.Manifest {
 		Name:               filesearchLocales.Catalog.Say("name", nil),
 		Description:        filesearchLocales.Catalog.Say("description", nil),
 		Priority:           constants.FileSearchPriority,
-		SearchPrefixes:     []string{searchKeyword},
-		SearchByKeyword:    true,
+		SearchByKeyword:    false,
 		RequiresFileAccess: true,
 	}
 }

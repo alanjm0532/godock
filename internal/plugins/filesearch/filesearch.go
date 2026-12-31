@@ -148,6 +148,7 @@ func search(ctx context.Context, pattern, root string, limit int) ([]string, err
 	}
 	args := []string{"--color", "never", "--print0", "--max-results", fmt.Sprint(limit), "--", pattern, root}
 	command := exec.CommandContext(ctx, executable, args...) // #nosec G204 -- executable is resolved from the app's packaged resources.
+	command.SysProcAttr = fdProcAttr()
 	stdout, err := command.StdoutPipe()
 	if err != nil {
 		return nil, err

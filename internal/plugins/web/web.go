@@ -44,6 +44,9 @@ const (
 //go:embed assets/default.png
 var defaultIconPNG []byte
 
+//go:embed assets/web-link.png
+var webLinkIconPNG []byte
+
 type storedPlugin struct {
 	ID             string   `json:"id"`
 	Name           string   `json:"name"`
@@ -218,6 +221,7 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 		}
 		if len(loadedPlugin.URLs) > 0 {
 			loadedPlugin.URL = loadedPlugin.URLs[0]
+			loadedPlugin.IconPNG = webLinkIconPNG
 		}
 		if len(loadedPlugin.URLs) > 0 {
 			loaded = append(loaded, loadedPlugin)
@@ -560,7 +564,7 @@ func (p *WebPlugins) addURLPlugin(rawURLs []string, ctx plugin.SettingsContext) 
 	if err != nil {
 		return err
 	}
-	item := webPlugin{ID: uuid.NewString(), Name: name, URL: urls[0], URLs: urls, Enabled: true}
+	item := webPlugin{ID: uuid.NewString(), Name: name, URL: urls[0], URLs: urls, Enabled: true, IconPNG: webLinkIconPNG}
 	p.mu.Lock()
 	p.plugins = append(p.plugins, item)
 	items := append([]webPlugin(nil), p.plugins...)

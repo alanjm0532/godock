@@ -9,7 +9,7 @@ tool entgo.io/ent/cmd/ent
 require (
 	entgo.io/ent v0.14.6
 	github.com/antlabs/pcurl v0.0.11
-	github.com/egoist/mygo v1.0.0-beta.17
+	github.com/egoist/mygo v1.0.0-beta.20
 	github.com/expr-lang/expr v1.18.2
 	github.com/google/uuid v1.6.0
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51

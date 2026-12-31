@@ -16,6 +16,14 @@
     "minSdk": 26
   },
   "icon": "internal/app/assets/icon.png",
+  "fileAssociations": [
+    {
+      "ext": ["txt"],
+      "name": "Plain Text",
+      "mimeType": "text/plain",
+      "platforms": ["darwin", "linux", "windows"]
+    }
+  ],
   "macos": {
     "icon": "internal/app/assets/icon-macos.icns",
     "infoPlist": {

@@ -6,6 +6,8 @@
   "jsonViewerTitle": "JSON 格式化",
   "jsonEditorLabel": "JSON 编辑器",
   "reformat": "重新格式化",
+  "escapeJSON": "转义 JSON",
+  "unescapeJSON": "取消转义 JSON",
   "collapseAll": "折叠全部",
   "expandAll": "展开全部",
   "copyCompact": "压缩 JSON 并复制",

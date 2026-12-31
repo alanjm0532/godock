@@ -1,7 +1,6 @@
 {
   "name": "GoDock",
-  "slug": "godock",
-  "identifier": "godock",
+  "identifier": "com.alanjm0532.godock",
   "version": "0.1.26",
   "out": "build",
   "updates": {

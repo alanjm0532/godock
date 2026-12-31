@@ -34,7 +34,7 @@ type Messages struct{ locale string }
 // source language.
 func In(locale string) Messages { return Messages{locale} }
 
-// SearchPlaceholder says "Search apps, files, commands"
+// SearchPlaceholder says "Search apps, tools, and features"
 // in the language the app shows.
 //
 // Placeholder and accessibility label for the main search field.
@@ -42,7 +42,7 @@ func SearchPlaceholder() string {
 	return Catalog.Say("searchPlaceholder", nil)
 }
 
-// SearchPlaceholder says "Search apps, files, commands"
+// SearchPlaceholder says "Search apps, tools, and features"
 // in the language of msgs.
 //
 // Placeholder and accessibility label for the main search field.

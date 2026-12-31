@@ -840,7 +840,7 @@ func (p *WebPlugins) openWindow(id string) error {
 		}
 		webView, createErr := window.NewWebView(mygo.WebViewOptions{
 			URL:             targetURL,
-			Page:            mygo.PageOptions{Untrusted: true},
+			Page:            mygo.PageOptions{Untrusted: false},
 			BackgroundColor: appstyle.WindowBackground,
 		})
 		if createErr != nil {

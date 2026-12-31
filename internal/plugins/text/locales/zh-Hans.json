@@ -1,13 +1,5 @@
 {
   "@@locale": "zh-Hans",
   "textName": "文本编辑器",
-  "textDescription": "支持多标签页的富文本编辑器",
-  "untitled": "未命名",
-  "newTab": "新建标签页",
-  "emptyEditor": "新建一个标签页开始编辑",
-  "saveAs": "保存为文件",
-  "saveText": "保存文本",
-  "textFiles": "文本文件",
-  "fileSaved": "文件已保存",
-  "dataDirectoryUnavailable": "文本编辑器数据目录不可用"
+  "textDescription": "打开和编辑纯文本文稿"
 }

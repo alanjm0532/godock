@@ -1,13 +1,5 @@
 {
   "@@locale": "en",
   "textName": "Text editor",
-  "textDescription": "A multi-tab rich text editor",
-  "untitled": "Untitled",
-  "newTab": "New tab",
-  "emptyEditor": "Create a tab to start editing",
-  "saveAs": "Save as file",
-  "saveText": "Save text",
-  "textFiles": "Text files",
-  "fileSaved": "File saved",
-  "dataDirectoryUnavailable": "The text editor data directory is unavailable"
+  "textDescription": "Open and edit plain text documents"
 }

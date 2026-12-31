@@ -5,6 +5,7 @@ import (
 	"context"
 	_ "embed"
 	"io"
+	"slices"
 
 	"github.com/alanjm0532/godock/internal/constants"
 	textLocales "github.com/alanjm0532/godock/internal/plugins/text/locales"
@@ -76,7 +77,16 @@ func (p *Text) Execute(ctx context.Context, _ plugin.ExecuteRequest) error {
 }
 
 func (p *Text) OpenWindow() {
-	mygo.App.WhenReady(func() { p.documents.New() })
+	mygo.App.WhenReady(func() {
+		for _, doc := range slices.Backward(p.documents.Documents()) {
+			window := doc.Window()
+			if doc.Path() == "" && window != nil && !window.IsVisible() {
+				window.Show()
+				return
+			}
+		}
+		p.documents.New()
+	})
 }
 
 func documentWindow(doc *mygo.Document[string]) *mygo.Window {
@@ -89,6 +99,14 @@ func documentWindow(doc *mygo.Document[string]) *mygo.Window {
 			ui.TextArea(text).OnChange(func() { doc.Set(text.Peek()) }).
 				Style(editorStyle).Label(textLocales.Catalog.Say("textName", nil)).AutoFocus()
 		}),
+	})
+	window.OnClose(func(event *mygo.CloseEvent) {
+		state := doc.State()
+		if !event.Quitting && state.Path == "" && state.Edited {
+			// Keep the draft open for MyGo's recovery and quit handling.
+			event.PreventDefault()
+			window.Hide()
+		}
 	})
 	doc.OnReload(func() {
 		window.Update(func() { text.Set(doc.Content()) })

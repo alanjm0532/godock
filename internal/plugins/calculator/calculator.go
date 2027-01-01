@@ -1,4 +1,4 @@
-// Package calculator provides the built-in arithmetic calculator plugin.
+// Package calculator provides the built-in arithmetic calculator entity.
 package calculator
 
 import (
@@ -7,16 +7,17 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/alanjm0532/godock/internal/constants"
 	"sync"
+
+	"github.com/alanjm0532/godock/internal/constants"
 
 	"github.com/expr-lang/expr"
 	"github.com/expr-lang/expr/ast"
 	"github.com/expr-lang/expr/parser"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	calculatorLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -47,8 +48,8 @@ func New() *Calculator {
 	}
 }
 
-func (p *Calculator) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Calculator) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.CalculatorPluginID,
 		Name:             calculatorLocales.CalculatorName(),
 		Description:      calculatorLocales.CalculatorDescription(),
@@ -58,12 +59,12 @@ func (p *Calculator) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Calculator) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Calculator) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	expression := request.Query
 	tree, err := parser.Parse(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
-		//nolint:nilerr // an invalid expression is not a plugin failure
+		//nolint:nilerr // an invalid expression is not a entity failure
 		return nil
 	}
 	if !isAllowedExpression(tree.Node) || isSingleNumber(tree.Node) {
@@ -72,14 +73,14 @@ func (p *Calculator) Search(ctx context.Context, request plugin.SearchRequest) [
 	value, err := evaluate(expression)
 	if err != nil {
 		// Invalid expressions are ignored because calculator search is optional.
-		//nolint:nilerr // an invalid expression is not a plugin failure
+		//nolint:nilerr // an invalid expression is not a entity failure
 		return nil
 	}
-	return []plugin.Result{{
+	return []entity.Result{{
 		ID:        expression,
 		UniqueKey: expression,
-		Display: plugin.Display{
-			Mode:  plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:  entity.DisplayModeSingleLine,
 			Title: expression + " = " + strconv.FormatFloat(value, 'g', -1, 64),
 			Icon:  icon(),
 		},
@@ -118,11 +119,11 @@ func isSingleNumber(node ast.Node) bool {
 	}
 }
 
-func (p *Calculator) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Calculator) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[calculatorPayload](request.Result)
+	payload, ok := entity.PayloadAs[calculatorPayload](request.Result)
 	if !ok {
 		return fmt.Errorf("calculator result has invalid payload")
 	}

@@ -8,21 +8,21 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/alanjm0532/godock/pkg/plugin"
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/egoist/mygo"
 	"github.com/google/uuid"
 )
 
-// PluginFiles provides access to paths relative to a plugin data directory.
+// PluginFiles provides access to paths relative to a entity data directory.
 type PluginFiles struct {
 	root *os.Root
 }
 
-// OpenPluginData opens the data directory named after the plugin's ID.
-func OpenPluginData(p plugin.Plugin) (*PluginFiles, error) {
+// OpenPluginData opens the data directory named after the entity's ID.
+func OpenPluginData(p entity.Plugin) (*PluginFiles, error) {
 	id := p.Manifest().ID
 	if !validDataDirectoryName(id) {
-		return nil, fmt.Errorf("invalid plugin ID for a data directory: %q", id)
+		return nil, fmt.Errorf("invalid entity ID for a data directory: %q", id)
 	}
 
 	dataDir, err := mygo.App.Path(mygo.PathUserData)

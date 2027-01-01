@@ -3,10 +3,10 @@ package terminal
 import (
 	_ "embed"
 
-	"github.com/alanjm0532/godock/pkg/plugin"
+	"github.com/alanjm0532/godock/internal/app/entity"
 )
 
 //go:embed assets/terminal.png
 var terminalIcon []byte
 
-func icon() plugin.Icon { return plugin.DataIcon(terminalIcon) }
+func icon() entity.Icon { return entity.DataIcon(terminalIcon) }

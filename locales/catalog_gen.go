@@ -213,7 +213,7 @@ func (msgs Messages) GeneralSettings() string {
 // Plugins says "Plugins"
 // in the language the app shows.
 //
-// Sidebar item for plugin settings.
+// Sidebar item for entity settings.
 func Plugins() string {
 	return Catalog.Say("plugins", nil)
 }
@@ -221,7 +221,7 @@ func Plugins() string {
 // Plugins says "Plugins"
 // in the language of msgs.
 //
-// Sidebar item for plugin settings.
+// Sidebar item for entity settings.
 func (msgs Messages) Plugins() string {
 	return Catalog.Format(msgs.locale, "plugins", nil)
 }
@@ -709,7 +709,7 @@ func (msgs Messages) BookmarksLimitPlaceholder() string {
 // BrowserName says "Browser"
 // in the language the app shows.
 //
-// Name of the web browser plugin.
+// Name of the web browser entity.
 func BrowserName() string {
 	return Catalog.Say("browser_Name", nil)
 }
@@ -717,7 +717,7 @@ func BrowserName() string {
 // BrowserName says "Browser"
 // in the language of msgs.
 //
-// Name of the web browser plugin.
+// Name of the web browser entity.
 func (msgs Messages) BrowserName() string {
 	return Catalog.Format(msgs.locale, "browser_Name", nil)
 }
@@ -725,7 +725,7 @@ func (msgs Messages) BrowserName() string {
 // BrowserDescription says "Open URLs and search the web"
 // in the language the app shows.
 //
-// Description of the web browser plugin.
+// Description of the web browser entity.
 func BrowserDescription() string {
 	return Catalog.Say("browser_Description", nil)
 }
@@ -733,7 +733,7 @@ func BrowserDescription() string {
 // BrowserDescription says "Open URLs and search the web"
 // in the language of msgs.
 //
-// Description of the web browser plugin.
+// Description of the web browser entity.
 func (msgs Messages) BrowserDescription() string {
 	return Catalog.Format(msgs.locale, "browser_Description", nil)
 }
@@ -981,7 +981,7 @@ func (msgs Messages) BrowserCustomSearchEngine() string {
 // CalculatorName says "Calculator"
 // in the language the app shows.
 //
-// Name of the arithmetic calculator plugin.
+// Name of the arithmetic calculator entity.
 func CalculatorName() string {
 	return Catalog.Say("calculator_Name", nil)
 }
@@ -989,7 +989,7 @@ func CalculatorName() string {
 // CalculatorName says "Calculator"
 // in the language of msgs.
 //
-// Name of the arithmetic calculator plugin.
+// Name of the arithmetic calculator entity.
 func (msgs Messages) CalculatorName() string {
 	return Catalog.Format(msgs.locale, "calculator_Name", nil)
 }
@@ -997,7 +997,7 @@ func (msgs Messages) CalculatorName() string {
 // CalculatorDescription says "Evaluate expressions and show numeric results"
 // in the language the app shows.
 //
-// Description of the built-in calculator plugin.
+// Description of the built-in calculator entity.
 func CalculatorDescription() string {
 	return Catalog.Say("calculator_Description", nil)
 }
@@ -1005,7 +1005,7 @@ func CalculatorDescription() string {
 // CalculatorDescription says "Evaluate expressions and show numeric results"
 // in the language of msgs.
 //
-// Description of the built-in calculator plugin.
+// Description of the built-in calculator entity.
 func (msgs Messages) CalculatorDescription() string {
 	return Catalog.Format(msgs.locale, "calculator_Description", nil)
 }
@@ -1061,7 +1061,7 @@ func (msgs Messages) CalculatorCalculationError() string {
 // DiffName says "Diff"
 // in the language the app shows.
 //
-// Name of the text comparison plugin.
+// Name of the text comparison entity.
 func DiffName() string {
 	return Catalog.Say("diff_Name", nil)
 }
@@ -1069,7 +1069,7 @@ func DiffName() string {
 // DiffName says "Diff"
 // in the language of msgs.
 //
-// Name of the text comparison plugin.
+// Name of the text comparison entity.
 func (msgs Messages) DiffName() string {
 	return Catalog.Format(msgs.locale, "diff_Name", nil)
 }
@@ -1077,7 +1077,7 @@ func (msgs Messages) DiffName() string {
 // DiffDescription says "Compare two texts side by side"
 // in the language the app shows.
 //
-// Description of the built-in text comparison plugin.
+// Description of the built-in text comparison entity.
 func DiffDescription() string {
 	return Catalog.Say("diff_Description", nil)
 }
@@ -1085,7 +1085,7 @@ func DiffDescription() string {
 // DiffDescription says "Compare two texts side by side"
 // in the language of msgs.
 //
-// Description of the built-in text comparison plugin.
+// Description of the built-in text comparison entity.
 func (msgs Messages) DiffDescription() string {
 	return Catalog.Format(msgs.locale, "diff_Description", nil)
 }
@@ -1229,7 +1229,7 @@ func (msgs Messages) FilesearchDescription() string {
 // JsonName says "JSON Formatter"
 // in the language the app shows.
 //
-// Name of the JSON formatter plugin.
+// Name of the JSON formatter entity.
 func JsonName() string {
 	return Catalog.Say("json_Name", nil)
 }
@@ -1237,7 +1237,7 @@ func JsonName() string {
 // JsonName says "JSON Formatter"
 // in the language of msgs.
 //
-// Name of the JSON formatter plugin.
+// Name of the JSON formatter entity.
 func (msgs Messages) JsonName() string {
 	return Catalog.Format(msgs.locale, "json_Name", nil)
 }
@@ -1245,7 +1245,7 @@ func (msgs Messages) JsonName() string {
 // JsonDescription says "Format and compact JSON"
 // in the language the app shows.
 //
-// Description of the JSON formatter plugin.
+// Description of the JSON formatter entity.
 func JsonDescription() string {
 	return Catalog.Say("json_Description", nil)
 }
@@ -1253,7 +1253,7 @@ func JsonDescription() string {
 // JsonDescription says "Format and compact JSON"
 // in the language of msgs.
 //
-// Description of the JSON formatter plugin.
+// Description of the JSON formatter entity.
 func (msgs Messages) JsonDescription() string {
 	return Catalog.Format(msgs.locale, "json_Description", nil)
 }
@@ -1453,7 +1453,7 @@ func (msgs Messages) JsonInvalidJSON() string {
 // LauncherName says "Launcher"
 // in the language the app shows.
 //
-// Name of the installed-application launcher plugin.
+// Name of the installed-application launcher entity.
 func LauncherName() string {
 	return Catalog.Say("launcher_Name", nil)
 }
@@ -1461,7 +1461,7 @@ func LauncherName() string {
 // LauncherName says "Launcher"
 // in the language of msgs.
 //
-// Name of the installed-application launcher plugin.
+// Name of the installed-application launcher entity.
 func (msgs Messages) LauncherName() string {
 	return Catalog.Format(msgs.locale, "launcher_Name", nil)
 }
@@ -1469,7 +1469,7 @@ func (msgs Messages) LauncherName() string {
 // LauncherApplicationLauncherDescription says "Search and launch installed applications"
 // in the language the app shows.
 //
-// Description of the built-in application launcher plugin.
+// Description of the built-in application launcher entity.
 func LauncherApplicationLauncherDescription() string {
 	return Catalog.Say("launcher_applicationLauncherDescription", nil)
 }
@@ -1477,7 +1477,7 @@ func LauncherApplicationLauncherDescription() string {
 // LauncherApplicationLauncherDescription says "Search and launch installed applications"
 // in the language of msgs.
 //
-// Description of the built-in application launcher plugin.
+// Description of the built-in application launcher entity.
 func (msgs Messages) LauncherApplicationLauncherDescription() string {
 	return Catalog.Format(msgs.locale, "launcher_applicationLauncherDescription", nil)
 }
@@ -2386,7 +2386,7 @@ func (msgs Messages) WebPluginsDescription() string {
 	return Catalog.Format(msgs.locale, "web_PluginsDescription", nil)
 }
 
-// WebPluginsSettingsDescription says "Upload a custom plugin archive or add one or more web links."
+// WebPluginsSettingsDescription says "Upload a custom entity archive or add one or more web links."
 // in the language the app shows.
 //
 // Description shown in uploaded Web plugins settings.
@@ -2394,7 +2394,7 @@ func WebPluginsSettingsDescription() string {
 	return Catalog.Say("web_PluginsSettingsDescription", nil)
 }
 
-// WebPluginsSettingsDescription says "Upload a custom plugin archive or add one or more web links."
+// WebPluginsSettingsDescription says "Upload a custom entity archive or add one or more web links."
 // in the language of msgs.
 //
 // Description shown in uploaded Web plugins settings.
@@ -2402,18 +2402,18 @@ func (msgs Messages) WebPluginsSettingsDescription() string {
 	return Catalog.Format(msgs.locale, "web_PluginsSettingsDescription", nil)
 }
 
-// WebAddWebPlugin says "Upload custom plugin"
+// WebAddWebPlugin says "Upload custom entity"
 // in the language the app shows.
 //
-// Button that imports a Web plugin zip archive.
+// Button that imports a Web entity zip archive.
 func WebAddWebPlugin() string {
 	return Catalog.Say("web_addWebPlugin", nil)
 }
 
-// WebAddWebPlugin says "Upload custom plugin"
+// WebAddWebPlugin says "Upload custom entity"
 // in the language of msgs.
 //
-// Button that imports a Web plugin zip archive.
+// Button that imports a Web entity zip archive.
 func (msgs Messages) WebAddWebPlugin() string {
 	return Catalog.Format(msgs.locale, "web_addWebPlugin", nil)
 }
@@ -2421,7 +2421,7 @@ func (msgs Messages) WebAddWebPlugin() string {
 // WebAddWebLink says "Add web link"
 // in the language the app shows.
 //
-// Button that adds a web link plugin.
+// Button that adds a web link entity.
 func WebAddWebLink() string {
 	return Catalog.Say("web_addWebLink", nil)
 }
@@ -2429,7 +2429,7 @@ func WebAddWebLink() string {
 // WebAddWebLink says "Add web link"
 // in the language of msgs.
 //
-// Button that adds a web link plugin.
+// Button that adds a web link entity.
 func (msgs Messages) WebAddWebLink() string {
 	return Catalog.Format(msgs.locale, "web_addWebLink", nil)
 }
@@ -2501,7 +2501,7 @@ func (msgs Messages) WebRemoveWebLinkURL() string {
 // WebSaveWebLink says "Save"
 // in the language the app shows.
 //
-// Button that saves a web link plugin.
+// Button that saves a web link entity.
 func WebSaveWebLink() string {
 	return Catalog.Say("web_saveWebLink", nil)
 }
@@ -2509,7 +2509,7 @@ func WebSaveWebLink() string {
 // WebSaveWebLink says "Save"
 // in the language of msgs.
 //
-// Button that saves a web link plugin.
+// Button that saves a web link entity.
 func (msgs Messages) WebSaveWebLink() string {
 	return Catalog.Format(msgs.locale, "web_saveWebLink", nil)
 }
@@ -2517,7 +2517,7 @@ func (msgs Messages) WebSaveWebLink() string {
 // WebInvalidWebLink says "Enter a valid http or https URL"
 // in the language the app shows.
 //
-// Error shown for an invalid web link plugin URL.
+// Error shown for an invalid web link entity URL.
 func WebInvalidWebLink() string {
 	return Catalog.Say("web_invalidWebLink", nil)
 }
@@ -2525,87 +2525,87 @@ func WebInvalidWebLink() string {
 // WebInvalidWebLink says "Enter a valid http or https URL"
 // in the language of msgs.
 //
-// Error shown for an invalid web link plugin URL.
+// Error shown for an invalid web link entity URL.
 func (msgs Messages) WebInvalidWebLink() string {
 	return Catalog.Format(msgs.locale, "web_invalidWebLink", nil)
 }
 
-// WebChooseWebPlugin says "Choose a Web plugin archive"
+// WebChooseWebPlugin says "Choose a Web entity archive"
 // in the language the app shows.
 //
-// Title of the Web plugin archive picker.
+// Title of the Web entity archive picker.
 func WebChooseWebPlugin() string {
 	return Catalog.Say("web_chooseWebPlugin", nil)
 }
 
-// WebChooseWebPlugin says "Choose a Web plugin archive"
+// WebChooseWebPlugin says "Choose a Web entity archive"
 // in the language of msgs.
 //
-// Title of the Web plugin archive picker.
+// Title of the Web entity archive picker.
 func (msgs Messages) WebChooseWebPlugin() string {
 	return Catalog.Format(msgs.locale, "web_chooseWebPlugin", nil)
 }
 
-// WebPluginArchive says "Web plugin archives"
+// WebPluginArchive says "Web entity archives"
 // in the language the app shows.
 //
-// File filter for Web plugin archives.
+// File filter for Web entity archives.
 func WebPluginArchive() string {
 	return Catalog.Say("web_PluginArchive", nil)
 }
 
-// WebPluginArchive says "Web plugin archives"
+// WebPluginArchive says "Web entity archives"
 // in the language of msgs.
 //
-// File filter for Web plugin archives.
+// File filter for Web entity archives.
 func (msgs Messages) WebPluginArchive() string {
 	return Catalog.Format(msgs.locale, "web_PluginArchive", nil)
 }
 
-// WebPluginDirectoryUnavailable says "Web plugin storage is unavailable"
+// WebPluginDirectoryUnavailable says "Web entity storage is unavailable"
 // in the language the app shows.
 //
-// Error shown when Web plugin storage cannot be used.
+// Error shown when Web entity storage cannot be used.
 func WebPluginDirectoryUnavailable() string {
 	return Catalog.Say("web_PluginDirectoryUnavailable", nil)
 }
 
-// WebPluginDirectoryUnavailable says "Web plugin storage is unavailable"
+// WebPluginDirectoryUnavailable says "Web entity storage is unavailable"
 // in the language of msgs.
 //
-// Error shown when Web plugin storage cannot be used.
+// Error shown when Web entity storage cannot be used.
 func (msgs Messages) WebPluginDirectoryUnavailable() string {
 	return Catalog.Format(msgs.locale, "web_PluginDirectoryUnavailable", nil)
 }
 
-// WebPluginImportFailed says "Unable to import the Web plugin"
+// WebPluginImportFailed says "Unable to import the Web entity"
 // in the language the app shows.
 //
-// Prefix shown when importing a Web plugin fails.
+// Prefix shown when importing a Web entity fails.
 func WebPluginImportFailed() string {
 	return Catalog.Say("web_PluginImportFailed", nil)
 }
 
-// WebPluginImportFailed says "Unable to import the Web plugin"
+// WebPluginImportFailed says "Unable to import the Web entity"
 // in the language of msgs.
 //
-// Prefix shown when importing a Web plugin fails.
+// Prefix shown when importing a Web entity fails.
 func (msgs Messages) WebPluginImportFailed() string {
 	return Catalog.Format(msgs.locale, "web_PluginImportFailed", nil)
 }
 
-// WebPluginMissingIndex says "The Web plugin must contain index.html"
+// WebPluginMissingIndex says "The Web entity must contain index.html"
 // in the language the app shows.
 //
-// Error shown when a Web plugin has no index.html.
+// Error shown when a Web entity has no index.html.
 func WebPluginMissingIndex() string {
 	return Catalog.Say("web_PluginMissingIndex", nil)
 }
 
-// WebPluginMissingIndex says "The Web plugin must contain index.html"
+// WebPluginMissingIndex says "The Web entity must contain index.html"
 // in the language of msgs.
 //
-// Error shown when a Web plugin has no index.html.
+// Error shown when a Web entity has no index.html.
 func (msgs Messages) WebPluginMissingIndex() string {
 	return Catalog.Format(msgs.locale, "web_PluginMissingIndex", nil)
 }
@@ -2613,7 +2613,7 @@ func (msgs Messages) WebPluginMissingIndex() string {
 // WebPluginEnabled says "Enabled"
 // in the language the app shows.
 //
-// Switch that enables one custom plugin.
+// Switch that enables one custom entity.
 func WebPluginEnabled() string {
 	return Catalog.Say("web_pluginEnabled", nil)
 }
@@ -2621,7 +2621,7 @@ func WebPluginEnabled() string {
 // WebPluginEnabled says "Enabled"
 // in the language of msgs.
 //
-// Switch that enables one custom plugin.
+// Switch that enables one custom entity.
 func (msgs Messages) WebPluginEnabled() string {
 	return Catalog.Format(msgs.locale, "web_pluginEnabled", nil)
 }
@@ -2629,7 +2629,7 @@ func (msgs Messages) WebPluginEnabled() string {
 // WebOpenWebPlugin says "Open"
 // in the language the app shows.
 //
-// Button that opens an uploaded Web plugin.
+// Button that opens an uploaded Web entity.
 func WebOpenWebPlugin() string {
 	return Catalog.Say("web_openWebPlugin", nil)
 }
@@ -2637,7 +2637,7 @@ func WebOpenWebPlugin() string {
 // WebOpenWebPlugin says "Open"
 // in the language of msgs.
 //
-// Button that opens an uploaded Web plugin.
+// Button that opens an uploaded Web entity.
 func (msgs Messages) WebOpenWebPlugin() string {
 	return Catalog.Format(msgs.locale, "web_openWebPlugin", nil)
 }
@@ -2645,7 +2645,7 @@ func (msgs Messages) WebOpenWebPlugin() string {
 // WebEditWebLink says "Edit"
 // in the language the app shows.
 //
-// Button that edits a web link plugin's URLs.
+// Button that edits a web link entity's URLs.
 func WebEditWebLink() string {
 	return Catalog.Say("web_editWebLink", nil)
 }
@@ -2653,7 +2653,7 @@ func WebEditWebLink() string {
 // WebEditWebLink says "Edit"
 // in the language of msgs.
 //
-// Button that edits a web link plugin's URLs.
+// Button that edits a web link entity's URLs.
 func (msgs Messages) WebEditWebLink() string {
 	return Catalog.Format(msgs.locale, "web_editWebLink", nil)
 }
@@ -2661,7 +2661,7 @@ func (msgs Messages) WebEditWebLink() string {
 // WebRemoveWebPlugin says "Remove"
 // in the language the app shows.
 //
-// Button that removes an uploaded Web plugin.
+// Button that removes an uploaded Web entity.
 func WebRemoveWebPlugin() string {
 	return Catalog.Say("web_removeWebPlugin", nil)
 }
@@ -2669,7 +2669,7 @@ func WebRemoveWebPlugin() string {
 // WebRemoveWebPlugin says "Remove"
 // in the language of msgs.
 //
-// Button that removes an uploaded Web plugin.
+// Button that removes an uploaded Web entity.
 func (msgs Messages) WebRemoveWebPlugin() string {
 	return Catalog.Format(msgs.locale, "web_removeWebPlugin", nil)
 }

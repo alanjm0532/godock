@@ -5,7 +5,7 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Setting stores one application or plugin setting as JSON text.
+// Setting stores one application or entity setting as JSON text.
 type Setting struct {
 	ent.Schema
 }

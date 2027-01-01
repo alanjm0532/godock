@@ -6,11 +6,11 @@ import (
 	"slices"
 
 	"github.com/alanjm0532/godock/internal/app/access"
+	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
-	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -51,7 +51,7 @@ func equalResults(a, b []pluginapi.Result) bool {
 	return true
 }
 
-// New creates the search host with the supplied plugin registry.
+// New creates the search host with the supplied entity registry.
 func New(registry *Registry) *App {
 	l := &App{
 		registry:   registry,

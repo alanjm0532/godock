@@ -10,16 +10,16 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/util"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/google/uuid"
 )
 
 const inputDebounceDelay = 150 * time.Millisecond
 
 type pluginInfo struct {
-	plugin   plugin.Plugin
-	manifest plugin.Manifest
+	plugin   entity.Plugin
+	manifest entity.Manifest
 }
 
 type pluginSearchIndex struct {
@@ -28,7 +28,7 @@ type pluginSearchIndex struct {
 }
 
 type pluginShortcut struct {
-	plugin plugin.Plugin
+	plugin entity.Plugin
 }
 
 // Coordinator runs all registered plugins for a query, then publishes one
@@ -40,18 +40,18 @@ type Coordinator struct {
 	debounce  *time.Timer
 	query     string
 	requestID uuid.UUID
-	publish   func([]plugin.Result)
+	publish   func([]entity.Result)
 }
 
-func NewCoordinator(plugins []plugin.Plugin, keywords map[string][]string, publish func([]plugin.Result)) *Coordinator {
+func NewCoordinator(plugins []entity.Plugin, keywords map[string][]string, publish func([]entity.Result)) *Coordinator {
 	return &Coordinator{index: buildPluginSearchIndex(plugins, keywords), publish: publish}
 }
 
-func manifestKeywords(manifest plugin.Manifest) []string {
+func manifestKeywords(manifest entity.Manifest) []string {
 	return append([]string{manifest.Name}, manifest.SearchKeywords...)
 }
 
-func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][]string) pluginSearchIndex {
+func buildPluginSearchIndex(plugins []entity.Plugin, customKeywords map[string][]string) pluginSearchIndex {
 	index := pluginSearchIndex{plugins: make([]pluginInfo, 0, len(plugins))}
 	keywords := make([][]string, 0, len(plugins))
 	prefixes := make([][]string, 0, len(plugins))
@@ -62,7 +62,7 @@ func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][
 		manifest := p.Manifest()
 		index.plugins = append(index.plugins, pluginInfo{plugin: p, manifest: manifest})
 		words := manifestKeywords(manifest)
-		if _, opensWindow := p.(plugin.WindowOpener); opensWindow {
+		if _, opensWindow := p.(entity.WindowOpener); opensWindow {
 			words = append(words, customKeywords[manifest.ID]...)
 		}
 		keywords = append(keywords, util.NormalizeSearchKeywords(words))
@@ -74,7 +74,7 @@ func buildPluginSearchIndex(plugins []plugin.Plugin, customKeywords map[string][
 
 // SetPlugins replaces the plugins used by future searches and refreshes the
 // current query so a settings change takes effect immediately.
-func (c *Coordinator) SetPlugins(plugins []plugin.Plugin, keywords map[string][]string) {
+func (c *Coordinator) SetPlugins(plugins []entity.Plugin, keywords map[string][]string) {
 	c.mu.Lock()
 	c.index = buildPluginSearchIndex(plugins, keywords)
 	query := c.query
@@ -130,8 +130,8 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	c.mu.Unlock()
 
 	plugins := index.plugins
-	results := make([][]plugin.Result, len(plugins))
-	request := plugin.SearchRequest{
+	results := make([][]entity.Result, len(plugins))
+	request := entity.SearchRequest{
 		Query:     strings.TrimSpace(query),
 		RequestID: requestID,
 		Limit:     10,
@@ -157,18 +157,18 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 			defer func() {
 				if recovered := recover(); recovered != nil {
 					results[i] = nil
-					log.Printf("plugin %s search panicked (request %s): %v\n%s",
+					log.Printf("entity %s search panicked (request %s): %v\n%s",
 						info.manifest.ID, pluginRequest.RequestID, recovered, debug.Stack(),
 					)
 				}
 			}()
 
 			results[i] = info.plugin.Search(ctx, pluginRequest)
-			_, opensWindow := info.plugin.(plugin.WindowOpener)
+			_, opensWindow := info.plugin.(entity.WindowOpener)
 			if pluginRequest.KeywordMatch && (!opensWindow || len(results[i]) == 0) {
-				results[i] = append(results[i], plugin.Result{
-					ID: "plugin-shortcut", UniqueKey: "plugin-shortcut",
-					Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: info.manifest.Name},
+				results[i] = append(results[i], entity.Result{
+					ID: "entity-shortcut", UniqueKey: "entity-shortcut",
+					Display:    entity.Display{Mode: entity.DisplayModeSingleLine, Title: info.manifest.Name},
 					Executable: true,
 					Payload:    pluginShortcut{plugin: info.plugin},
 				})
@@ -181,7 +181,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 		return
 	}
 
-	all := make([]plugin.Result, 0)
+	all := make([]entity.Result, 0)
 	priorities := make(map[string]int, len(plugins))
 	for i, pluginResults := range results {
 		priorities[plugins[i].manifest.ID] = plugins[i].manifest.Priority
@@ -193,7 +193,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 			all = append(all, result)
 		}
 	}
-	slices.SortStableFunc(all, func(a, b plugin.Result) int {
+	slices.SortStableFunc(all, func(a, b entity.Result) int {
 		if indexOrder := cmp.Compare(a.Index, b.Index); indexOrder != 0 {
 			return indexOrder
 		}

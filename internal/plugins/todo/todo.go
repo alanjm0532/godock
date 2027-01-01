@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/components/timeselect"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -50,7 +50,7 @@ type Todo struct {
 	store *storage.Store
 	win   *mygo.Window
 
-	searchCache *util.MemoryCache[[]plugin.Result]
+	searchCache *util.MemoryCache[[]entity.Result]
 
 	searchQuery          *ui.Signal[string]
 	searchTasks          *ui.Signal[[]task]
@@ -83,7 +83,7 @@ type Todo struct {
 func New() *Todo {
 	today := dayKey(time.Now())
 	return &Todo{
-		searchCache:   util.NewMemoryCache[[]plugin.Result](),
+		searchCache:   util.NewMemoryCache[[]entity.Result](),
 		searchQuery:   ui.NewSignal(""),
 		searchTasks:   ui.NewSignalFunc[[]task]([]task{}, slices.Equal),
 		searchLoading: ui.NewSignal(false),
@@ -109,8 +109,8 @@ func New() *Todo {
 	}
 }
 
-func (p *Todo) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Todo) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.TodoPluginID,
 		Name:             locales.TodoName(),
 		Description:      locales.TodoDescription(),
@@ -122,7 +122,7 @@ func (p *Todo) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Todo) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Todo) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	if err := ctx.Err(); err != nil {
 		return nil
 	}
@@ -136,17 +136,17 @@ func (p *Todo) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 	if !ready || len(cached) == 0 {
 		return nil
 	}
-	return append([]plugin.Result(nil), cached...)
+	return append([]entity.Result(nil), cached...)
 }
 
-func (p *Todo) searchShortcut() []plugin.Result {
-	return []plugin.Result{{
+func (p *Todo) searchShortcut() []entity.Result {
+	return []entity.Result{{
 		ID:        "open",
 		UniqueKey: "open",
-		Display: plugin.Display{
-			Mode:  plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:  entity.DisplayModeSingleLine,
 			Title: locales.TodoName(),
-			Icon:  plugin.DataIcon(todoIconPNG),
+			Icon:  entity.DataIcon(todoIconPNG),
 		},
 		Index:      0,
 		Executable: true,
@@ -169,7 +169,7 @@ func sortSearchItems(items []storage.Todo) []storage.Todo {
 	return items
 }
 
-func (p *Todo) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Todo) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -270,23 +270,23 @@ func (p *Todo) refreshSearchCache(ctx context.Context) {
 	}
 	items = sortSearchItems(items)
 	if len(items) == 0 {
-		p.searchCache.Set([]plugin.Result{})
+		p.searchCache.Set([]entity.Result{})
 		return
 	}
 	item := taskFromStorage(items[0])
-	p.searchCache.Set([]plugin.Result{p.searchResult(item)})
+	p.searchCache.Set([]entity.Result{p.searchResult(item)})
 }
 
-func (p *Todo) searchResult(item task) plugin.Result {
-	return plugin.Result{
+func (p *Todo) searchResult(item task) entity.Result {
+	return entity.Result{
 		ID:        strconv.Itoa(item.ID),
 		UniqueKey: strconv.Itoa(item.ID),
 		PluginID:  constants.TodoPluginID,
-		Display: plugin.Display{
-			Mode:     plugin.DisplayModeTwoLine,
+		Display: entity.Display{
+			Mode:     entity.DisplayModeTwoLine,
 			Title:    locales.TodoName() + ": " + item.Title,
 			Subtitle: p.taskTime(item),
-			Icon:     plugin.DataIcon(todoIconPNG),
+			Icon:     entity.DataIcon(todoIconPNG),
 		},
 		Index:      4,
 		Executable: true,

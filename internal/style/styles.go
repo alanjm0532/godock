@@ -156,7 +156,7 @@ func SelectedRow(selected func() bool) s.Attr {
 	})
 }
 
-// Document tabs shared by plugin windows.
+// Document tabs shared by entity windows.
 var (
 	DocumentTabBar       = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(4), s.Padding(8, 10), s.Background(s.LightDark(s.Palette.Background, s.Palette.Surface)), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border))
 	DocumentTabList      = s.Of(s.Grow(1), s.MinWidth(0), s.Overflow(s.ScrollX))

@@ -1,4 +1,4 @@
-package plugin
+package entity
 
 import (
 	"bytes"
@@ -16,7 +16,7 @@ const (
 )
 
 // Icon describes an icon without exposing MyGo UI types to plugins. Data is
-// encoded as base64 when an external plugin sends this value as JSON.
+// encoded as base64 when an external entity sends this value as JSON.
 type Icon struct {
 	Kind  IconKind
 	Value string

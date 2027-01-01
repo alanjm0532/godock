@@ -4,9 +4,9 @@ import (
 	_ "embed"
 	"os"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,7 +17,7 @@ var trayIconColor []byte
 //go:embed assets/tray-icon-template.png
 var trayIconTemplate []byte
 
-func (l *App) icon(source plugin.Icon) *ui.Bitmap {
+func (l *App) icon(source entity.Icon) *ui.Bitmap {
 	if source.Empty() {
 		return nil
 	}
@@ -31,11 +31,11 @@ func (l *App) icon(source plugin.Icon) *ui.Bitmap {
 	}
 	var data []byte
 	switch source.Kind {
-	case plugin.IconKindSystem:
+	case entity.IconKindSystem:
 		data, _ = mygo.Shell.FileIcon(source.Value, int(style.IconSize*scale))
-	case plugin.IconKindFile:
+	case entity.IconKindFile:
 		data, _ = os.ReadFile(source.Value)
-	case plugin.IconKindData:
+	case entity.IconKindData:
 		data = source.Data
 	}
 	var bitmap *ui.Bitmap

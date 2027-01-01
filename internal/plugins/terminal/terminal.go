@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	terminalLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	mygoterminal "github.com/egoist/mygo/plugins/terminal"
 )
@@ -39,8 +39,8 @@ func New() *Terminal {
 	return &Terminal{sessions: make(map[*mygoterminal.Terminal]terminalSession)}
 }
 
-func (p *Terminal) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Terminal) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.TerminalPluginID,
 		Name:             terminalLocales.TerminalName(),
 		Description:      terminalLocales.TerminalDescription(),
@@ -51,7 +51,7 @@ func (p *Terminal) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Terminal) Search(_ context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Terminal) Search(_ context.Context, request entity.SearchRequest) []entity.Result {
 	if !request.KeywordMatch && !request.SearchPrefixMatch {
 		return nil
 	}
@@ -60,12 +60,12 @@ func (p *Terminal) Search(_ context.Context, request plugin.SearchRequest) []plu
 	if !execute {
 		command = ""
 	}
-	return []plugin.Result{{
+	return []entity.Result{{
 		ID:        request.Query,
 		UniqueKey: request.RequestID.String(),
 		PluginID:  constants.TerminalPluginID,
-		Display: plugin.Display{
-			Mode:     plugin.DisplayModeTwoLine,
+		Display: entity.Display{
+			Mode:     entity.DisplayModeTwoLine,
 			Title:    terminalLocales.TerminalName(),
 			Subtitle: command,
 			Icon:     icon(),
@@ -85,11 +85,11 @@ func isDefaultKeywordPrefix(query string) bool {
 	return false
 }
 
-func (p *Terminal) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Terminal) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[terminalPayload](request.Result)
+	payload, ok := entity.PayloadAs[terminalPayload](request.Result)
 	if !ok {
 		return fmt.Errorf("terminal result has invalid payload")
 	}
@@ -171,4 +171,4 @@ func (p *Terminal) Close() {
 	}
 }
 
-var _ plugin.WindowOpener = (*Terminal)(nil)
+var _ entity.WindowOpener = (*Terminal)(nil)

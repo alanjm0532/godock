@@ -1,4 +1,4 @@
-// Package diff provides a built-in text comparison plugin.
+// Package diff provides a built-in text comparison entity.
 package diff
 
 import (
@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	diffLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -38,8 +38,8 @@ func New() *Diff {
 	}
 }
 
-func (p *Diff) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Diff) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.DiffPluginID,
 		Name:             diffLocales.DiffName(),
 		Description:      diffLocales.DiffDescription(),
@@ -50,13 +50,13 @@ func (p *Diff) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
-	return []plugin.Result{{
+func (p *Diff) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
+	return []entity.Result{{
 		ID:        "open",
 		UniqueKey: "open",
 		PluginID:  constants.DiffPluginID,
-		Display: plugin.Display{
-			Mode:  plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:  entity.DisplayModeSingleLine,
 			Title: diffLocales.DiffName(),
 			Icon:  icon(),
 		},
@@ -65,7 +65,7 @@ func (p *Diff) Search(ctx context.Context, request plugin.SearchRequest) []plugi
 	}}
 }
 
-func (p *Diff) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Diff) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}

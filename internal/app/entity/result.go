@@ -1,4 +1,4 @@
-package plugin
+package entity
 
 // DisplayMode controls how a result is laid out in the host window.
 type DisplayMode uint8
@@ -18,11 +18,11 @@ type Display struct {
 	Icon     Icon
 }
 
-// Result is the data rendered by the host window. ID is the plugin's result
-// identifier. UniqueKey is the required stable plugin-defined identity used to decide when
+// Result is the data rendered by the host window. ID is the entity's result
+// identifier. UniqueKey is the required stable entity-defined identity used to decide when
 // two results represent the same item. Index is the zero-based position used to
 // order results within a search. Executable marks whether the host can execute
-// the result's primary operation. Payload is private plugin data passed back
+// the result's primary operation. Payload is private entity data passed back
 // unchanged when the result is executed.
 type Result struct {
 	ID         string
@@ -34,7 +34,7 @@ type Result struct {
 	Payload    any
 }
 
-// PayloadAs reads a plugin-owned payload with a compile-time type.
+// PayloadAs reads a entity-owned payload with a compile-time type.
 func PayloadAs[T any](result Result) (T, bool) {
 	payload, ok := result.Payload.(T)
 	return payload, ok

@@ -15,6 +15,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/chromium"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
@@ -22,7 +23,6 @@ import (
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	bookmarksLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -83,8 +83,8 @@ func New() *Bookmarks {
 	}
 }
 
-func (p *Bookmarks) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Bookmarks) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:                 constants.BookmarksPluginID,
 		Name:               bookmarksLocales.BookmarksName(),
 		Description:        bookmarksLocales.BookmarksDescription(),
@@ -96,7 +96,7 @@ func (p *Bookmarks) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Bookmarks) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	if request.Query == "" || !util.CurrentFileAccess() {
 		return nil
 	}
@@ -114,15 +114,15 @@ func (p *Bookmarks) Search(ctx context.Context, request plugin.SearchRequest) []
 		return nil
 	}
 	matches := snapshot.match(ctx, request.Query, request.Limit)
-	results := make([]plugin.Result, 0, len(matches))
+	results := make([]entity.Result, 0, len(matches))
 	for index, match := range matches {
 		item := snapshot.items[match.itemIndex]
-		results = append(results, plugin.Result{
+		results = append(results, entity.Result{
 			ID:        item.URL,
 			UniqueKey: item.URL,
 			PluginID:  constants.BookmarksPluginID,
-			Display: plugin.Display{
-				Mode:     plugin.DisplayModeTwoLine,
+			Display: entity.Display{
+				Mode:     entity.DisplayModeTwoLine,
 				Title:    item.Name,
 				Subtitle: item.URL,
 				Icon:     iconForBrowser(item.Browser),
@@ -176,26 +176,26 @@ func compareBookmarkMatches(a, b bookmarkMatch) int {
 	return cmp.Compare(a.targetLength, b.targetLength)
 }
 
-func iconForBrowser(browser util.Browser) plugin.Icon {
+func iconForBrowser(browser util.Browser) entity.Icon {
 	switch browser {
 	case util.BrowserChrome:
-		return plugin.DataIcon(chromeIcon)
+		return entity.DataIcon(chromeIcon)
 	case util.BrowserChromium:
-		return plugin.DataIcon(chromiumIcon)
+		return entity.DataIcon(chromiumIcon)
 	case util.BrowserEdge:
-		return plugin.DataIcon(edgeIcon)
+		return entity.DataIcon(edgeIcon)
 	case util.BrowserSafari:
-		return plugin.DataIcon(safariIcon)
+		return entity.DataIcon(safariIcon)
 	default:
-		return plugin.Icon{}
+		return entity.Icon{}
 	}
 }
 
-func (p *Bookmarks) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Bookmarks) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[bookmarkPayload](request.Result)
+	payload, ok := entity.PayloadAs[bookmarkPayload](request.Result)
 	if !ok || payload.URL == "" {
 		return fmt.Errorf("bookmark result has invalid URL")
 	}
@@ -226,7 +226,7 @@ func (p *Bookmarks) SettingsData() (any, error) {
 	return settings{Limit: limit}, nil
 }
 
-func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
+func (p *Bookmarks) RenderSettings(ctx entity.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(bookmarksLocales.BookmarksLimit()).Style(appstyle.SettingsLabel)

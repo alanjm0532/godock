@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/components/iconselect"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	browserLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/google/uuid"
@@ -54,7 +54,7 @@ type Engine struct {
 	Name     string      `json:"name"`
 	Template string      `json:"template"`
 	BuiltIn  bool        `json:"builtIn"`
-	Icon     plugin.Icon `json:"-"`
+	Icon     entity.Icon `json:"-"`
 }
 
 type settings struct {
@@ -73,11 +73,11 @@ type browserPayload struct {
 	Query string
 }
 
-func iconForEngine(engine Engine) plugin.Icon {
+func iconForEngine(engine Engine) entity.Icon {
 	if !engine.Icon.Empty() {
 		return engine.Icon
 	}
-	return plugin.DataIcon(browserIcon)
+	return entity.DataIcon(browserIcon)
 }
 
 // Plugin opens a URL directly, or opens a search URL using the selected engine.
@@ -113,15 +113,15 @@ func New() *Browser {
 
 func defaultEngines() []Engine {
 	return []Engine{
-		{ID: "google", Name: browserLocales.BrowserGoogle(), Template: "https://www.google.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(googleIcon)},
-		{ID: "bing", Name: browserLocales.BrowserBing(), Template: "https://www.bing.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(bingIcon)},
-		{ID: "gpt", Name: browserLocales.BrowserGpt(), Template: "https://chatgpt.com/?q=%s", BuiltIn: true, Icon: plugin.DataIcon(gptIcon)},
-		{ID: "baidu", Name: browserLocales.BrowserBaidu(), Template: "https://www.baidu.com/s?wd=%s", BuiltIn: true, Icon: plugin.DataIcon(baiduIcon)},
+		{ID: "google", Name: browserLocales.BrowserGoogle(), Template: "https://www.google.com/search?q=%s", BuiltIn: true, Icon: entity.DataIcon(googleIcon)},
+		{ID: "bing", Name: browserLocales.BrowserBing(), Template: "https://www.bing.com/search?q=%s", BuiltIn: true, Icon: entity.DataIcon(bingIcon)},
+		{ID: "gpt", Name: browserLocales.BrowserGpt(), Template: "https://chatgpt.com/?q=%s", BuiltIn: true, Icon: entity.DataIcon(gptIcon)},
+		{ID: "baidu", Name: browserLocales.BrowserBaidu(), Template: "https://www.baidu.com/s?wd=%s", BuiltIn: true, Icon: entity.DataIcon(baiduIcon)},
 	}
 }
 
-func (p *Browser) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Browser) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.BrowserPluginID,
 		Name:             browserLocales.BrowserName(),
 		Description:      browserLocales.BrowserDescription(),
@@ -131,7 +131,7 @@ func (p *Browser) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Browser) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	query := request.Query
 	destination, direct := buildDestination(query)
 	p.mu.RLock()
@@ -147,9 +147,9 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 		destination = expandTemplate(engine.Template, query)
 	}
 	title := browserLocales.BrowserOpenURL() + " " + query
-	icon := plugin.DataIcon(browserIcon)
+	icon := entity.DataIcon(browserIcon)
 	searchQuery := ""
-	results := make([]plugin.Result, 0, 1)
+	results := make([]entity.Result, 0, 1)
 	if !direct {
 		engineTitle := p.engineName(engine.ID) + browserLocales.BrowserSearch()
 		searchQuery = query
@@ -171,11 +171,11 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 				return nil
 			}
 			historyDestination := expandTemplate(engine.Template, historyQuery)
-			results = append(results, plugin.Result{
+			results = append(results, entity.Result{
 				ID:        historyDestination,
 				UniqueKey: "history:" + historyQuery,
 				PluginID:  constants.BrowserPluginID,
-				Display:   plugin.Display{Mode: plugin.DisplayModeTwoLine, Title: historyQuery, Subtitle: engineTitle, Icon: plugin.DataIcon(historyIcon)},
+				Display:   entity.Display{Mode: entity.DisplayModeTwoLine, Title: historyQuery, Subtitle: engineTitle, Icon: entity.DataIcon(historyIcon)},
 				// Keep history suggestions visible before results from other plugins.
 				Index:      0,
 				Executable: true,
@@ -185,11 +185,11 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 		title = engineTitle + " " + query
 	}
 	// Keep the action for the query itself after the optional history results.
-	results = append(results, plugin.Result{
+	results = append(results, entity.Result{
 		ID:         destination,
 		UniqueKey:  destination,
 		PluginID:   constants.BrowserPluginID,
-		Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: title, Icon: icon},
+		Display:    entity.Display{Mode: entity.DisplayModeSingleLine, Title: title, Icon: icon},
 		Index:      0,
 		Executable: true,
 		Payload:    browserPayload{URL: destination, Query: searchQuery},
@@ -197,11 +197,11 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 	return results
 }
 
-func (p *Browser) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Browser) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[browserPayload](request.Result)
+	payload, ok := entity.PayloadAs[browserPayload](request.Result)
 	if !ok || payload.URL == "" {
 		return fmt.Errorf("browser result has invalid URL")
 	}
@@ -360,7 +360,7 @@ func normalizeSearches(searches []string) []string {
 	return result
 }
 
-func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
+func (p *Browser) RenderSettings(ctx entity.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(browserLocales.BrowserDefaultSearchEngine()).Style(appstyle.SettingsLabel)
@@ -393,7 +393,7 @@ func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
+func (p *Browser) engineSelector(ctx entity.SettingsContext) {
 	options := func() []iconselect.Option {
 		engines := p.engineSignal.Peek()
 		options := make([]iconselect.Option, 0, len(engines))
@@ -461,7 +461,7 @@ func (p *Browser) engineName(id string) string {
 	return id
 }
 
-func (p *Browser) engineRow(engine Engine, ctx plugin.SettingsContext) {
+func (p *Browser) engineRow(engine Engine, ctx entity.SettingsContext) {
 	if engine.BuiltIn {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {

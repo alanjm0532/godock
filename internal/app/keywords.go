@@ -4,11 +4,11 @@ import (
 	"slices"
 	"strings"
 
+	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
-	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -72,7 +72,7 @@ func (l *App) keywordSettings() {
 		}
 		return items
 	}, func(a, b []keywordTarget) bool {
-		// Keep the current editor mounted when a Web plugin publishes its new keywords.
+		// Keep the current editor mounted when a Web entity publishes its new keywords.
 		return slices.EqualFunc(a, b, func(x, y keywordTarget) bool {
 			return x.ID == y.ID && x.Name == y.Name && x.description == y.description &&
 				x.editable == y.editable && slices.Equal(x.defaults, y.defaults)

@@ -1,4 +1,4 @@
-// Package launcher provides the built-in installed-application plugin.
+// Package launcher provides the built-in installed-application entity.
 package launcher
 
 import (
@@ -9,11 +9,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/launcher/platform"
 	"github.com/alanjm0532/godock/internal/util"
 	launcherLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 )
 
@@ -45,8 +45,8 @@ func New() *Launcher {
 	return &Launcher{appsCache: util.NewRefreshCache[[]mygo.InstalledApp](cacheTTL)}
 }
 
-func (p *Launcher) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Launcher) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.LauncherPluginID,
 		Name:             launcherLocales.LauncherName(),
 		Description:      launcherLocales.LauncherApplicationLauncherDescription(),
@@ -56,7 +56,7 @@ func (p *Launcher) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *Launcher) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	apps, err := p.installedApps(ctx)
 	if err != nil {
 		return nil
@@ -71,18 +71,18 @@ func (p *Launcher) Search(ctx context.Context, request plugin.SearchRequest) []p
 	if request.Limit > 0 && len(results) > request.Limit {
 		results = results[:request.Limit]
 	}
-	output := make([]plugin.Result, 0, len(results))
+	output := make([]entity.Result, 0, len(results))
 	for index, ranked := range results {
 		output = append(output, toResult(ranked, index))
 	}
 	return output
 }
 
-func (p *Launcher) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *Launcher) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[launcherPayload](request.Result)
+	payload, ok := entity.PayloadAs[launcherPayload](request.Result)
 	if !ok {
 		return fmt.Errorf("application result has invalid payload")
 	}
@@ -188,15 +188,15 @@ type rankedApp struct {
 	rank int
 }
 
-func toResult(app rankedApp, index int) plugin.Result {
-	return plugin.Result{
+func toResult(app rankedApp, index int) entity.Result {
+	return entity.Result{
 		ID:        app.app.Path,
 		UniqueKey: app.app.Path,
 		PluginID:  constants.LauncherPluginID,
-		Display: plugin.Display{
+		Display: entity.Display{
 			Title:    app.app.Name,
 			Subtitle: platform.Location(app.app),
-			Icon:     plugin.SystemIcon(app.app.Path),
+			Icon:     entity.SystemIcon(app.app.Path),
 		},
 		Index:      index,
 		Executable: true,

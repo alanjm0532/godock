@@ -1,5 +1,5 @@
-// Package plugin defines the protocol between GoDock and search plugins.
-package plugin
+// Package entity defines the protocol between GoDock and search plugins.
+package entity
 
 import "context"
 

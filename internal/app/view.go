@@ -1,10 +1,10 @@
 package app
 
 import (
+	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
-	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo/ui"
 )
 

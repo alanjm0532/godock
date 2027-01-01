@@ -20,12 +20,12 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/components/multiurl"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	weblocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -125,15 +125,15 @@ func New() *WebPlugins {
 	var err error
 	p.files, err = util.OpenPluginData(p)
 	if err != nil {
-		log.Printf("open Web plugin data directory: %v", err)
+		log.Printf("open Web entity data directory: %v", err)
 		return p
 	}
 	p.startServer()
 	return p
 }
 
-func (p *WebPlugins) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *WebPlugins) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.WebPluginID,
 		Name:             weblocales.WebPluginsName(),
 		Description:      weblocales.WebPluginsDescription(),
@@ -143,7 +143,7 @@ func (p *WebPlugins) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *WebPlugins) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	query := request.Query
 	p.mu.RLock()
 	index := p.index
@@ -153,17 +153,17 @@ func (p *WebPlugins) Search(ctx context.Context, request plugin.SearchRequest) [
 	}
 	matches := index.cache.Match(query)
 	slices.SortStableFunc(matches, func(a, b util.PrefixMatch) int { return cmp.Compare(a.Score, b.Score) })
-	results := make([]plugin.Result, 0, len(matches))
+	results := make([]entity.Result, 0, len(matches))
 	for rank, match := range matches {
 		if err := ctx.Err(); err != nil {
 			return nil
 		}
 		item := index.plugins[match.ItemIndex]
-		results = append(results, plugin.Result{
+		results = append(results, entity.Result{
 			ID:         item.ID,
 			UniqueKey:  item.ID,
 			PluginID:   constants.WebPluginID,
-			Display:    plugin.Display{Mode: plugin.DisplayModeSingleLine, Title: item.Name, Icon: plugin.DataIcon(item.IconPNG)},
+			Display:    entity.Display{Mode: entity.DisplayModeSingleLine, Title: item.Name, Icon: entity.DataIcon(item.IconPNG)},
 			Index:      rank,
 			Executable: true,
 			Payload:    webPayload{ID: item.ID},
@@ -187,13 +187,13 @@ func buildSearchIndex(plugins []webPlugin) *searchIndex {
 	return index
 }
 
-func (p *WebPlugins) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *WebPlugins) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[webPayload](request.Result)
+	payload, ok := entity.PayloadAs[webPayload](request.Result)
 	if !ok {
-		return errors.New("web plugin result has invalid payload")
+		return errors.New("web entity result has invalid payload")
 	}
 	return p.openWindow(payload.ID)
 }
@@ -232,7 +232,7 @@ func (p *WebPlugins) LoadSettings(raw json.RawMessage) error {
 		}
 		iconPNG, err := readBundleIcon(p.files, item.ID)
 		if err != nil {
-			log.Printf("load Web plugin %s: %v", item.ID, err)
+			log.Printf("load Web entity %s: %v", item.ID, err)
 			continue
 		}
 		loadedPlugin.IconPNG = iconPNG
@@ -284,7 +284,7 @@ func snapshotSettings(plugins []webPlugin) settings {
 	return settings{Plugins: items}
 }
 
-func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
+func (p *WebPlugins) RenderSettings(ctx entity.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(weblocales.WebPluginsSettingsDescription()).Style(appstyle.SettingsDescription)
@@ -333,7 +333,7 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
+func (p *WebPlugins) pluginRow(item webPlugin, ctx entity.SettingsContext) {
 	draft := p.draft(item)
 	ui.Column().Style(pluginRowStyle).Children(func() {
 		ui.Row().Style(pluginSettingsRow).Children(func() {
@@ -378,11 +378,11 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 	})
 }
 
-func (p *WebPlugins) KeywordSettingsEntries() []plugin.KeywordSettingsEntry {
+func (p *WebPlugins) KeywordSettingsEntries() []entity.KeywordSettingsEntry {
 	items := p.signal.Get()
-	entries := make([]plugin.KeywordSettingsEntry, 0, len(items))
+	entries := make([]entity.KeywordSettingsEntry, 0, len(items))
 	for _, item := range items {
-		entries = append(entries, plugin.KeywordSettingsEntry{
+		entries = append(entries, entity.KeywordSettingsEntry{
 			ID:   item.ID,
 			Name: item.Name,
 			LoadKeywords: func() []string {
@@ -404,13 +404,13 @@ func (p *WebPlugins) setKeywords(id string, words []string) error {
 	index := slices.IndexFunc(p.plugins, func(item webPlugin) bool { return item.ID == id })
 	if index < 0 {
 		p.mu.Unlock()
-		return fmt.Errorf("unknown Web plugin %q", id)
+		return fmt.Errorf("unknown Web entity %q", id)
 	}
 	items := slices.Clone(p.plugins)
 	items[index].SearchKeywords = words
 	if err := p.writeSettings(snapshotSettings(items)); err != nil {
 		p.mu.Unlock()
-		log.Printf("save Web plugin %s search keywords: %v", id, err)
+		log.Printf("save Web entity %s search keywords: %v", id, err)
 		return err
 	}
 	p.plugins = items
@@ -438,7 +438,7 @@ func (p *WebPlugins) draft(item webPlugin) *webDraft {
 	return draft
 }
 
-func (p *WebPlugins) update(id, name string, ctx plugin.SettingsContext) {
+func (p *WebPlugins) update(id, name string, ctx entity.SettingsContext) {
 	p.mu.Lock()
 	for index := range p.plugins {
 		if p.plugins[index].ID == id {
@@ -469,7 +469,7 @@ func (p *WebPlugins) update(id, name string, ctx plugin.SettingsContext) {
 	}
 }
 
-func (p *WebPlugins) setEnabled(id string, enabled bool, ctx plugin.SettingsContext) {
+func (p *WebPlugins) setEnabled(id string, enabled bool, ctx entity.SettingsContext) {
 	p.mu.Lock()
 	for index := range p.plugins {
 		if p.plugins[index].ID == id {
@@ -489,7 +489,7 @@ func (p *WebPlugins) setEnabled(id string, enabled bool, ctx plugin.SettingsCont
 	}
 }
 
-func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
+func (p *WebPlugins) remove(id string, ctx entity.SettingsContext) {
 	p.mu.Lock()
 	filtered := make([]webPlugin, 0, len(p.plugins))
 	var localBundle bool
@@ -522,7 +522,7 @@ func (p *WebPlugins) remove(id string, ctx plugin.SettingsContext) {
 	}
 }
 
-func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
+func (p *WebPlugins) importPlugin(ctx entity.SettingsContext) {
 	current := ui.Current()
 	go func() {
 		file, err := util.PickImportFile(mygo.OpenDialogOptions{
@@ -559,7 +559,7 @@ func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 	}()
 }
 
-func (p *WebPlugins) addURLPlugin(rawURLs []string, ctx plugin.SettingsContext) error {
+func (p *WebPlugins) addURLPlugin(rawURLs []string, ctx entity.SettingsContext) error {
 	urls, name, err := parseURLList(rawURLs)
 	if err != nil {
 		return err
@@ -593,7 +593,7 @@ func (p *WebPlugins) pluginURLsForEdit(id string) []string {
 	return []string{item.URL}
 }
 
-func (p *WebPlugins) editURLPlugin(id string, rawURLs []string, ctx plugin.SettingsContext) error {
+func (p *WebPlugins) editURLPlugin(id string, rawURLs []string, ctx entity.SettingsContext) error {
 	urls, _, err := parseURLList(rawURLs)
 	if err != nil {
 		return err
@@ -602,7 +602,7 @@ func (p *WebPlugins) editURLPlugin(id string, rawURLs []string, ctx plugin.Setti
 	index := slices.IndexFunc(p.plugins, func(item webPlugin) bool { return item.ID == id && item.URL != "" })
 	if index < 0 {
 		p.mu.Unlock()
-		return fmt.Errorf("web link plugin %q was not found", id)
+		return fmt.Errorf("web link entity %q was not found", id)
 	}
 	items := slices.Clone(p.plugins)
 	items[index].URL = urls[0]
@@ -744,16 +744,16 @@ func (p *WebPlugins) startServer() {
 	mux.HandleFunc("/plugins/", p.serve)
 	listener, listenErr := net.Listen("tcp", "127.0.0.1:0")
 	if listenErr != nil {
-		log.Printf("start Web plugin server: %v", listenErr)
+		log.Printf("start Web entity server: %v", listenErr)
 		return
 	}
 	p.baseURL = "http://" + listener.Addr().String()
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	p.server = server
-	log.Printf("Web plugin server listening at %s", p.baseURL)
+	log.Printf("Web entity server listening at %s", p.baseURL)
 	go func() {
 		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Printf("Web plugin server: %v", err)
+			log.Printf("Web entity server: %v", err)
 		}
 	}()
 }
@@ -782,7 +782,7 @@ func (p *WebPlugins) openWindow(id string) error {
 	item, found := p.pluginByID(id)
 	if !found {
 		p.mu.Unlock()
-		return fmt.Errorf("web plugin %q was not found", id)
+		return fmt.Errorf("web entity %q was not found", id)
 	}
 	current := p.window
 	if current == nil {
@@ -800,7 +800,7 @@ func (p *WebPlugins) openWindow(id string) error {
 		})
 		if len(item.IconPNG) > 0 {
 			if err := current.window.SetIcon(item.IconPNG); err != nil {
-				log.Printf("set Web plugin window icon: %v", err)
+				log.Printf("set Web entity window icon: %v", err)
 			}
 		}
 		window := current.window
@@ -849,7 +849,7 @@ func (p *WebPlugins) openWindow(id string) error {
 			return createErr
 		}
 		webView.Page().OnDidFailLoad(func(loadErr *mygo.LoadError) {
-			log.Printf("load Web plugin %s: %v", id, loadErr)
+			log.Printf("load Web entity %s: %v", id, loadErr)
 		})
 		tab := &webTab{
 			ID:       tabID,
@@ -885,7 +885,7 @@ func (item webPlugin) webViewURLs(baseURL string) ([]string, error) {
 		return []string{item.URL}, nil
 	}
 	if baseURL == "" {
-		return nil, errors.New("web plugin server is unavailable")
+		return nil, errors.New("web entity server is unavailable")
 	}
 	return []string{baseURL + "/plugins/" + item.ID + "/index.html"}, nil
 }

@@ -13,9 +13,9 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	filesearchLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/kballard/go-shellquote"
 )
@@ -35,8 +35,8 @@ func New() *FileSearch {
 	return &FileSearch{}
 }
 
-func (p *FileSearch) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *FileSearch) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:                 constants.FileSearchPluginID,
 		Name:               filesearchLocales.FilesearchName(),
 		Description:        filesearchLocales.FilesearchDescription(),
@@ -46,7 +46,7 @@ func (p *FileSearch) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *FileSearch) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *FileSearch) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	pattern, root, ok := parseQuery(request.Query)
 	if !ok {
 		return nil
@@ -58,13 +58,13 @@ func (p *FileSearch) Search(ctx context.Context, request plugin.SearchRequest) [
 		}
 		return nil
 	}
-	results := make([]plugin.Result, 0, len(paths))
+	results := make([]entity.Result, 0, len(paths))
 	for index, path := range paths {
-		results = append(results, plugin.Result{
+		results = append(results, entity.Result{
 			ID:         path,
 			UniqueKey:  path,
 			PluginID:   constants.FileSearchPluginID,
-			Display:    plugin.Display{Title: filepath.Base(path), Subtitle: path, Icon: plugin.SystemIcon(path)},
+			Display:    entity.Display{Title: filepath.Base(path), Subtitle: path, Icon: entity.SystemIcon(path)},
 			Index:      index,
 			Executable: true,
 			Payload:    filePayload{Path: path},
@@ -73,11 +73,11 @@ func (p *FileSearch) Search(ctx context.Context, request plugin.SearchRequest) [
 	return results
 }
 
-func (p *FileSearch) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *FileSearch) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[filePayload](request.Result)
+	payload, ok := entity.PayloadAs[filePayload](request.Result)
 	if !ok {
 		return fmt.Errorf("file search result has invalid payload")
 	}

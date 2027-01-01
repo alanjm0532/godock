@@ -7,10 +7,10 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -35,35 +35,35 @@ func New() *Request {
 	}
 }
 
-func (*Request) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (*Request) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID: constants.RequestPluginID, Name: locales.RequestName(),
 		Description: locales.RequestDescription(), Priority: constants.RequestPriority, SettingsPriority: constants.RequestSettingsPriority,
 		SearchPrefixes: []string{"curl"}, SearchByKeyword: true,
 	}
 }
 
-func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.Result {
+func (*Request) Search(ctx context.Context, req entity.SearchRequest) []entity.Result {
 	query := "curl"
 	if req.SearchPrefixMatch {
 		query = req.Query
 	}
-	return []plugin.Result{{
+	return []entity.Result{{
 		ID: "open", UniqueKey: req.RequestID.String(),
 		PluginID: constants.RequestPluginID, Executable: true, Payload: query,
-		Display: plugin.Display{
-			Mode:  plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:  entity.DisplayModeSingleLine,
 			Title: locales.RequestName(),
-			Icon:  plugin.DataIcon(icon),
+			Icon:  entity.DataIcon(icon),
 		},
 	}}
 }
 
-func (p *Request) Execute(ctx context.Context, req plugin.ExecuteRequest) error {
+func (p *Request) Execute(ctx context.Context, req entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	query, ok := plugin.PayloadAs[string](req.Result)
+	query, ok := entity.PayloadAs[string](req.Result)
 	if !ok {
 		return errors.New("invalid request payload")
 	}

@@ -1,6 +1,6 @@
-package plugin
+package entity
 
-// Manifest identifies a plugin and controls its search behavior and ordering.
+// Manifest identifies a entity and controls its search behavior and ordering.
 type Manifest struct {
 	ID                 string
 	Name               string

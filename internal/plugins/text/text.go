@@ -10,11 +10,11 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	textLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -77,8 +77,8 @@ func (p *Text) loadDocuments(openWindow bool) {
 	})
 }
 
-func (p *Text) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *Text) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.TextPluginID,
 		Name:             textLocales.TextName(),
 		Description:      textLocales.TextDescription(),
@@ -89,21 +89,21 @@ func (p *Text) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *Text) Search(context.Context, plugin.SearchRequest) []plugin.Result {
-	return []plugin.Result{{
+func (p *Text) Search(context.Context, entity.SearchRequest) []entity.Result {
+	return []entity.Result{{
 		ID:        "open",
 		UniqueKey: "open",
 		PluginID:  constants.TextPluginID,
-		Display: plugin.Display{
-			Mode:  plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:  entity.DisplayModeSingleLine,
 			Title: textLocales.TextName(),
-			Icon:  plugin.DataIcon(textIcon),
+			Icon:  entity.DataIcon(textIcon),
 		},
 		Executable: true,
 	}}
 }
 
-func (p *Text) Execute(ctx context.Context, _ plugin.ExecuteRequest) error {
+func (p *Text) Execute(ctx context.Context, _ entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}

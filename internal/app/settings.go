@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"slices"
 
+	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
 	"github.com/alanjm0532/godock/locales"
-	pluginapi "github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/ui"
@@ -145,7 +145,7 @@ func (l *App) dispatchPluginSettings(values map[string]json.RawMessage) {
 			continue
 		}
 		if err := loader.LoadSettings(raw); err != nil {
-			log.Printf("load settings for plugin %s: %v", id, err)
+			log.Printf("load settings for entity %s: %v", id, err)
 		}
 	}
 }
@@ -157,11 +157,11 @@ func (l *App) savePluginSettings(p pluginapi.Plugin) {
 	}
 	value, err := saver.SettingsData()
 	if err != nil {
-		log.Printf("read settings for plugin %s: %v", p.Manifest().ID, err)
+		log.Printf("read settings for entity %s: %v", p.Manifest().ID, err)
 		return
 	}
 	if err = l.store.Set(context.Background(), p.Manifest().ID, value); err != nil {
-		log.Printf("save settings for plugin %s: %v", p.Manifest().ID, err)
+		log.Printf("save settings for entity %s: %v", p.Manifest().ID, err)
 	}
 }
 

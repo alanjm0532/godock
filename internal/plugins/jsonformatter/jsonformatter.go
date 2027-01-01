@@ -9,10 +9,10 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/alanjm0532/godock/internal/app/entity"
 	"github.com/alanjm0532/godock/internal/constants"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	jsonLocales "github.com/alanjm0532/godock/locales"
-	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -39,8 +39,8 @@ func New() *JSONFormatter {
 	return &JSONFormatter{}
 }
 
-func (p *JSONFormatter) Manifest() plugin.Manifest {
-	return plugin.Manifest{
+func (p *JSONFormatter) Manifest() entity.Manifest {
+	return entity.Manifest{
 		ID:               constants.JSONFormatterPluginID,
 		Name:             jsonLocales.JsonName(),
 		Description:      jsonLocales.JsonDescription(),
@@ -50,7 +50,7 @@ func (p *JSONFormatter) Manifest() plugin.Manifest {
 	}
 }
 
-func (p *JSONFormatter) Search(ctx context.Context, request plugin.SearchRequest) []plugin.Result {
+func (p *JSONFormatter) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	formatted, err := formatJSON(request.Query)
 	if err != nil {
 		if request.KeywordMatch {
@@ -61,13 +61,13 @@ func (p *JSONFormatter) Search(ctx context.Context, request plugin.SearchRequest
 	return p.result(request.Query, formatted)
 }
 
-func (p *JSONFormatter) result(query, text string) []plugin.Result {
-	return []plugin.Result{{
+func (p *JSONFormatter) result(query, text string) []entity.Result {
+	return []entity.Result{{
 		ID:        query,
 		UniqueKey: query,
 		PluginID:  constants.JSONFormatterPluginID,
-		Display: plugin.Display{
-			Mode:     plugin.DisplayModeSingleLine,
+		Display: entity.Display{
+			Mode:     entity.DisplayModeSingleLine,
 			Title:    jsonLocales.JsonFormatJSON(),
 			Subtitle: query,
 			Icon:     icon(),
@@ -78,11 +78,11 @@ func (p *JSONFormatter) result(query, text string) []plugin.Result {
 	}}
 }
 
-func (p *JSONFormatter) Execute(ctx context.Context, request plugin.ExecuteRequest) error {
+func (p *JSONFormatter) Execute(ctx context.Context, request entity.ExecuteRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	payload, ok := plugin.PayloadAs[jsonPayload](request.Result)
+	payload, ok := entity.PayloadAs[jsonPayload](request.Result)
 	if !ok {
 		return fmt.Errorf("json formatter result has invalid payload")
 	}

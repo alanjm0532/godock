@@ -31,24 +31,13 @@ type App struct {
 	searchOpen  *ui.Signal[bool]
 	query       *ui.Signal[string]
 	results     *ui.Signal[[]pluginapi.Result]
+	resultQuery string
 	chosen      *ui.Signal[string]
+	inlineView  *ui.Signal[*inlineResultView]
 	list        *ui.ListElement[pluginapi.Result, string]
 	icons       map[string]*ui.Bitmap
 	hide        func()
 	iconOf      func(pluginapi.Icon) *ui.Bitmap
-}
-
-// equalResults compares the stable identity of each result.
-func equalResults(a, b []pluginapi.Result) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i].PluginID != b[i].PluginID || a[i].UniqueKey != b[i].UniqueKey {
-			return false
-		}
-	}
-	return true
 }
 
 // New creates the search host with the supplied entity registry.
@@ -58,12 +47,14 @@ func New(registry *Registry) *App {
 		shortcut:   ui.NewSignal(""),
 		searchOpen: ui.NewSignal(false),
 		query:      ui.NewSignal(""),
-		results:    ui.NewSignalFunc[[]pluginapi.Result](nil, equalResults),
+		results:    ui.NewSignalFunc[[]pluginapi.Result](nil, nil),
 		chosen:     ui.NewSignal(""),
+		inlineView: ui.NewSignal[*inlineResultView](nil),
 		icons:      map[string]*ui.Bitmap{},
 	}
 	l.hide = func() {
 		l.searchOpen.Set(false)
+		l.inlineView.Set(nil)
 		l.panel.Hide()
 	}
 	l.iconOf = l.icon
@@ -166,10 +157,17 @@ func (l *App) stopPluginSettingsTimers() {
 	}
 }
 
-func (l *App) applyResults(results []pluginapi.Result) {
+func (l *App) applyResults(query string, results []pluginapi.Result) {
 	update := func() {
+		chosen := l.chosen.Peek()
+		keepSelection := l.resultQuery == query && slices.ContainsFunc(results, func(result pluginapi.Result) bool {
+			return resultKey(result) == chosen
+		})
+		l.resultQuery = query
 		l.results.Set(results)
-		if len(results) > 0 {
+		if len(results) == 0 {
+			l.chosen.Set("")
+		} else if !keepSelection {
 			l.chosen.Set(resultKey(results[0]))
 			if l.list != nil {
 				l.list.ScrollTo(0, 0)
@@ -192,16 +190,21 @@ func (l *App) move(by int) {
 	if len(results) == 0 {
 		return
 	}
-	i := slices.IndexFunc(results, func(result pluginapi.Result) bool { return resultKey(result) == l.chosen.Peek() })
+	i := l.selectedResultIndex(results)
 	i = max(0, min(i+by, len(results)-1))
 	l.chosen.Set(resultKey(results[i]))
 	l.list.ScrollTo(i, 0)
 }
 
+func (l *App) selectedResultIndex(results []pluginapi.Result) int {
+	chosen := l.chosen.Peek()
+	return slices.IndexFunc(results, func(result pluginapi.Result) bool { return resultKey(result) == chosen })
+}
+
 // open executes the selected result's primary action and hides the panel.
 func (l *App) open() {
 	results := l.results.Peek()
-	i := slices.IndexFunc(results, func(result pluginapi.Result) bool { return resultKey(result) == l.chosen.Peek() })
+	i := l.selectedResultIndex(results)
 	if i < 0 {
 		return
 	}

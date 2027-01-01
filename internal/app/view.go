@@ -1,6 +1,8 @@
 package app
 
 import (
+	"slices"
+
 	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
@@ -8,19 +10,21 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+type inlineResultView struct {
+	key    string
+	render func()
+}
+
 func (l *App) view() {
 	c := ui.Current()
 	ui.WatchFunc(l.query.Get, func(query, _ string) {
+		l.inlineView.Set(nil)
 		l.coordinator.QueryChanged(query)
 	}, func(a, b string) bool { return a == b })
-	ui.WatchFunc(l.results.Get, func(results, _ []pluginapi.Result) {
-		if len(results) > 0 {
-			l.chosen.Set(resultKey(results[0]))
-		} else {
-			l.chosen.Set("")
-		}
-	}, equalResults)
-	c.Root().Style(appstyle.SearchPanelStyle(c))
+	ui.Watch(l.chosen.Get, func(_, _ string) {
+		l.inlineView.Set(nil)
+	})
+	c.Root().Style(appstyle.SearchPanelStyle(c)).OnKey(l.onResultKey)
 
 	ui.Shortcut(0, ui.KeyEscape, func() {
 		if l.query.Peek() != "" {
@@ -71,22 +75,87 @@ func (l *App) view() {
 	})
 }
 
+func (l *App) onResultKey(key ui.KeyEvent) bool {
+	if key.Key != ui.KeyTab || key.Mods != 0 {
+		return false
+	}
+	query := l.query.Peek()
+	if query != l.resultQuery {
+		return false
+	}
+	results := l.results.Peek()
+	i := l.selectedResultIndex(results)
+	if i < 0 {
+		return false
+	}
+	result := results[i]
+	handler := l.coordinator.tabPressHandler(result.PluginID)
+	if handler == nil {
+		return false
+	}
+	response := handler.OnTabPress(pluginapi.TabPressRequest{
+		Query:  query,
+		Result: result,
+	})
+	switch response.Action {
+	case pluginapi.TabPressRefreshResult:
+		if response.Result == nil {
+			return false
+		}
+		replacement := *response.Result
+		replacement.PluginID = result.PluginID
+		replacement.UniqueKey = result.UniqueKey
+		replacement.Index = result.Index
+		updated := slices.Clone(results)
+		updated[i] = replacement
+		l.inlineView.Set(nil)
+		l.results.Set(updated)
+	case pluginapi.TabPressCustomAction:
+		return true
+	case pluginapi.TabPressShowInline:
+		if response.Render == nil {
+			l.inlineView.Set(nil)
+		} else {
+			l.inlineView.Set(&inlineResultView{key: resultKey(result), render: response.Render})
+			l.list.ScrollTo(i, 0)
+		}
+	default:
+		return false
+	}
+	return true
+}
+
 func (l *App) row(result pluginapi.Result, r ui.ListRow) {
+	key := resultKey(result)
 	r.Element().OnClick(func() {
-		l.chosen.Set(resultKey(result))
+		l.chosen.Set(key)
 		l.open()
 	})
 	display := result.Display
-	ui.Row().Style(appstyle.SelectedRow(r.Selected)).Children(func() {
-		if bitmap := l.iconOf(display.Icon); bitmap != nil {
-			ui.Image(bitmap).Style(appstyle.Icon)
-		} else {
-			ui.Avatar(display.Title, nil).Style(appstyle.Icon)
-		}
-		ui.Column().Style(appstyle.Names).Children(func() {
-			ui.Text(display.Title).Style(appstyle.Name)
-			if display.Mode != pluginapi.DisplayModeSingleLine {
-				ui.Text(display.Subtitle).Style(appstyle.Place)
+	ui.Column().Children(func() {
+		ui.Row().Style(appstyle.SelectedRow(r.Selected)).Children(func() {
+			if bitmap := l.iconOf(display.Icon); bitmap != nil {
+				ui.Image(bitmap).Style(appstyle.Icon)
+			} else {
+				ui.Avatar(display.Title, nil).Style(appstyle.Icon)
+			}
+			ui.Column().Style(appstyle.Names).Children(func() {
+				ui.Text(display.Title).Style(appstyle.Name)
+				if display.Mode != pluginapi.DisplayModeSingleLine {
+					ui.Text(display.Subtitle).Style(appstyle.Place)
+				}
+			})
+		})
+		ui.DynamicOn(func() *inlineResultView {
+			view := l.inlineView.Get()
+			if view != nil && view.key == key {
+				return view
+			}
+			return nil
+		}, func(view *inlineResultView) {
+			if view != nil {
+				// Clicks on the inline view's background belong to the view.
+				ui.Column().Style(appstyle.ResultDetails).OnClick(func() {}).Children(view.render)
 			}
 		})
 	})

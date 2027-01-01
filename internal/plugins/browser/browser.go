@@ -54,13 +54,23 @@ type Engine struct {
 	Name     string      `json:"name"`
 	Template string      `json:"template"`
 	BuiltIn  bool        `json:"builtIn"`
+	Disabled bool        `json:"-"`
 	Icon     entity.Icon `json:"-"`
 }
 
+func (e Engine) available() bool {
+	return !e.Disabled && e.configured()
+}
+
+func (e Engine) configured() bool {
+	return strings.TrimSpace(e.Name) != "" && strings.TrimSpace(e.Template) != ""
+}
+
 type settings struct {
-	DefaultEngine  Engine   `json:"defaultEngine"`
-	Engines        []Engine `json:"engines"`
-	RecentSearches []string `json:"recentSearches"`
+	DefaultEngine   Engine   `json:"defaultEngine"`
+	Engines         []Engine `json:"engines"`
+	DisabledEngines []string `json:"disabledEngines,omitempty"`
+	RecentSearches  []string `json:"recentSearches"`
 }
 
 type engineDraft struct {
@@ -152,7 +162,7 @@ func (p *Browser) Search(ctx context.Context, request entity.SearchRequest) []en
 	recentSearches := append([]string(nil), p.recentSearches...)
 	searchCache := p.searchCache
 	p.mu.RUnlock()
-	if engine.Template == "" {
+	if !engine.available() {
 		return nil
 	}
 	results := make([]entity.Result, 0, 1)
@@ -212,9 +222,7 @@ func (p *Browser) OnTabPress(request entity.TabPressRequest) entity.TabPressResp
 	p.mu.RLock()
 	engines := slices.Clone(p.engines)
 	p.mu.RUnlock()
-	engines = slices.DeleteFunc(engines, func(engine Engine) bool {
-		return strings.TrimSpace(engine.Template) == ""
-	})
+	engines = slices.DeleteFunc(engines, func(engine Engine) bool { return !engine.available() })
 	if len(engines) == 0 {
 		return entity.TabPressResponse{}
 	}
@@ -274,9 +282,11 @@ func (p *Browser) LoadSettings(raw json.RawMessage) error {
 		return err
 	}
 	engines := append(defaultEngines(), sanitizeCustomEngines(value.Engines)...)
-	selected := value.DefaultEngine
-	if !containsEngine(engines, selected.ID) {
-		selected = engines[0]
+	for i := range engines {
+		engines[i].Disabled = slices.Contains(value.DisabledEngines, engines[i].ID)
+	}
+	if !slices.ContainsFunc(engines, Engine.available) {
+		engines[0].Disabled = false
 	}
 	recentSearches := normalizeSearches(value.RecentSearches)
 	p.mu.Lock()
@@ -284,7 +294,7 @@ func (p *Browser) LoadSettings(raw json.RawMessage) error {
 	p.savedSearches = append([]string(nil), recentSearches...)
 	p.searchCache = buildSearchCache(recentSearches)
 	p.mu.Unlock()
-	p.setState(engines, selected.ID)
+	p.setState(engines, value.DefaultEngine.ID)
 	return nil
 }
 
@@ -292,13 +302,17 @@ func (p *Browser) SettingsData() (any, error) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	custom := make([]Engine, 0, len(p.engines))
+	var disabled []string
 	for _, engine := range p.engines {
 		if !engine.BuiltIn {
 			custom = append(custom, engine)
 		}
+		if engine.Disabled {
+			disabled = append(disabled, engine.ID)
+		}
 	}
 	recentSearches := append([]string(nil), p.recentSearches...)
-	return settings{DefaultEngine: p.defaultEngine, Engines: custom, RecentSearches: recentSearches}, nil
+	return settings{DefaultEngine: p.defaultEngine, Engines: custom, DisabledEngines: disabled, RecentSearches: recentSearches}, nil
 }
 
 func (p *Browser) StartSettingsTimer(save func()) {
@@ -395,12 +409,15 @@ func normalizeSearches(searches []string) []string {
 }
 
 func (p *Browser) RenderSettings(ctx entity.SettingsContext) {
+	window := ui.Current()
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(browserLocales.BrowserDefaultSearchEngine()).Style(appstyle.SettingsLabel)
-			ui.Text(browserLocales.BrowserDefaultSearchEngineDescription()).Style(appstyle.SettingsDescription)
 		})
 		p.engineSelector(ctx)
+	})
+	ui.DynamicOn(window.Locale, func(_ string) {
+		p.availableEngineSelector(ctx)
 	})
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
@@ -413,17 +430,78 @@ func (p *Browser) RenderSettings(ctx entity.SettingsContext) {
 			}
 		})
 	})
-	ui.Dynamic(func() {
+	ui.For(func() []string {
 		engines := p.engineSignal.Get()
-		customEngines := make([]Engine, 0, len(engines))
+		customIDs := make([]string, 0, len(engines))
 		for _, engine := range engines {
 			if !engine.BuiltIn {
-				customEngines = append(customEngines, engine)
+				customIDs = append(customIDs, engine.ID)
 			}
 		}
-		ui.For(customEngines, func(engine Engine) string { return engine.ID }, func(engine Engine) {
-			p.engineRow(engine, ctx)
+		return customIDs
+	}, func(id string) string { return id }, func(id string) {
+		p.engineRow(p.engineByID(id), ctx)
+	})
+}
+
+func (p *Browser) availableEngineSelector(ctx entity.SettingsContext) {
+	selected := ui.NewSignalFunc(availableEngineIDs(p.engineSignal.Peek()), slices.Equal[[]string])
+	ui.WatchFunc(func() []string {
+		return availableEngineIDs(p.engineSignal.Get())
+	}, func(enabled, _ []string) {
+		selected.Set(enabled)
+	}, slices.Equal[[]string])
+
+	name := func(id string) string {
+		name := p.engineName(id)
+		if strings.TrimSpace(name) == "" {
+			return browserLocales.BrowserCustomSearchEngine()
+		}
+		return name
+	}
+	summary := func() string {
+		engines := p.engineSignal.Get()
+		enabled := selected.Get()
+		names := make([]string, 0, len(enabled))
+		for _, engine := range engines {
+			if slices.Contains(enabled, engine.ID) {
+				names = append(names, name(engine.ID))
+			}
+		}
+		return strings.Join(names, ", ")
+	}
+	options := func() []iconselect.Option {
+		engines := p.engineSignal.Peek()
+		options := make([]iconselect.Option, 0, len(engines))
+		for _, engine := range engines {
+			option := iconselect.Option{
+				Value: engine.ID,
+				Icon:  p.settingBitmap(engine),
+				Disabled: func() bool {
+					return !engine.configured() || onlyAvailableEngine(p.engineSignal.Get(), engine.ID)
+				},
+			}
+			if !engine.BuiltIn {
+				option.Detail = engine.Template
+			}
+			options = append(options, option)
+		}
+		return options
+	}
+	label, description, _ := strings.Cut(browserLocales.BrowserDefaultSearchEngineDescription(), "\n")
+	ui.Row().Style(appstyle.SettingsRow).Children(func() {
+		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
+			ui.Text(label).Style(appstyle.SettingsLabel)
+			ui.Text(description).Style(appstyle.SettingsDescription)
 		})
+		iconselect.Multiple(selected, options, name, summary).Label(label).Style(engineSelectStyle).
+			OnChange(func() {
+				if p.setEnabledEngines(selected.Peek()) {
+					searchEnginesChanged(ctx)
+				} else {
+					selected.Set(availableEngineIDs(p.engineSignal.Peek()))
+				}
+			})
 	})
 }
 
@@ -432,7 +510,9 @@ func (p *Browser) engineSelector(ctx entity.SettingsContext) {
 		engines := p.engineSignal.Peek()
 		options := make([]iconselect.Option, 0, len(engines))
 		for _, engine := range engines {
-			options = append(options, iconselect.Option{Value: engine.ID, Icon: p.settingBitmap(engine)})
+			if engine.available() {
+				options = append(options, iconselect.Option{Value: engine.ID, Icon: p.settingBitmap(engine)})
+			}
 		}
 		return options
 	}
@@ -440,12 +520,19 @@ func (p *Browser) engineSelector(ctx entity.SettingsContext) {
 		return p.settingBitmap(p.engineByID(id))
 	}
 	trigger := iconselect.New(p.defaultSignal, options, p.engineName, selectedIcon)
-	trigger.Label(browserLocales.BrowserDefaultSearchEngine()).OnChange(func() {
+	trigger.Label(browserLocales.BrowserDefaultSearchEngine()).Style(engineSelectStyle).OnChange(func() {
 		p.setDefault(p.defaultSignal.Peek())
-		if ctx.Save != nil {
-			ctx.Save()
-		}
+		searchEnginesChanged(ctx)
 	})
+}
+
+func searchEnginesChanged(ctx entity.SettingsContext) {
+	if ctx.Save != nil {
+		ctx.Save()
+	}
+	if ctx.Refresh != nil {
+		ctx.Refresh()
+	}
 }
 
 func (p *Browser) settingBitmap(engine Engine) *ui.Bitmap {
@@ -496,39 +583,26 @@ func (p *Browser) engineName(id string) string {
 }
 
 func (p *Browser) engineRow(engine Engine, ctx entity.SettingsContext) {
-	if engine.BuiltIn {
-		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-				ui.Text(engine.Name).Style(appstyle.SettingsLabel)
-				ui.Text(engine.Template).Style(appstyle.SettingsDescription)
-			})
-		})
-		return
-	}
 	draft := p.draft(engine)
+	update := func() {
+		if p.updateEngine(engine.ID, draft.name.Peek(), draft.template.Peek()) && ctx.Save != nil {
+			ctx.Save()
+		}
+	}
 	ui.Column().Style(appstyle.SettingsEngineRow).Children(func() {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.TextInput(draft.name).Placeholder(browserLocales.BrowserEngineName()).Label(browserLocales.BrowserEngineName()).OnChange(func() {
-				p.updateEngine(engine.ID, draft.name.Peek(), draft.template.Peek())
-				if ctx.Save != nil {
-					ctx.Save()
-				}
-			}).Style(appstyle.SettingsEngineName)
-			ui.Show(func() bool { return !engine.BuiltIn }, func() {
-				ui.Button(browserLocales.BrowserRemove()).Style(appstyle.SettingsButton).OnClick(func() {
-					p.removeEngine(engine.ID)
-					if ctx.Save != nil {
-						ctx.Save()
+			ui.TextInput(draft.name).Placeholder(browserLocales.BrowserEngineName()).Label(browserLocales.BrowserEngineName()).
+				OnChange(update).Style(appstyle.SettingsEngineName)
+			ui.Button(browserLocales.BrowserRemove()).Style(appstyle.SettingsButton).
+				Disabled(func() bool { return onlyAvailableEngine(p.engineSignal.Get(), engine.ID) }).
+				OnClick(func() {
+					if p.removeEngine(engine.ID) {
+						searchEnginesChanged(ctx)
 					}
 				})
-			})
 		})
-		ui.TextInput(draft.template).Placeholder(browserLocales.BrowserEngineTemplatePlaceholder()).Label(browserLocales.BrowserEngineTemplate()).OnChange(func() {
-			p.updateEngine(engine.ID, draft.name.Peek(), draft.template.Peek())
-			if ctx.Save != nil {
-				ctx.Save()
-			}
-		}).Style(appstyle.SettingsEngineTemplate)
+		ui.TextInput(draft.template).Placeholder(browserLocales.BrowserEngineTemplatePlaceholder()).Label(browserLocales.BrowserEngineTemplate()).
+			OnChange(update).Style(appstyle.SettingsEngineTemplate)
 	})
 }
 
@@ -543,83 +617,106 @@ func (p *Browser) draft(engine Engine) *engineDraft {
 
 func (p *Browser) setDefault(id string) {
 	p.mu.Lock()
-	for _, engine := range p.engines {
-		if engine.ID == id {
-			p.defaultEngine = engine
-			break
-		}
-	}
+	p.defaultEngine = preferredEngine(p.engines, id)
+	selected := p.defaultEngine.ID
 	p.mu.Unlock()
+	p.defaultSignal.Set(selected)
 }
 
-func (p *Browser) updateEngine(id, name, template string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	for i := range p.engines {
-		if p.engines[i].ID == id {
-			p.engines[i].Name = name
-			p.engines[i].Template = template
-			return
+func (p *Browser) setEnabledEngines(enabledIDs []string) bool {
+	engines := slices.Clone(p.engineSignal.Peek())
+	for i, engine := range engines {
+		if engine.configured() {
+			engines[i].Disabled = !slices.Contains(enabledIDs, engine.ID)
 		}
 	}
+	return p.applyEngineChange(engines)
+}
+
+func availableEngineIDs(engines []Engine) []string {
+	ids := make([]string, 0, len(engines))
+	for _, engine := range engines {
+		if engine.available() {
+			ids = append(ids, engine.ID)
+		}
+	}
+	return ids
+}
+
+func (p *Browser) updateEngine(id, name, template string) bool {
+	engines := slices.Clone(p.engineSignal.Peek())
+	i := slices.IndexFunc(engines, func(engine Engine) bool { return engine.ID == id && !engine.BuiltIn })
+	if i < 0 {
+		return false
+	}
+	engines[i].Name = name
+	engines[i].Template = template
+	return p.applyEngineChange(engines)
 }
 
 func (p *Browser) addEngine() {
-	p.mu.Lock()
 	id := "custom-" + uuid.NewString()
 	engine := Engine{ID: id, Name: browserLocales.BrowserCustomSearchEngine(), Template: "https://www.google.com/search?q=%s"}
-	p.engines = append(p.engines, engine)
-	engines := append([]Engine(nil), p.engines...)
-	p.mu.Unlock()
-	p.engineSignal.Set(engines)
+	engines := append(slices.Clone(p.engineSignal.Peek()), engine)
+	p.setState(engines, p.defaultSignal.Peek())
 }
 
-func (p *Browser) removeEngine(id string) {
-	p.mu.Lock()
-	if len(p.engines) <= 1 {
-		p.mu.Unlock()
-		return
+func (p *Browser) removeEngine(id string) bool {
+	engines := slices.Clone(p.engineSignal.Peek())
+	i := slices.IndexFunc(engines, func(engine Engine) bool { return engine.ID == id && !engine.BuiltIn })
+	if i < 0 || !p.applyEngineChange(slices.Delete(engines, i, i+1)) {
+		return false
 	}
-	for _, engine := range p.engines {
-		if engine.ID == id && engine.BuiltIn {
-			p.mu.Unlock()
-			return
-		}
-	}
-	filtered := p.engines[:0]
-	for _, engine := range p.engines {
-		if engine.ID != id {
-			filtered = append(filtered, engine)
-		}
-	}
-	p.engines = append([]Engine(nil), filtered...)
-	if p.defaultEngine.ID == id {
-		p.defaultEngine = p.engines[0]
-	}
-	selected := p.defaultEngine.ID
-	engines := append([]Engine(nil), p.engines...)
-	p.mu.Unlock()
 	delete(p.drafts, id)
-	p.defaultSignal.Set(selected)
-	p.engineSignal.Set(engines)
+	return true
+}
+
+func (p *Browser) applyEngineChange(engines []Engine) bool {
+	if !slices.ContainsFunc(engines, Engine.available) {
+		return false
+	}
+	p.setState(engines, p.defaultSignal.Peek())
+	return true
 }
 
 func (p *Browser) setState(engines []Engine, selected string) {
+	engine := preferredEngine(engines, selected)
 	p.mu.Lock()
-	p.engines = append([]Engine(nil), engines...)
-	p.defaultEngine = Engine{}
-	for _, engine := range p.engines {
+	p.engines = engines
+	p.defaultEngine = engine
+	p.mu.Unlock()
+	p.defaultSignal.Set(engine.ID)
+	p.engineSignal.Set(engines)
+}
+
+func preferredEngine(engines []Engine, selected string) Engine {
+	var first Engine
+	for _, engine := range engines {
+		if !engine.available() {
+			continue
+		}
 		if engine.ID == selected {
-			p.defaultEngine = engine
-			break
+			return engine
+		}
+		if first.ID == "" {
+			first = engine
 		}
 	}
-	if p.defaultEngine.ID == "" && len(p.engines) > 0 {
-		p.defaultEngine = p.engines[0]
+	return first
+}
+
+func onlyAvailableEngine(engines []Engine, id string) bool {
+	found := false
+	for _, engine := range engines {
+		if !engine.available() {
+			continue
+		}
+		if engine.ID != id {
+			return false
+		}
+		found = true
 	}
-	p.mu.Unlock()
-	p.defaultSignal.Set(selected)
-	p.engineSignal.Set(append([]Engine(nil), engines...))
+	return found
 }
 
 func sanitizeEngines(engines []Engine) []Engine {
@@ -657,21 +754,13 @@ func sanitizeCustomEngines(engines []Engine) []Engine {
 	return custom
 }
 
-func containsEngine(engines []Engine, id string) bool {
-	for _, engine := range engines {
-		if engine.ID == id {
-			return true
-		}
-	}
-	return false
-}
-
 func equalEngines(a, b []Engine) bool {
 	if len(a) != len(b) {
 		return false
 	}
 	for i := range a {
-		if a[i].ID != b[i].ID || a[i].Name != b[i].Name || a[i].Template != b[i].Template || a[i].BuiltIn != b[i].BuiltIn || !a[i].Icon.Equal(b[i].Icon) {
+		if a[i].ID != b[i].ID || a[i].Name != b[i].Name || a[i].Template != b[i].Template ||
+			a[i].BuiltIn != b[i].BuiltIn || a[i].Disabled != b[i].Disabled || !a[i].Icon.Equal(b[i].Icon) {
 			return false
 		}
 	}

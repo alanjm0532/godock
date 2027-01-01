@@ -144,7 +144,7 @@
   "browser_baidu": "Baidu",
   "browser_SettingsDescription": "Enter a name and a search URL.",
   "browser_defaultSearchEngine": "Default search engine",
-  "browser_defaultSearchEngineDescription": "Non-URL searches open with this engine.",
+  "browser_defaultSearchEngineDescription": "Available search engines\nChoose which search engines to enable. Press Tab on a browser search result to switch between them.",
   "browser_addSearchEngine": "Add search engine",
   "browser_remove": "Remove",
   "browser_engineName": "Name",
@@ -182,7 +182,7 @@
     "description": "Label for the selected search engine."
   },
   "@browser_defaultSearchEngineDescription": {
-    "description": "Description for the default search engine setting."
+    "description": "Title and description for the available search engines setting, separated by a line break."
   },
   "@browser_addSearchEngine": {
     "description": "Button that adds a custom search engine."

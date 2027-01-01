@@ -58,7 +58,7 @@
   "browser_baidu": "百度",
   "browser_SettingsDescription": "填写引擎名称和搜索网址",
   "browser_defaultSearchEngine": "默认搜索引擎",
-  "browser_defaultSearchEngineDescription": "非网址搜索会使用此搜索引擎打开",
+  "browser_defaultSearchEngineDescription": "可用搜索引擎\n勾选要启用的搜索引擎，可在浏览器搜索结果中按 Tab 切换到该引擎。",
   "browser_addSearchEngine": "添加搜索引擎",
   "browser_remove": "移除",
   "browser_engineName": "名称",

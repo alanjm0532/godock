@@ -98,7 +98,7 @@ func (msgs Messages) KeyboardHints() string {
 	return Catalog.Format(msgs.locale, "keyboardHints", nil)
 }
 
-// OpenLauncher says "Open Launcher"
+// OpenLauncher says "Open GoDock"
 // in the language the app shows.
 //
 // System tray menu item that opens the search window.
@@ -106,7 +106,7 @@ func OpenLauncher() string {
 	return Catalog.Say("openLauncher", nil)
 }
 
-// OpenLauncher says "Open Launcher"
+// OpenLauncher says "Open GoDock"
 // in the language of msgs.
 //
 // System tray menu item that opens the search window.

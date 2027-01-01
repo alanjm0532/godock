@@ -22,7 +22,7 @@
   "@keyboardHints": {
     "description": "Keyboard controls shown in the search window footer."
   },
-  "openLauncher": "Open Launcher",
+  "openLauncher": "Open GoDock",
   "@openLauncher": {
     "description": "System tray menu item that opens the search window."
   },

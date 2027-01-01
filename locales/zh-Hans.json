@@ -4,7 +4,7 @@
   "noResults": "没有找到结果",
   "shortcutShowHide": "{shortcut} 显示或隐藏",
   "keyboardHints": "↑↓ 选择   ↵ 打开   esc 关闭",
-  "openLauncher": "打开启动器",
+  "openLauncher": "打开 GoDock",
   "openAtLogin": "开机启动",
   "trayToolTip": "启动器",
   "openSettings": "设置",

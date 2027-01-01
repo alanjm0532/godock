@@ -11,6 +11,7 @@ type Manifest struct {
 	SearchKeywords     []string
 	SearchPrefixes     []string // also match when more text follows a complete prefix
 	SearchByKeyword    bool     // call Search only when a name, keyword or prefix matches
+	SupportsTabPress   bool     // handle Tab when a result from this plugin is selected
 	DisabledByDefault  bool
 	RequiresFileAccess bool
 }

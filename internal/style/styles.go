@@ -55,12 +55,13 @@ var (
 	Row           = s.Of(s.Direction(s.Horizontal), s.Padding(6, 10), s.Gap(12), s.Align(s.Center), s.Radius(8), s.Width(s.Fill))
 	// The chosen row shows the accent whether the list or the search field
 	// has the focus: the field takes the keys.
-	RowChosen = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
-	Icon      = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
-	Names     = s.Of(s.Grow(1), s.Gap(1))
-	Name      = s.SingleLine(true)
-	Place     = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
-	RowStyle  = s.Of(s.Padding(0), s.Background(s.Transparent))
+	RowChosen     = s.Of(Row, s.Background(s.Palette.Accent.Alpha(0.85)), s.TextColor(s.Palette.AccentText))
+	Icon          = s.Of(s.Width(IconSize), s.Height(IconSize), s.NoShrink(true))
+	Names         = s.Of(s.Grow(1), s.Gap(1))
+	Name          = s.SingleLine(true)
+	Place         = s.Of(s.FontSize(11), s.SingleLine(true), s.Opacity(0.75))
+	RowStyle      = s.Of(s.Padding(0), s.Background(s.Transparent))
+	ResultDetails = s.Of(s.Width(s.Fill), s.Padding(8, 10), s.Gap(6), s.Radius(8), s.Background(s.Palette.Surface))
 )
 
 // Settings page styles.

@@ -40,11 +40,23 @@ type Coordinator struct {
 	debounce  *time.Timer
 	query     string
 	requestID uuid.UUID
-	publish   func([]entity.Result)
+	publish   func(string, []entity.Result)
 }
 
-func NewCoordinator(plugins []entity.Plugin, keywords map[string][]string, publish func([]entity.Result)) *Coordinator {
+func NewCoordinator(plugins []entity.Plugin, keywords map[string][]string, publish func(string, []entity.Result)) *Coordinator {
 	return &Coordinator{index: buildPluginSearchIndex(plugins, keywords), publish: publish}
+}
+
+func (c *Coordinator) tabPressHandler(pluginID string) entity.TabPressHandler {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, info := range c.index.plugins {
+		if info.manifest.ID == pluginID && info.manifest.SupportsTabPress {
+			handler, _ := info.plugin.(entity.TabPressHandler)
+			return handler
+		}
+	}
+	return nil
 }
 
 func manifestKeywords(manifest entity.Manifest) []string {
@@ -209,7 +221,7 @@ func (c *Coordinator) search(query string, requestID uuid.UUID) {
 	if c.publish != nil {
 		// Keep the state lock while publishing so a newer query cannot render
 		// before this completed search has been committed.
-		c.publish(all)
+		c.publish(query, all)
 	}
 	c.mu.Unlock()
 }

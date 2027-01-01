@@ -27,12 +27,12 @@ func main() {
 		fail(err)
 	}
 
-	catalog, err := loadCatalog(root)
-	if err != nil {
-		fail(err)
+	catalog, catalogErr := loadCatalog(root)
+	if catalogErr != nil {
+		fail(catalogErr)
 	}
-	if err := scanGoFiles(root, catalog); err != nil {
-		fail(err)
+	if scanErr := scanGoFiles(root, catalog); scanErr != nil {
+		fail(scanErr)
 	}
 
 	var unused []string
@@ -51,13 +51,14 @@ func main() {
 }
 
 func loadCatalog(root string) (*catalog, error) {
-	data, err := os.ReadFile(filepath.Join(root, "locales", "en.json"))
-	if err != nil {
-		return nil, err
+	// #nosec G304 -- this checker intentionally reads files from the selected project root.
+	data, readErr := os.ReadFile(filepath.Join(root, "locales", "en.json"))
+	if readErr != nil {
+		return nil, readErr
 	}
 	var messages map[string]json.RawMessage
-	if err := json.Unmarshal(data, &messages); err != nil {
-		return nil, err
+	if unmarshalErr := json.Unmarshal(data, &messages); unmarshalErr != nil {
+		return nil, unmarshalErr
 	}
 
 	result := &catalog{
@@ -72,22 +73,22 @@ func loadCatalog(root string) (*catalog, error) {
 		result.Keys[key] = key
 	}
 
-	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(root, "locales", "catalog_gen.go"), nil, 0)
-	if err != nil {
-		return nil, err
+	file, parseErr := parser.ParseFile(token.NewFileSet(), filepath.Join(root, "locales", "catalog_gen.go"), nil, 0)
+	if parseErr != nil {
+		return nil, parseErr
 	}
 	for _, declaration := range file.Decls {
-		function, ok := declaration.(*ast.FuncDecl)
-		if !ok || function.Body == nil {
+		function, isFunction := declaration.(*ast.FuncDecl)
+		if !isFunction || function.Body == nil {
 			continue
 		}
 		ast.Inspect(function.Body, func(node ast.Node) bool {
-			literal, ok := node.(*ast.BasicLit)
-			if !ok || literal.Kind != token.STRING {
+			literal, isLiteral := node.(*ast.BasicLit)
+			if !isLiteral || literal.Kind != token.STRING {
 				return true
 			}
-			key, err := strconv.Unquote(literal.Value)
-			if err == nil && result.Keys[key] != "" {
+			key, unquoteErr := strconv.Unquote(literal.Value)
+			if unquoteErr == nil && result.Keys[key] != "" {
 				result.Accessors[key] = function.Name.Name
 			}
 			return true

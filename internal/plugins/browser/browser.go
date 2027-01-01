@@ -69,8 +69,9 @@ type engineDraft struct {
 }
 
 type browserPayload struct {
-	URL   string
-	Query string
+	URL      string
+	Query    string
+	EngineID string
 }
 
 func iconForEngine(engine Engine) entity.Icon {
@@ -128,73 +129,106 @@ func (p *Browser) Manifest() entity.Manifest {
 		Priority:         constants.BrowserPriority,
 		SettingsPriority: constants.BrowserSettingsPriority,
 		SearchEmptyQuery: false,
+		SupportsTabPress: true,
 	}
 }
 
 func (p *Browser) Search(ctx context.Context, request entity.SearchRequest) []entity.Result {
 	query := request.Query
-	destination, direct := buildDestination(query)
+	if destination, direct := buildDestination(query); direct {
+		return []entity.Result{{
+			ID:         destination,
+			UniqueKey:  destination,
+			PluginID:   constants.BrowserPluginID,
+			Display:    entity.Display{Mode: entity.DisplayModeSingleLine, Title: browserLocales.BrowserOpenURL() + " " + query, Icon: entity.DataIcon(browserIcon)},
+			Executable: true,
+			Payload:    browserPayload{URL: destination},
+		}}
+	}
+
 	p.mu.RLock()
 	// Keep the engine, history slice and cache from the same state snapshot.
 	engine := p.defaultEngine
 	recentSearches := append([]string(nil), p.recentSearches...)
 	searchCache := p.searchCache
 	p.mu.RUnlock()
-	if !direct && engine.Template == "" {
+	if engine.Template == "" {
 		return nil
 	}
-	if !direct {
-		destination = expandTemplate(engine.Template, query)
-	}
-	title := browserLocales.BrowserOpenURL() + " " + query
-	icon := entity.DataIcon(browserIcon)
-	searchQuery := ""
 	results := make([]entity.Result, 0, 1)
-	if !direct {
-		engineTitle := p.engineName(engine.ID) + browserLocales.BrowserSearch()
-		searchQuery = query
-		icon = iconForEngine(engine)
-		// Prefix matches become reusable history results.
-		for _, match := range searchCache.Match(query) {
-			historyQuery := recentSearches[match.ItemIndex]
-			// The current query already has its own result below.
-			if strings.EqualFold(historyQuery, query) {
-				continue
-			}
-			if len(results) >= maxRecentSearchResults {
-				break
-			}
-			if request.Limit > 0 && len(results) >= request.Limit-1 {
-				break
-			}
-			if err := ctx.Err(); err != nil {
-				return nil
-			}
-			historyDestination := expandTemplate(engine.Template, historyQuery)
-			results = append(results, entity.Result{
-				ID:        historyDestination,
-				UniqueKey: "history:" + historyQuery,
-				PluginID:  constants.BrowserPluginID,
-				Display:   entity.Display{Mode: entity.DisplayModeTwoLine, Title: historyQuery, Subtitle: engineTitle, Icon: entity.DataIcon(historyIcon)},
-				// Keep history suggestions visible before results from other plugins.
-				Index:      0,
-				Executable: true,
-				Payload:    browserPayload{URL: historyDestination, Query: historyQuery},
-			})
+	// Prefix matches become reusable history results.
+	for _, match := range searchCache.Match(query) {
+		historyQuery := recentSearches[match.ItemIndex]
+		// The current query already has its own result below.
+		if strings.EqualFold(historyQuery, query) {
+			continue
 		}
-		title = engineTitle + " " + query
+		if len(results) >= maxRecentSearchResults || request.Limit > 0 && len(results) >= request.Limit-1 {
+			break
+		}
+		if err := ctx.Err(); err != nil {
+			return nil
+		}
+		result := p.resultForEngine(entity.Result{
+			UniqueKey:  "history:" + historyQuery,
+			PluginID:   constants.BrowserPluginID,
+			Display:    entity.Display{Mode: entity.DisplayModeTwoLine},
+			Executable: true,
+		}, engine, historyQuery)
+		results = append(results, result)
 	}
 	// Keep the action for the query itself after the optional history results.
-	results = append(results, entity.Result{
-		ID:         destination,
-		UniqueKey:  destination,
+	result := p.resultForEngine(entity.Result{
 		PluginID:   constants.BrowserPluginID,
-		Display:    entity.Display{Mode: entity.DisplayModeSingleLine, Title: title, Icon: icon},
-		Index:      0,
+		Display:    entity.Display{Mode: entity.DisplayModeSingleLine},
 		Executable: true,
-		Payload:    browserPayload{URL: destination, Query: searchQuery},
+	}, engine, query)
+	result.UniqueKey = result.ID
+	return append(results, result)
+}
+
+func (p *Browser) resultForEngine(result entity.Result, engine Engine, query string) entity.Result {
+	destination := expandTemplate(engine.Template, query)
+	result.ID = destination
+	result.Payload = browserPayload{URL: destination, Query: query, EngineID: engine.ID}
+	engineTitle := p.engineName(engine.ID) + browserLocales.BrowserSearch()
+	if result.Display.Mode == entity.DisplayModeTwoLine {
+		result.Display.Title = query
+		result.Display.Subtitle = engineTitle
+		result.Display.Icon = entity.DataIcon(historyIcon)
+	} else {
+		result.Display.Title = engineTitle + " " + query
+		result.Display.Icon = iconForEngine(engine)
+	}
+	return result
+}
+
+func (p *Browser) OnTabPress(request entity.TabPressRequest) entity.TabPressResponse {
+	payload, ok := entity.PayloadAs[browserPayload](request.Result)
+	if !ok || payload.Query == "" {
+		return entity.TabPressResponse{}
+	}
+
+	p.mu.RLock()
+	engines := slices.Clone(p.engines)
+	p.mu.RUnlock()
+	engines = slices.DeleteFunc(engines, func(engine Engine) bool {
+		return strings.TrimSpace(engine.Template) == ""
 	})
-	return results
+	if len(engines) == 0 {
+		return entity.TabPressResponse{}
+	}
+
+	current := slices.IndexFunc(engines, func(engine Engine) bool { return engine.ID == payload.EngineID })
+	next := engines[(current+1)%len(engines)]
+	if next.ID == payload.EngineID {
+		return entity.TabPressResponse{}
+	}
+	result := p.resultForEngine(request.Result, next, payload.Query)
+	return entity.TabPressResponse{
+		Action: entity.TabPressRefreshResult,
+		Result: &result,
+	}
 }
 
 func (p *Browser) Execute(ctx context.Context, request entity.ExecuteRequest) error {

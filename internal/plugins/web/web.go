@@ -22,9 +22,9 @@ import (
 
 	"github.com/alanjm0532/godock/internal/components/multiurl"
 	"github.com/alanjm0532/godock/internal/constants"
-	weblocales "github.com/alanjm0532/godock/internal/plugins/web/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
+	weblocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	mygostyle "github.com/egoist/mygo/style"
@@ -289,10 +289,10 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(weblocales.WebPluginsSettingsDescription()).Style(appstyle.SettingsDescription)
 		})
-		ui.Button(weblocales.AddWebPlugin()).Style(appstyle.SettingsActionButton).OnClick(func() {
+		ui.Button(weblocales.WebAddWebPlugin()).Style(appstyle.SettingsActionButton).OnClick(func() {
 			p.importPlugin(ctx)
 		})
-		ui.Button(weblocales.Catalog.Say("addWebLink", nil)).Style(appstyle.SettingsActionButton).OnClick(func() {
+		ui.Button(weblocales.WebAddWebLink()).Style(appstyle.SettingsActionButton).OnClick(func() {
 			p.urlEditID.Set("")
 			p.urlDialog.Set(true)
 		})
@@ -308,9 +308,9 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 		initialURLs := p.pluginURLsForEdit(editID)
 		input := multiurl.New(
 			initialURLs,
-			weblocales.Catalog.Say("webLinkURLPlaceholder", nil),
-			weblocales.Catalog.Say("addWebLinkURL", nil),
-			weblocales.Catalog.Say("removeWebLinkURL", nil),
+			weblocales.WebLinkURLPlaceholder(),
+			weblocales.WebAddWebLinkURL(),
+			weblocales.WebRemoveWebLinkURL(),
 		)
 		add := func() {
 			var err error
@@ -325,10 +325,10 @@ func (p *WebPlugins) RenderSettings(ctx plugin.SettingsContext) {
 			}
 			p.urlDialog.Set(false)
 		}
-		panel.Label(weblocales.Catalog.Say("webLinkURL", nil)).Style(mygostyle.Gap(12))
+		panel.Label(weblocales.WebLinkURL()).Style(mygostyle.Gap(12))
 		input.Render()
 		ui.Row().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Justify(mygostyle.End), mygostyle.Gap(8)).Children(func() {
-			ui.PrimaryButton(weblocales.Catalog.Say("saveWebLink", nil)).OnClick(add)
+			ui.PrimaryButton(weblocales.WebSaveWebLink()).OnClick(add)
 		})
 	})
 }
@@ -351,27 +351,27 @@ func (p *WebPlugins) pluginRow(item webPlugin, ctx plugin.SettingsContext) {
 			})
 			ui.Row().Style(pluginActionGroup).Children(func() {
 				if item.URL != "" {
-					ui.Button("").Label(weblocales.Catalog.Say("editWebLink", nil)).Tooltip(weblocales.Catalog.Say("editWebLink", nil)).Style(appstyle.SettingsIconButton).Children(func() {
+					ui.Button("").Label(weblocales.WebEditWebLink()).Tooltip(weblocales.WebEditWebLink()).Style(appstyle.SettingsIconButton).Children(func() {
 						ui.Icon(editPluginIcon).Style(appstyle.SettingsActionIcon)
 					}).OnClick(func() {
 						p.urlEditID.Set(item.ID)
 						p.urlDialog.Set(true)
 					})
 				}
-				ui.Button("").Label(weblocales.OpenWebPlugin()).Tooltip(weblocales.OpenWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
+				ui.Button("").Label(weblocales.WebOpenWebPlugin()).Tooltip(weblocales.WebOpenWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
 					ui.Icon(openPluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
 					if err := p.openWindow(item.ID); err != nil {
 						ui.Current().Toast(err.Error())
 					}
 				})
-				ui.Button("").Label(weblocales.RemoveWebPlugin()).Tooltip(weblocales.RemoveWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
+				ui.Button("").Label(weblocales.WebRemoveWebPlugin()).Tooltip(weblocales.WebRemoveWebPlugin()).Style(appstyle.SettingsIconButton).Children(func() {
 					ui.Icon(removePluginIcon).Style(appstyle.SettingsActionIcon)
 				}).OnClick(func() {
 					p.remove(item.ID, ctx)
 				})
 			})
-			ui.Switch(draft.enabled, "").Style(pluginSwitchStyle).Label(weblocales.PluginEnabled()).OnChange(func() {
+			ui.Switch(draft.enabled, "").Style(pluginSwitchStyle).Label(weblocales.WebPluginEnabled()).OnChange(func() {
 				p.setEnabled(item.ID, draft.enabled.Peek(), ctx)
 			})
 		})
@@ -526,7 +526,7 @@ func (p *WebPlugins) importPlugin(ctx plugin.SettingsContext) {
 	current := ui.Current()
 	go func() {
 		file, err := util.PickImportFile(mygo.OpenDialogOptions{
-			Title:   weblocales.ChooseWebPlugin(),
+			Title:   weblocales.WebChooseWebPlugin(),
 			Filters: []mygo.FileFilter{{Name: weblocales.WebPluginArchive(), Extensions: []string{"zip", "tar"}}},
 		})
 		if err != nil {
@@ -630,7 +630,7 @@ func parseURLList(rawURLs []string) ([]string, string, error) {
 	for _, rawURL := range rawURLs {
 		parsed, err := url.Parse(rawURL)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
-			return nil, "", errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+			return nil, "", errors.New(weblocales.WebInvalidWebLink())
 		}
 		if len(urls) == 0 {
 			name = parsed.Hostname()
@@ -638,14 +638,14 @@ func parseURLList(rawURLs []string) ([]string, string, error) {
 		urls = append(urls, parsed.String())
 	}
 	if len(urls) == 0 {
-		return nil, "", errors.New(weblocales.Catalog.Say("invalidWebLink", nil))
+		return nil, "", errors.New(weblocales.WebInvalidWebLink())
 	}
 	return urls, name, nil
 }
 
 func (p *WebPlugins) installArchive(source *util.ImportFile) (webPlugin, error) {
 	if p.files == nil {
-		return webPlugin{}, localizedWebPluginError("webPluginDirectoryUnavailable", nil)
+		return webPlugin{}, localizedWebPluginError(weblocales.WebPluginDirectoryUnavailable(), nil)
 	}
 	id := uuid.NewString()
 	var iconPNG []byte
@@ -659,7 +659,7 @@ func (p *WebPlugins) installArchive(source *util.ImportFile) (webPlugin, error) 
 		return webPlugin{}, prepareErr
 	}
 	if err != nil {
-		return webPlugin{}, localizedWebPluginError("webPluginImportFailed", err)
+		return webPlugin{}, localizedWebPluginError(weblocales.WebPluginImportFailed(), err)
 	}
 	return webPlugin{
 		ID:      id,
@@ -671,21 +671,21 @@ func (p *WebPlugins) installArchive(source *util.ImportFile) (webPlugin, error) 
 
 func prepareArchive(source *util.ImportFile, destination *util.PluginFiles) (string, []byte, error) {
 	if err := util.ExtractArchive(source, destination); err != nil {
-		return "", nil, localizedWebPluginError("webPluginImportFailed", err)
+		return "", nil, localizedWebPluginError(weblocales.WebPluginImportFailed(), err)
 	}
 	contentRoot, err := findPluginContentRoot(destination, source.Stem())
 	if err != nil {
-		return "", nil, localizedWebPluginError("webPluginImportFailed", err)
+		return "", nil, localizedWebPluginError(weblocales.WebPluginImportFailed(), err)
 	}
 	iconPNG := defaultIconPNG
 	icon, err := destination.ReadFile(path.Join(contentRoot, "favicon.ico"))
 	if err == nil {
 		iconPNG, err = faviconPNG(icon)
 		if err != nil {
-			return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("decode favicon.ico: %w", err))
+			return "", nil, localizedWebPluginError(weblocales.WebPluginImportFailed(), fmt.Errorf("decode favicon.ico: %w", err))
 		}
 		if err = destination.WriteFile(path.Join(contentRoot, "favicon.png"), iconPNG); err != nil {
-			return "", nil, localizedWebPluginError("webPluginImportFailed", fmt.Errorf("save favicon.png: %w", err))
+			return "", nil, localizedWebPluginError(weblocales.WebPluginImportFailed(), fmt.Errorf("save favicon.png: %w", err))
 		}
 	}
 	return contentRoot, iconPNG, nil
@@ -703,11 +703,10 @@ func findPluginContentRoot(destination *util.PluginFiles, archiveName string) (s
 			return contentRoot, nil
 		}
 	}
-	return "", localizedWebPluginError("webPluginMissingIndex", lastErr)
+	return "", localizedWebPluginError(weblocales.WebPluginMissingIndex(), lastErr)
 }
 
-func localizedWebPluginError(key string, cause error) error {
-	message := weblocales.Catalog.Say(key, nil)
+func localizedWebPluginError(message string, cause error) error {
 	if cause == nil {
 		return errors.New(message)
 	}

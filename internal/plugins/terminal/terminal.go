@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	terminalLocales "github.com/alanjm0532/godock/internal/plugins/terminal/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	terminalLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	mygoterminal "github.com/egoist/mygo/plugins/terminal"
@@ -42,8 +42,8 @@ func New() *Terminal {
 func (p *Terminal) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               constants.TerminalPluginID,
-		Name:             terminalLocales.Message("name"),
-		Description:      terminalLocales.Message("description"),
+		Name:             terminalLocales.TerminalName(),
+		Description:      terminalLocales.TerminalDescription(),
 		Priority:         constants.TerminalPriority,
 		SettingsPriority: constants.TerminalSettingsPriority,
 		SearchKeywords:   defaultSearchKeywords[:],
@@ -66,7 +66,7 @@ func (p *Terminal) Search(_ context.Context, request plugin.SearchRequest) []plu
 		PluginID:  constants.TerminalPluginID,
 		Display: plugin.Display{
 			Mode:     plugin.DisplayModeTwoLine,
-			Title:    terminalLocales.Message("name"),
+			Title:    terminalLocales.TerminalName(),
 			Subtitle: command,
 			Icon:     icon(),
 		},
@@ -121,7 +121,7 @@ func (p *Terminal) open(command string, execute bool) error {
 		return err
 	}
 	win = mygo.NewWindow(mygo.WindowOptions{
-		Title:           terminalLocales.Message("name"),
+		Title:           terminalLocales.TerminalName(),
 		Width:           windowWidth,
 		Height:          windowHeight,
 		BackgroundColor: appstyle.WindowBackground,

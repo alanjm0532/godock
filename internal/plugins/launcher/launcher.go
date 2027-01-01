@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
 	"github.com/alanjm0532/godock/internal/plugins/launcher/platform"
 	"github.com/alanjm0532/godock/internal/util"
+	launcherLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 )
@@ -49,7 +49,7 @@ func (p *Launcher) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               constants.LauncherPluginID,
 		Name:             launcherLocales.LauncherName(),
-		Description:      launcherLocales.ApplicationLauncherDescription(),
+		Description:      launcherLocales.LauncherApplicationLauncherDescription(),
 		Priority:         constants.LauncherPriority,
 		SettingsPriority: constants.LauncherSettingsPriority,
 		SearchEmptyQuery: true,

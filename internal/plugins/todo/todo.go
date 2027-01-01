@@ -12,10 +12,10 @@ import (
 
 	"github.com/alanjm0532/godock/internal/components/timeselect"
 	"github.com/alanjm0532/godock/internal/constants"
-	"github.com/alanjm0532/godock/internal/plugins/todo/locales"
 	"github.com/alanjm0532/godock/internal/storage"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
+	"github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
@@ -112,8 +112,8 @@ func New() *Todo {
 func (p *Todo) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               constants.TodoPluginID,
-		Name:             locales.Message("todoName"),
-		Description:      locales.Message("todoDescription"),
+		Name:             locales.TodoName(),
+		Description:      locales.TodoDescription(),
 		Priority:         constants.TodoPriority,
 		SettingsPriority: constants.TodoSettingsPriority,
 		SearchEmptyQuery: true,
@@ -145,7 +145,7 @@ func (p *Todo) searchShortcut() []plugin.Result {
 		UniqueKey: "open",
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
-			Title: locales.Message("todoName"),
+			Title: locales.TodoName(),
 			Icon:  plugin.DataIcon(todoIconPNG),
 		},
 		Index:      0,
@@ -190,7 +190,7 @@ func (p *Todo) openWindow() {
 	p.refreshTasks()
 	if p.win == nil {
 		p.win = mygo.NewWindow(mygo.WindowOptions{
-			Title:           locales.Message("todoName"),
+			Title:           locales.TodoName(),
 			Width:           windowWidth,
 			Height:          windowHeight,
 			MinWidth:        minWindowWidth,
@@ -284,7 +284,7 @@ func (p *Todo) searchResult(item task) plugin.Result {
 		PluginID:  constants.TodoPluginID,
 		Display: plugin.Display{
 			Mode:     plugin.DisplayModeTwoLine,
-			Title:    locales.Message("todoName") + ": " + item.Title,
+			Title:    locales.TodoName() + ": " + item.Title,
 			Subtitle: p.taskTime(item),
 			Icon:     plugin.DataIcon(todoIconPNG),
 		},
@@ -334,9 +334,9 @@ func (p *Todo) navigation() {
 		icon  *ui.SVG
 		count int
 	}{
-		{view: viewDay, label: locales.Message("today"), icon: calendarIcon, count: counts.today},
-		{view: viewPending, label: locales.Message("pending"), icon: circleIcon, count: counts.pending},
-		{view: viewCompleted, label: locales.Message("completed"), icon: checkIcon, count: counts.completed},
+		{view: viewDay, label: locales.TodoToday(), icon: calendarIcon, count: counts.today},
+		{view: viewPending, label: locales.TodoPending(), icon: circleIcon, count: counts.pending},
+		{view: viewCompleted, label: locales.TodoCompleted(), icon: checkIcon, count: counts.completed},
 	}
 	for _, item := range items {
 		selected := item.view == p.view.Peek() && (item.view != viewDay || p.selectedDay.Peek() == dayKey(time.Now()))
@@ -376,7 +376,7 @@ func (p *Todo) calendar(picker bool) {
 				p.pickerDay.Set(dayKey(day))
 				p.pickerMonth.Set(dayKey(day))
 			}).
-			Label(locales.Message("chooseDateTime")).
+			Label(locales.TodoChooseDateTime()).
 			Style(pickerCalendarStyle)
 		return
 	}
@@ -389,7 +389,7 @@ func (p *Todo) calendar(picker bool) {
 			p.view.Set(viewDay)
 			p.refreshTasks()
 		}).
-		Label(locales.Message("calendarAndLists")).
+		Label(locales.TodoCalendarAndLists()).
 		Style(s.Width(s.Fill))
 }
 
@@ -398,7 +398,7 @@ func (p *Todo) main() {
 		selected := p.selectedDay.Peek()
 		currentView := p.view.Peek()
 		searching := strings.TrimSpace(p.searchQuery.Peek()) != ""
-		title := locales.Message("pending")
+		title := locales.TodoPending()
 		if currentView == viewDay {
 			title = dayTitle(selected)
 		}
@@ -418,21 +418,21 @@ func (p *Todo) main() {
 		}
 		items := p.visibleTasks(currentView, selected)
 		if currentView == viewDay {
-			p.section(locales.Message("dayTasks"), len(items), items, locales.Message("noDayTasks"))
+			p.section(locales.TodoDayTasks(), len(items), items, locales.TodoNoDayTasks())
 			pending := p.visibleUnscheduledTasks()
 			if len(pending) > 0 {
-				p.section(locales.Message("pending"), len(pending), pending, "")
+				p.section(locales.TodoPending(), len(pending), pending, "")
 			}
 			return
 		}
-		p.section(locales.Message(currentView), len(items), items, locales.Message("noTasks"))
+		p.section(viewLabel(currentView), len(items), items, locales.TodoNoTasks())
 	})
 }
 
 func (p *Todo) searchBox() {
 	ui.SearchField(p.searchQuery).
-		Placeholder(locales.Message("searchTodos")).
-		Label(locales.Message("searchTodos")).
+		Placeholder(locales.TodoSearchTodos()).
+		Label(locales.TodoSearchTodos()).
 		OnChange(p.search).
 		Style(searchStyle)
 }
@@ -440,15 +440,15 @@ func (p *Todo) searchBox() {
 func (p *Todo) searchSection() {
 	items := p.searchTasks.Peek()
 	ui.Row().Style(sectionTitleStyle).Children(func() {
-		ui.Text(locales.Message("searchResults"))
+		ui.Text(locales.TodoSearchResults())
 		ui.Text(strconv.Itoa(len(items))).Style(sectionCountStyle)
 	})
 	if p.searchLoading.Peek() {
-		ui.Text(locales.Message("searching")).Style(emptyStyle)
+		ui.Text(locales.TodoSearching()).Style(emptyStyle)
 		return
 	}
 	if len(items) == 0 {
-		ui.Text(locales.Message("noSearchResults")).Style(emptyStyle)
+		ui.Text(locales.TodoNoSearchResults()).Style(emptyStyle)
 		return
 	}
 	ui.Column().Style(listStyle).Children(func() {
@@ -517,8 +517,8 @@ func (p *Todo) runSearch(store *storage.Store, query string, version int, ctx *u
 func (p *Todo) compose() {
 	ui.Row().Style(composeStyle).Children(func() {
 		ui.Text("+").Style(s.FontSize(18), s.TextColor(s.Palette.TextMuted))
-		ui.TextInput(p.draft).Placeholder(locales.Message("addPlaceholder")).MaxLength(100).OnSubmit(p.add).Style(composeInputStyle).Label(locales.Message("taskName"))
-		dateButton := ui.Button("").Style(composeDateStyle).Label(locales.Message("chooseDateTime")).Tooltip(locales.Message("chooseDateTime")).OnClick(p.openComposePicker)
+		ui.TextInput(p.draft).Placeholder(locales.TodoAddPlaceholder()).MaxLength(100).OnSubmit(p.add).Style(composeInputStyle).Label(locales.TodoTaskName())
+		dateButton := ui.Button("").Style(composeDateStyle).Label(locales.TodoChooseDateTime()).Tooltip(locales.TodoChooseDateTime()).OnClick(p.openComposePicker)
 		dateButton.Children(func() {
 			ui.Icon(calendarDaysIcon).Style(s.Width(18), s.Height(18))
 			ui.Dynamic(func() {
@@ -529,12 +529,12 @@ func (p *Todo) compose() {
 		})
 		ui.Dynamic(func() {
 			if p.composeDay.Get() != "" {
-				ui.Button("").Style(composeClearStyle).Label(locales.Message("clearDateTime")).Tooltip(locales.Message("clearDateTime")).OnClick(p.clearComposeSchedule).Children(func() {
+				ui.Button("").Style(composeClearStyle).Label(locales.TodoClearDateTime()).Tooltip(locales.TodoClearDateTime()).OnClick(p.clearComposeSchedule).Children(func() {
 					ui.Icon(closeIcon)
 				})
 			}
 		})
-		ui.Button(locales.Message("add")).Style(composeAddStyle).OnClick(p.add)
+		ui.Button(locales.TodoAdd()).Style(composeAddStyle).OnClick(p.add)
 	})
 }
 
@@ -570,7 +570,7 @@ func (p *Todo) renderTaskRow(item task, searching bool) {
 	})).Children(func() {
 		if !searching && p.view.Peek() == viewDay && item.ScheduledDay != "" {
 			ui.Box().Style(taskSlotStyle).Children(func() {
-				ui.Button(p.taskTime(item)).Style(taskScheduleStyle).Label(locales.Message("scheduleTask")).OnClick(func() {
+				ui.Button(p.taskTime(item)).Style(taskScheduleStyle).Label(locales.TodoScheduleTask()).OnClick(func() {
 					p.openTaskPicker(item)
 				})
 			})
@@ -591,14 +591,14 @@ func (p *Todo) renderTaskRow(item task, searching bool) {
 			}
 		})
 		if item.Status == storage.TodoStatusPending && item.ScheduledDay == "" && (searching || p.view.Peek() == viewDay || p.view.Peek() == viewPending) {
-			ui.Button("").Style(taskScheduleStyle).Label(locales.Message("scheduleTask")).OnClick(func() {
+			ui.Button("").Style(taskScheduleStyle).Label(locales.TodoScheduleTask()).OnClick(func() {
 				p.openTaskPicker(item)
 			}).Children(func() {
 				ui.Icon(calendarPlusIcon).Style(s.Width(18), s.Height(18))
 			})
 		}
 		if (searching && item.Status == storage.TodoStatusCompleted) || p.view.Peek() == viewCompleted {
-			ui.Button("").Style(taskDeleteStyle).Label(locales.Message("deleteTask")).Tooltip(locales.Message("deleteTask")).OnClick(func() {
+			ui.Button("").Style(taskDeleteStyle).Label(locales.TodoDeleteTask()).Tooltip(locales.TodoDeleteTask()).OnClick(func() {
 				p.deleteTask(item.ID)
 			}).Children(func() {
 				ui.Icon(closeIcon)
@@ -662,28 +662,28 @@ func (p *Todo) picker(panel ui.Element) {
 			ui.Row().Style(pickerSummaryStyle).Children(func() {
 				ui.Icon(calendarDaysIcon).Style(s.Width(18), s.Height(18))
 				ui.Text(dayTitle(p.pickerDay.Peek())).Style(pickerSummaryLabelStyle)
-				ui.Switch(p.pickerAllDay, locales.Message("allDay")).Style(pickerSummarySwitchStyle)
+				ui.Switch(p.pickerAllDay, locales.TodoAllDay()).Style(pickerSummarySwitchStyle)
 			})
 			ui.Show(func() bool { return !p.pickerAllDay.Get() }, func() {
 				ui.Row().Style(pickerTimeRowStyle).Children(func() {
 					ui.Row().Style(pickerTimeLabelStyle).Children(func() {
 						ui.Icon(clockIcon).Style(s.Width(18), s.Height(18))
-						ui.Text(locales.Message("time"))
+						ui.Text(locales.TodoTime())
 					})
 					ui.Row().Style(pickerClockStyle).Children(func() {
-						timeselect.New(p.pickerHour, hourOptions(), locales.Message("time"))
+						timeselect.New(p.pickerHour, hourOptions(), locales.TodoTime())
 						ui.Text(":")
-						timeselect.New(p.pickerMinute, minuteOptions(), locales.Message("time"))
+						timeselect.New(p.pickerMinute, minuteOptions(), locales.TodoTime())
 					})
 				})
 			})
 			ui.Row().Style(pickerToolbarStyle).Children(func() {
-				ui.Button(locales.Message("today")).Style(pickerTodayButtonStyle).OnClick(p.setPickerToday)
-				ui.Button(locales.Message("cancel")).OnClick(func() { p.pickerOpen.Set(false) })
+				ui.Button(locales.TodoToday()).Style(pickerTodayButtonStyle).OnClick(p.setPickerToday)
+				ui.Button(locales.TodoCancel()).OnClick(func() { p.pickerOpen.Set(false) })
 				if p.pickerTaskID.Peek() != 0 {
-					ui.Button(locales.Message("clear")).OnClick(p.clearTaskSchedule)
+					ui.Button(locales.TodoClear()).OnClick(p.clearTaskSchedule)
 				}
-				ui.Button(locales.Message("confirm")).Style(primaryButtonStyle).OnClick(p.confirmPicker)
+				ui.Button(locales.TodoConfirm()).Style(primaryButtonStyle).OnClick(p.confirmPicker)
 			})
 		})
 	})
@@ -697,7 +697,7 @@ func (p *Todo) add() {
 		Status:        storage.TodoStatusPending,
 	}
 	if input.Title == "" {
-		ui.Current().Toast(locales.Message("emptyTaskTitle"))
+		ui.Current().Toast(locales.TodoEmptyTaskTitle())
 		return
 	}
 	_, err := p.store.CreateTodo(context.Background(), input)
@@ -848,7 +848,7 @@ func (p *Todo) taskDateTime(item task) string {
 
 func (p *Todo) taskTime(item task) string {
 	if item.ScheduledTime == "" {
-		return locales.Message("allDay")
+		return locales.TodoAllDay()
 	}
 	return item.ScheduledTime
 }
@@ -856,11 +856,11 @@ func (p *Todo) taskTime(item task) string {
 func (p *Todo) composeScheduleLabel() string {
 	day := p.composeDay.Get()
 	if day == "" {
-		return locales.Message("chooseDateTime")
+		return locales.TodoChooseDateTime()
 	}
 	clock := p.composeTime.Get()
 	if clock == "" {
-		clock = locales.Message("allDay")
+		clock = locales.TodoAllDay()
 	}
 	return shortDay(day) + " · " + clock
 }
@@ -883,16 +883,33 @@ func shiftDay(value string, days int) string {
 }
 
 func weekdayLabel(value time.Weekday) string {
-	keys := [...]string{
-		"weekdaySunday",
-		"weekdayMonday",
-		"weekdayTuesday",
-		"weekdayWednesday",
-		"weekdayThursday",
-		"weekdayFriday",
-		"weekdaySaturday",
+	switch value {
+	case time.Sunday:
+		return locales.TodoWeekdaySunday()
+	case time.Monday:
+		return locales.TodoWeekdayMonday()
+	case time.Tuesday:
+		return locales.TodoWeekdayTuesday()
+	case time.Wednesday:
+		return locales.TodoWeekdayWednesday()
+	case time.Thursday:
+		return locales.TodoWeekdayThursday()
+	case time.Friday:
+		return locales.TodoWeekdayFriday()
+	default:
+		return locales.TodoWeekdaySaturday()
 	}
-	return locales.Message(keys[value])
+}
+
+func viewLabel(view string) string {
+	switch view {
+	case viewPending:
+		return locales.TodoPending()
+	case viewCompleted:
+		return locales.TodoCompleted()
+	default:
+		return locales.TodoDayTasks()
+	}
 }
 
 func dayDetail(value string) string {
@@ -900,22 +917,22 @@ func dayDetail(value string) string {
 	if dayTitle(value) == dateLabel(value) {
 		return weekdayLabel(parsed.Weekday())
 	}
-	return locales.Format("dayDetail", map[string]any{
-		"month":   int(parsed.Month()),
-		"day":     parsed.Day(),
-		"weekday": weekdayLabel(parsed.Weekday()),
-	})
+	return locales.TodoDayDetail(
+		strconv.Itoa(int(parsed.Month())),
+		strconv.Itoa(parsed.Day()),
+		weekdayLabel(parsed.Weekday()),
+	)
 }
 
 func dayTitle(value string) string {
 	today := dayKey(time.Now())
 	switch value {
 	case today:
-		return locales.Message("today")
+		return locales.TodoToday()
 	case shiftDay(today, 1):
-		return locales.Message("tomorrow")
+		return locales.TodoTomorrow()
 	case shiftDay(today, -1):
-		return locales.Message("yesterday")
+		return locales.TodoYesterday()
 	default:
 		return dateLabel(value)
 	}
@@ -927,10 +944,7 @@ func shortDay(value string) string {
 
 func dateLabel(value string) string {
 	parsed := parseDay(value)
-	return locales.Format("dateLabel", map[string]any{
-		"month": int(parsed.Month()),
-		"day":   parsed.Day(),
-	})
+	return locales.TodoDateLabel(strconv.Itoa(int(parsed.Month())), strconv.Itoa(parsed.Day()))
 }
 
 func timeParts(value string) (string, string, bool) {

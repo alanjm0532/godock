@@ -1,8 +1,0 @@
-{
-  "@@locale": "en",
-  "name": "Bookmarks",
-  "description": "Search bookmarks from Chrome, Edge, Chromium and Safari",
-  "limit": "Maximum bookmarks",
-  "limitDescription": "Number of bookmarks loaded from browser files.",
-  "limitPlaceholder": "1000"
-}

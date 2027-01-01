@@ -709,3 +709,2251 @@ func PluginVersion(version string) string {
 func (msgs Messages) PluginVersion(version string) string {
 	return Catalog.Format(msgs.locale, "pluginVersion", map[string]any{"version": version})
 }
+
+// BookmarksName says "Bookmarks"
+// in the language the app shows.
+func BookmarksName() string {
+	return Catalog.Say("bookmarks_name", nil)
+}
+
+// BookmarksName says "Bookmarks"
+// in the language of msgs.
+func (msgs Messages) BookmarksName() string {
+	return Catalog.Format(msgs.locale, "bookmarks_name", nil)
+}
+
+// BookmarksDescription says "Search bookmarks from Chrome, Edge, Chromium and Safari"
+// in the language the app shows.
+func BookmarksDescription() string {
+	return Catalog.Say("bookmarks_description", nil)
+}
+
+// BookmarksDescription says "Search bookmarks from Chrome, Edge, Chromium and Safari"
+// in the language of msgs.
+func (msgs Messages) BookmarksDescription() string {
+	return Catalog.Format(msgs.locale, "bookmarks_description", nil)
+}
+
+// BookmarksLimit says "Maximum bookmarks"
+// in the language the app shows.
+func BookmarksLimit() string {
+	return Catalog.Say("bookmarks_limit", nil)
+}
+
+// BookmarksLimit says "Maximum bookmarks"
+// in the language of msgs.
+func (msgs Messages) BookmarksLimit() string {
+	return Catalog.Format(msgs.locale, "bookmarks_limit", nil)
+}
+
+// BookmarksLimitDescription says "Number of bookmarks loaded from browser files."
+// in the language the app shows.
+func BookmarksLimitDescription() string {
+	return Catalog.Say("bookmarks_limitDescription", nil)
+}
+
+// BookmarksLimitDescription says "Number of bookmarks loaded from browser files."
+// in the language of msgs.
+func (msgs Messages) BookmarksLimitDescription() string {
+	return Catalog.Format(msgs.locale, "bookmarks_limitDescription", nil)
+}
+
+// BookmarksLimitPlaceholder says "1000"
+// in the language the app shows.
+func BookmarksLimitPlaceholder() string {
+	return Catalog.Say("bookmarks_limitPlaceholder", nil)
+}
+
+// BookmarksLimitPlaceholder says "1000"
+// in the language of msgs.
+func (msgs Messages) BookmarksLimitPlaceholder() string {
+	return Catalog.Format(msgs.locale, "bookmarks_limitPlaceholder", nil)
+}
+
+// BrowserName says "Browser"
+// in the language the app shows.
+//
+// Name of the web browser plugin.
+func BrowserName() string {
+	return Catalog.Say("browser_Name", nil)
+}
+
+// BrowserName says "Browser"
+// in the language of msgs.
+//
+// Name of the web browser plugin.
+func (msgs Messages) BrowserName() string {
+	return Catalog.Format(msgs.locale, "browser_Name", nil)
+}
+
+// BrowserDescription says "Open URLs and search the web"
+// in the language the app shows.
+//
+// Description of the web browser plugin.
+func BrowserDescription() string {
+	return Catalog.Say("browser_Description", nil)
+}
+
+// BrowserDescription says "Open URLs and search the web"
+// in the language of msgs.
+//
+// Description of the web browser plugin.
+func (msgs Messages) BrowserDescription() string {
+	return Catalog.Format(msgs.locale, "browser_Description", nil)
+}
+
+// BrowserOpenURL says "Open URL"
+// in the language the app shows.
+//
+// Title for a direct URL result.
+func BrowserOpenURL() string {
+	return Catalog.Say("browser_openURL", nil)
+}
+
+// BrowserOpenURL says "Open URL"
+// in the language of msgs.
+//
+// Title for a direct URL result.
+func (msgs Messages) BrowserOpenURL() string {
+	return Catalog.Format(msgs.locale, "browser_openURL", nil)
+}
+
+// BrowserSearchWeb says "Search the web"
+// in the language the app shows.
+//
+// Title for a web search result.
+func BrowserSearchWeb() string {
+	return Catalog.Say("browser_searchWeb", nil)
+}
+
+// BrowserSearchWeb says "Search the web"
+// in the language of msgs.
+//
+// Title for a web search result.
+func (msgs Messages) BrowserSearchWeb() string {
+	return Catalog.Format(msgs.locale, "browser_searchWeb", nil)
+}
+
+// BrowserOpen says "Open"
+// in the language the app shows.
+//
+// Primary action for a browser result.
+func BrowserOpen() string {
+	return Catalog.Say("browser_open", nil)
+}
+
+// BrowserOpen says "Open"
+// in the language of msgs.
+//
+// Primary action for a browser result.
+func (msgs Messages) BrowserOpen() string {
+	return Catalog.Format(msgs.locale, "browser_open", nil)
+}
+
+// BrowserSearch says " Search"
+// in the language the app shows.
+//
+// Suffix used in the one-line search result title.
+func BrowserSearch() string {
+	return Catalog.Say("browser_search", nil)
+}
+
+// BrowserSearch says " Search"
+// in the language of msgs.
+//
+// Suffix used in the one-line search result title.
+func (msgs Messages) BrowserSearch() string {
+	return Catalog.Format(msgs.locale, "browser_search", nil)
+}
+
+// BrowserGoogle says "Google"
+// in the language the app shows.
+//
+// Built-in Google search engine name.
+func BrowserGoogle() string {
+	return Catalog.Say("browser_google", nil)
+}
+
+// BrowserGoogle says "Google"
+// in the language of msgs.
+//
+// Built-in Google search engine name.
+func (msgs Messages) BrowserGoogle() string {
+	return Catalog.Format(msgs.locale, "browser_google", nil)
+}
+
+// BrowserBing says "Bing"
+// in the language the app shows.
+//
+// Built-in Bing search engine name.
+func BrowserBing() string {
+	return Catalog.Say("browser_bing", nil)
+}
+
+// BrowserBing says "Bing"
+// in the language of msgs.
+//
+// Built-in Bing search engine name.
+func (msgs Messages) BrowserBing() string {
+	return Catalog.Format(msgs.locale, "browser_bing", nil)
+}
+
+// BrowserGpt says "GPT"
+// in the language the app shows.
+//
+// Built-in GPT search engine name.
+func BrowserGpt() string {
+	return Catalog.Say("browser_gpt", nil)
+}
+
+// BrowserGpt says "GPT"
+// in the language of msgs.
+//
+// Built-in GPT search engine name.
+func (msgs Messages) BrowserGpt() string {
+	return Catalog.Format(msgs.locale, "browser_gpt", nil)
+}
+
+// BrowserBaidu says "Baidu"
+// in the language the app shows.
+//
+// Built-in Baidu search engine name.
+func BrowserBaidu() string {
+	return Catalog.Say("browser_baidu", nil)
+}
+
+// BrowserBaidu says "Baidu"
+// in the language of msgs.
+//
+// Built-in Baidu search engine name.
+func (msgs Messages) BrowserBaidu() string {
+	return Catalog.Format(msgs.locale, "browser_baidu", nil)
+}
+
+// BrowserSettingsDescription says "Enter a name and a search URL."
+// in the language the app shows.
+//
+// Instructions for configuring a custom search engine.
+func BrowserSettingsDescription() string {
+	return Catalog.Say("browser_SettingsDescription", nil)
+}
+
+// BrowserSettingsDescription says "Enter a name and a search URL."
+// in the language of msgs.
+//
+// Instructions for configuring a custom search engine.
+func (msgs Messages) BrowserSettingsDescription() string {
+	return Catalog.Format(msgs.locale, "browser_SettingsDescription", nil)
+}
+
+// BrowserDefaultSearchEngine says "Default search engine"
+// in the language the app shows.
+//
+// Label for the selected search engine.
+func BrowserDefaultSearchEngine() string {
+	return Catalog.Say("browser_defaultSearchEngine", nil)
+}
+
+// BrowserDefaultSearchEngine says "Default search engine"
+// in the language of msgs.
+//
+// Label for the selected search engine.
+func (msgs Messages) BrowserDefaultSearchEngine() string {
+	return Catalog.Format(msgs.locale, "browser_defaultSearchEngine", nil)
+}
+
+// BrowserDefaultSearchEngineDescription says "Non-URL searches open with this engine."
+// in the language the app shows.
+//
+// Description for the default search engine setting.
+func BrowserDefaultSearchEngineDescription() string {
+	return Catalog.Say("browser_defaultSearchEngineDescription", nil)
+}
+
+// BrowserDefaultSearchEngineDescription says "Non-URL searches open with this engine."
+// in the language of msgs.
+//
+// Description for the default search engine setting.
+func (msgs Messages) BrowserDefaultSearchEngineDescription() string {
+	return Catalog.Format(msgs.locale, "browser_defaultSearchEngineDescription", nil)
+}
+
+// BrowserSearchEngines says "Search engines"
+// in the language the app shows.
+//
+// Heading above the engine list.
+func BrowserSearchEngines() string {
+	return Catalog.Say("browser_searchEngines", nil)
+}
+
+// BrowserSearchEngines says "Search engines"
+// in the language of msgs.
+//
+// Heading above the engine list.
+func (msgs Messages) BrowserSearchEngines() string {
+	return Catalog.Format(msgs.locale, "browser_searchEngines", nil)
+}
+
+// BrowserAddSearchEngine says "Add search engine"
+// in the language the app shows.
+//
+// Button that adds a custom search engine.
+func BrowserAddSearchEngine() string {
+	return Catalog.Say("browser_addSearchEngine", nil)
+}
+
+// BrowserAddSearchEngine says "Add search engine"
+// in the language of msgs.
+//
+// Button that adds a custom search engine.
+func (msgs Messages) BrowserAddSearchEngine() string {
+	return Catalog.Format(msgs.locale, "browser_addSearchEngine", nil)
+}
+
+// BrowserRemove says "Remove"
+// in the language the app shows.
+//
+// Button that removes a custom search engine.
+func BrowserRemove() string {
+	return Catalog.Say("browser_remove", nil)
+}
+
+// BrowserRemove says "Remove"
+// in the language of msgs.
+//
+// Button that removes a custom search engine.
+func (msgs Messages) BrowserRemove() string {
+	return Catalog.Format(msgs.locale, "browser_remove", nil)
+}
+
+// BrowserEngineName says "Name"
+// in the language the app shows.
+//
+// Label and placeholder for a search engine name.
+func BrowserEngineName() string {
+	return Catalog.Say("browser_engineName", nil)
+}
+
+// BrowserEngineName says "Name"
+// in the language of msgs.
+//
+// Label and placeholder for a search engine name.
+func (msgs Messages) BrowserEngineName() string {
+	return Catalog.Format(msgs.locale, "browser_engineName", nil)
+}
+
+// BrowserEngineTemplate says "Search URL template"
+// in the language the app shows.
+//
+// Label for a search URL template.
+func BrowserEngineTemplate() string {
+	return Catalog.Say("browser_engineTemplate", nil)
+}
+
+// BrowserEngineTemplate says "Search URL template"
+// in the language of msgs.
+//
+// Label for a search URL template.
+func (msgs Messages) BrowserEngineTemplate() string {
+	return Catalog.Format(msgs.locale, "browser_engineTemplate", nil)
+}
+
+// BrowserEngineTemplatePlaceholder says "https://www.google.com/search?q=%s"
+// in the language the app shows.
+//
+// Placeholder showing the search URL template format.
+func BrowserEngineTemplatePlaceholder() string {
+	return Catalog.Say("browser_engineTemplatePlaceholder", nil)
+}
+
+// BrowserEngineTemplatePlaceholder says "https://www.google.com/search?q=%s"
+// in the language of msgs.
+//
+// Placeholder showing the search URL template format.
+func (msgs Messages) BrowserEngineTemplatePlaceholder() string {
+	return Catalog.Format(msgs.locale, "browser_engineTemplatePlaceholder", nil)
+}
+
+// BrowserCustomSearchEngine says "Custom search engine"
+// in the language the app shows.
+//
+// Default name for a newly added custom engine.
+func BrowserCustomSearchEngine() string {
+	return Catalog.Say("browser_customSearchEngine", nil)
+}
+
+// BrowserCustomSearchEngine says "Custom search engine"
+// in the language of msgs.
+//
+// Default name for a newly added custom engine.
+func (msgs Messages) BrowserCustomSearchEngine() string {
+	return Catalog.Format(msgs.locale, "browser_customSearchEngine", nil)
+}
+
+// CalculatorName says "Calculator"
+// in the language the app shows.
+//
+// Name of the arithmetic calculator plugin.
+func CalculatorName() string {
+	return Catalog.Say("calculator_Name", nil)
+}
+
+// CalculatorName says "Calculator"
+// in the language of msgs.
+//
+// Name of the arithmetic calculator plugin.
+func (msgs Messages) CalculatorName() string {
+	return Catalog.Format(msgs.locale, "calculator_Name", nil)
+}
+
+// CalculatorDescription says "Evaluate expressions and show numeric results"
+// in the language the app shows.
+//
+// Description of the built-in calculator plugin.
+func CalculatorDescription() string {
+	return Catalog.Say("calculator_Description", nil)
+}
+
+// CalculatorDescription says "Evaluate expressions and show numeric results"
+// in the language of msgs.
+//
+// Description of the built-in calculator plugin.
+func (msgs Messages) CalculatorDescription() string {
+	return Catalog.Format(msgs.locale, "calculator_Description", nil)
+}
+
+// CalculatorFormula says "Formula"
+// in the language the app shows.
+func CalculatorFormula() string {
+	return Catalog.Say("calculator_Formula", nil)
+}
+
+// CalculatorFormula says "Formula"
+// in the language of msgs.
+func (msgs Messages) CalculatorFormula() string {
+	return Catalog.Format(msgs.locale, "calculator_Formula", nil)
+}
+
+// CalculatorClearHistory says "Clear history"
+// in the language the app shows.
+func CalculatorClearHistory() string {
+	return Catalog.Say("calculator_clearHistory", nil)
+}
+
+// CalculatorClearHistory says "Clear history"
+// in the language of msgs.
+func (msgs Messages) CalculatorClearHistory() string {
+	return Catalog.Format(msgs.locale, "calculator_clearHistory", nil)
+}
+
+// CalculatorClearButton says "Clear"
+// in the language the app shows.
+func CalculatorClearButton() string {
+	return Catalog.Say("calculator_clearButton", nil)
+}
+
+// CalculatorClearButton says "Clear"
+// in the language of msgs.
+func (msgs Messages) CalculatorClearButton() string {
+	return Catalog.Format(msgs.locale, "calculator_clearButton", nil)
+}
+
+// CalculatorCalculationError says "Calculation error"
+// in the language the app shows.
+func CalculatorCalculationError() string {
+	return Catalog.Say("calculator_calculationError", nil)
+}
+
+// CalculatorCalculationError says "Calculation error"
+// in the language of msgs.
+func (msgs Messages) CalculatorCalculationError() string {
+	return Catalog.Format(msgs.locale, "calculator_calculationError", nil)
+}
+
+// DiffName says "Diff"
+// in the language the app shows.
+//
+// Name of the text comparison plugin.
+func DiffName() string {
+	return Catalog.Say("diff_Name", nil)
+}
+
+// DiffName says "Diff"
+// in the language of msgs.
+//
+// Name of the text comparison plugin.
+func (msgs Messages) DiffName() string {
+	return Catalog.Format(msgs.locale, "diff_Name", nil)
+}
+
+// DiffDescription says "Compare two texts side by side"
+// in the language the app shows.
+//
+// Description of the built-in text comparison plugin.
+func DiffDescription() string {
+	return Catalog.Say("diff_Description", nil)
+}
+
+// DiffDescription says "Compare two texts side by side"
+// in the language of msgs.
+//
+// Description of the built-in text comparison plugin.
+func (msgs Messages) DiffDescription() string {
+	return Catalog.Format(msgs.locale, "diff_Description", nil)
+}
+
+// DiffOpen says "Open"
+// in the language the app shows.
+//
+// Primary action for a diff result.
+func DiffOpen() string {
+	return Catalog.Say("diff_open", nil)
+}
+
+// DiffOpen says "Open"
+// in the language of msgs.
+//
+// Primary action for a diff result.
+func (msgs Messages) DiffOpen() string {
+	return Catalog.Format(msgs.locale, "diff_open", nil)
+}
+
+// DiffOriginal says "Original"
+// in the language the app shows.
+//
+// Label for the original side of the comparison.
+func DiffOriginal() string {
+	return Catalog.Say("diff_original", nil)
+}
+
+// DiffOriginal says "Original"
+// in the language of msgs.
+//
+// Label for the original side of the comparison.
+func (msgs Messages) DiffOriginal() string {
+	return Catalog.Format(msgs.locale, "diff_original", nil)
+}
+
+// DiffCompare says "Compare"
+// in the language the app shows.
+//
+// Label for the comparison side.
+func DiffCompare() string {
+	return Catalog.Say("diff_compare", nil)
+}
+
+// DiffCompare says "Compare"
+// in the language of msgs.
+//
+// Label for the comparison side.
+func (msgs Messages) DiffCompare() string {
+	return Catalog.Format(msgs.locale, "diff_compare", nil)
+}
+
+// DiffInitialOriginal says "This is the original text."
+// in the language the app shows.
+//
+// Initial one-line content in the original editor.
+func DiffInitialOriginal() string {
+	return Catalog.Say("diff_initialOriginal", nil)
+}
+
+// DiffInitialOriginal says "This is the original text."
+// in the language of msgs.
+//
+// Initial one-line content in the original editor.
+func (msgs Messages) DiffInitialOriginal() string {
+	return Catalog.Format(msgs.locale, "diff_initialOriginal", nil)
+}
+
+// DiffInitialCompare says "This is the original text.\nThis is the compared text."
+// in the language the app shows.
+//
+// Initial two-line content in the comparison editor.
+func DiffInitialCompare() string {
+	return Catalog.Say("diff_initialCompare", nil)
+}
+
+// DiffInitialCompare says "This is the original text.\nThis is the compared text."
+// in the language of msgs.
+//
+// Initial two-line content in the comparison editor.
+func (msgs Messages) DiffInitialCompare() string {
+	return Catalog.Format(msgs.locale, "diff_initialCompare", nil)
+}
+
+// DiffViewerLabel says "Text differences"
+// in the language the app shows.
+//
+// Accessibility label for the diff viewer.
+func DiffViewerLabel() string {
+	return Catalog.Say("diff_ViewerLabel", nil)
+}
+
+// DiffViewerLabel says "Text differences"
+// in the language of msgs.
+//
+// Accessibility label for the diff viewer.
+func (msgs Messages) DiffViewerLabel() string {
+	return Catalog.Format(msgs.locale, "diff_ViewerLabel", nil)
+}
+
+// DiffViewerTitle says "Diff Viewer"
+// in the language the app shows.
+//
+// Window title for the diff viewer.
+func DiffViewerTitle() string {
+	return Catalog.Say("diff_ViewerTitle", nil)
+}
+
+// DiffViewerTitle says "Diff Viewer"
+// in the language of msgs.
+//
+// Window title for the diff viewer.
+func (msgs Messages) DiffViewerTitle() string {
+	return Catalog.Format(msgs.locale, "diff_ViewerTitle", nil)
+}
+
+// DiffEditHint says "edit either side; change markers update as you type"
+// in the language the app shows.
+//
+// Hint shown below the diff viewer.
+func DiffEditHint() string {
+	return Catalog.Say("diff_editHint", nil)
+}
+
+// DiffEditHint says "edit either side; change markers update as you type"
+// in the language of msgs.
+//
+// Hint shown below the diff viewer.
+func (msgs Messages) DiffEditHint() string {
+	return Catalog.Format(msgs.locale, "diff_editHint", nil)
+}
+
+// FilesearchName says "File Search"
+// in the language the app shows.
+func FilesearchName() string {
+	return Catalog.Say("filesearch_name", nil)
+}
+
+// FilesearchName says "File Search"
+// in the language of msgs.
+func (msgs Messages) FilesearchName() string {
+	return Catalog.Format(msgs.locale, "filesearch_name", nil)
+}
+
+// FilesearchDescription says "Search files with fd"
+// in the language the app shows.
+func FilesearchDescription() string {
+	return Catalog.Say("filesearch_description", nil)
+}
+
+// FilesearchDescription says "Search files with fd"
+// in the language of msgs.
+func (msgs Messages) FilesearchDescription() string {
+	return Catalog.Format(msgs.locale, "filesearch_description", nil)
+}
+
+// JsonName says "JSON Formatter"
+// in the language the app shows.
+//
+// Name of the JSON formatter plugin.
+func JsonName() string {
+	return Catalog.Say("json_Name", nil)
+}
+
+// JsonName says "JSON Formatter"
+// in the language of msgs.
+//
+// Name of the JSON formatter plugin.
+func (msgs Messages) JsonName() string {
+	return Catalog.Format(msgs.locale, "json_Name", nil)
+}
+
+// JsonDescription says "Format and compact JSON"
+// in the language the app shows.
+//
+// Description of the JSON formatter plugin.
+func JsonDescription() string {
+	return Catalog.Say("json_Description", nil)
+}
+
+// JsonDescription says "Format and compact JSON"
+// in the language of msgs.
+//
+// Description of the JSON formatter plugin.
+func (msgs Messages) JsonDescription() string {
+	return Catalog.Format(msgs.locale, "json_Description", nil)
+}
+
+// JsonFormatJSON says "Format JSON"
+// in the language the app shows.
+//
+// Search result title for the JSON formatter.
+func JsonFormatJSON() string {
+	return Catalog.Say("json_formatJSON", nil)
+}
+
+// JsonFormatJSON says "Format JSON"
+// in the language of msgs.
+//
+// Search result title for the JSON formatter.
+func (msgs Messages) JsonFormatJSON() string {
+	return Catalog.Format(msgs.locale, "json_formatJSON", nil)
+}
+
+// JsonViewerTitle says "JSON Formatter"
+// in the language the app shows.
+//
+// Window title for the JSON formatter.
+func JsonViewerTitle() string {
+	return Catalog.Say("json_ViewerTitle", nil)
+}
+
+// JsonViewerTitle says "JSON Formatter"
+// in the language of msgs.
+//
+// Window title for the JSON formatter.
+func (msgs Messages) JsonViewerTitle() string {
+	return Catalog.Format(msgs.locale, "json_ViewerTitle", nil)
+}
+
+// JsonEditorLabel says "JSON editor"
+// in the language the app shows.
+//
+// Accessibility label for the JSON editor.
+func JsonEditorLabel() string {
+	return Catalog.Say("json_EditorLabel", nil)
+}
+
+// JsonEditorLabel says "JSON editor"
+// in the language of msgs.
+//
+// Accessibility label for the JSON editor.
+func (msgs Messages) JsonEditorLabel() string {
+	return Catalog.Format(msgs.locale, "json_EditorLabel", nil)
+}
+
+// JsonReformat says "Reformat"
+// in the language the app shows.
+//
+// Button to format the current JSON.
+func JsonReformat() string {
+	return Catalog.Say("json_reformat", nil)
+}
+
+// JsonReformat says "Reformat"
+// in the language of msgs.
+//
+// Button to format the current JSON.
+func (msgs Messages) JsonReformat() string {
+	return Catalog.Format(msgs.locale, "json_reformat", nil)
+}
+
+// JsonEscapeJSON says "Escape JSON"
+// in the language the app shows.
+//
+// Button to escape the current JSON.
+func JsonEscapeJSON() string {
+	return Catalog.Say("json_escapeJSON", nil)
+}
+
+// JsonEscapeJSON says "Escape JSON"
+// in the language of msgs.
+//
+// Button to escape the current JSON.
+func (msgs Messages) JsonEscapeJSON() string {
+	return Catalog.Format(msgs.locale, "json_escapeJSON", nil)
+}
+
+// JsonUnescapeJSON says "Unescape JSON"
+// in the language the app shows.
+//
+// Button to unescape the current JSON.
+func JsonUnescapeJSON() string {
+	return Catalog.Say("json_unescapeJSON", nil)
+}
+
+// JsonUnescapeJSON says "Unescape JSON"
+// in the language of msgs.
+//
+// Button to unescape the current JSON.
+func (msgs Messages) JsonUnescapeJSON() string {
+	return Catalog.Format(msgs.locale, "json_unescapeJSON", nil)
+}
+
+// JsonCollapseAll says "Collapse all"
+// in the language the app shows.
+//
+// Button to collapse all JSON blocks.
+func JsonCollapseAll() string {
+	return Catalog.Say("json_collapseAll", nil)
+}
+
+// JsonCollapseAll says "Collapse all"
+// in the language of msgs.
+//
+// Button to collapse all JSON blocks.
+func (msgs Messages) JsonCollapseAll() string {
+	return Catalog.Format(msgs.locale, "json_collapseAll", nil)
+}
+
+// JsonExpandAll says "Expand all"
+// in the language the app shows.
+//
+// Button to expand all JSON blocks.
+func JsonExpandAll() string {
+	return Catalog.Say("json_expandAll", nil)
+}
+
+// JsonExpandAll says "Expand all"
+// in the language of msgs.
+//
+// Button to expand all JSON blocks.
+func (msgs Messages) JsonExpandAll() string {
+	return Catalog.Format(msgs.locale, "json_expandAll", nil)
+}
+
+// JsonCopyCompact says "Copy compact JSON"
+// in the language the app shows.
+//
+// Button to copy compact JSON.
+func JsonCopyCompact() string {
+	return Catalog.Say("json_copyCompact", nil)
+}
+
+// JsonCopyCompact says "Copy compact JSON"
+// in the language of msgs.
+//
+// Button to copy compact JSON.
+func (msgs Messages) JsonCopyCompact() string {
+	return Catalog.Format(msgs.locale, "json_copyCompact", nil)
+}
+
+// JsonCopyEscaped says "Copy escaped JSON"
+// in the language the app shows.
+//
+// Button to copy escaped JSON.
+func JsonCopyEscaped() string {
+	return Catalog.Say("json_copyEscaped", nil)
+}
+
+// JsonCopyEscaped says "Copy escaped JSON"
+// in the language of msgs.
+//
+// Button to copy escaped JSON.
+func (msgs Messages) JsonCopyEscaped() string {
+	return Catalog.Format(msgs.locale, "json_copyEscaped", nil)
+}
+
+// JsonCopied says "Copied"
+// in the language the app shows.
+//
+// Toast shown after copying JSON.
+func JsonCopied() string {
+	return Catalog.Say("json_copied", nil)
+}
+
+// JsonCopied says "Copied"
+// in the language of msgs.
+//
+// Toast shown after copying JSON.
+func (msgs Messages) JsonCopied() string {
+	return Catalog.Format(msgs.locale, "json_copied", nil)
+}
+
+// JsonCopyFailed says "Could not copy JSON"
+// in the language the app shows.
+//
+// Toast shown when copying JSON fails.
+func JsonCopyFailed() string {
+	return Catalog.Say("json_copyFailed", nil)
+}
+
+// JsonCopyFailed says "Could not copy JSON"
+// in the language of msgs.
+//
+// Toast shown when copying JSON fails.
+func (msgs Messages) JsonCopyFailed() string {
+	return Catalog.Format(msgs.locale, "json_copyFailed", nil)
+}
+
+// JsonInvalidJSON says "Invalid JSON"
+// in the language the app shows.
+//
+// Toast shown when the editor does not contain valid JSON.
+func JsonInvalidJSON() string {
+	return Catalog.Say("json_invalidJSON", nil)
+}
+
+// JsonInvalidJSON says "Invalid JSON"
+// in the language of msgs.
+//
+// Toast shown when the editor does not contain valid JSON.
+func (msgs Messages) JsonInvalidJSON() string {
+	return Catalog.Format(msgs.locale, "json_invalidJSON", nil)
+}
+
+// LauncherName says "Launcher"
+// in the language the app shows.
+//
+// Name of the installed-application launcher plugin.
+func LauncherName() string {
+	return Catalog.Say("launcher_Name", nil)
+}
+
+// LauncherName says "Launcher"
+// in the language of msgs.
+//
+// Name of the installed-application launcher plugin.
+func (msgs Messages) LauncherName() string {
+	return Catalog.Format(msgs.locale, "launcher_Name", nil)
+}
+
+// LauncherApplicationOpen says "Open"
+// in the language the app shows.
+//
+// Primary action for an installed application result.
+func LauncherApplicationOpen() string {
+	return Catalog.Say("launcher_applicationOpen", nil)
+}
+
+// LauncherApplicationOpen says "Open"
+// in the language of msgs.
+//
+// Primary action for an installed application result.
+func (msgs Messages) LauncherApplicationOpen() string {
+	return Catalog.Format(msgs.locale, "launcher_applicationOpen", nil)
+}
+
+// LauncherApplicationLauncherDescription says "Search and launch installed applications"
+// in the language the app shows.
+//
+// Description of the built-in application launcher plugin.
+func LauncherApplicationLauncherDescription() string {
+	return Catalog.Say("launcher_applicationLauncherDescription", nil)
+}
+
+// LauncherApplicationLauncherDescription says "Search and launch installed applications"
+// in the language of msgs.
+//
+// Description of the built-in application launcher plugin.
+func (msgs Messages) LauncherApplicationLauncherDescription() string {
+	return Catalog.Format(msgs.locale, "launcher_applicationLauncherDescription", nil)
+}
+
+// LauncherSystemLocation says "System"
+// in the language the app shows.
+//
+// Prefix for an application located in a system directory.
+func LauncherSystemLocation() string {
+	return Catalog.Say("launcher_systemLocation", nil)
+}
+
+// LauncherSystemLocation says "System"
+// in the language of msgs.
+//
+// Prefix for an application located in a system directory.
+func (msgs Messages) LauncherSystemLocation() string {
+	return Catalog.Format(msgs.locale, "launcher_systemLocation", nil)
+}
+
+// LauncherApplicationLocation says "App"
+// in the language the app shows.
+//
+// Fallback location label for a Windows application.
+func LauncherApplicationLocation() string {
+	return Catalog.Say("launcher_applicationLocation", nil)
+}
+
+// LauncherApplicationLocation says "App"
+// in the language of msgs.
+//
+// Fallback location label for a Windows application.
+func (msgs Messages) LauncherApplicationLocation() string {
+	return Catalog.Format(msgs.locale, "launcher_applicationLocation", nil)
+}
+
+// RequestName says "HTTP Request"
+// in the language the app shows.
+func RequestName() string {
+	return Catalog.Say("request_name", nil)
+}
+
+// RequestName says "HTTP Request"
+// in the language of msgs.
+func (msgs Messages) RequestName() string {
+	return Catalog.Format(msgs.locale, "request_name", nil)
+}
+
+// RequestDescription says "Import a cURL command, edit the request and inspect the response"
+// in the language the app shows.
+func RequestDescription() string {
+	return Catalog.Say("request_description", nil)
+}
+
+// RequestDescription says "Import a cURL command, edit the request and inspect the response"
+// in the language of msgs.
+func (msgs Messages) RequestDescription() string {
+	return Catalog.Format(msgs.locale, "request_description", nil)
+}
+
+// RequestNewTab says "New request"
+// in the language the app shows.
+func RequestNewTab() string {
+	return Catalog.Say("request_newTab", nil)
+}
+
+// RequestNewTab says "New request"
+// in the language of msgs.
+func (msgs Messages) RequestNewTab() string {
+	return Catalog.Format(msgs.locale, "request_newTab", nil)
+}
+
+// RequestMethod says "Method"
+// in the language the app shows.
+func RequestMethod() string {
+	return Catalog.Say("request_method", nil)
+}
+
+// RequestMethod says "Method"
+// in the language of msgs.
+func (msgs Messages) RequestMethod() string {
+	return Catalog.Format(msgs.locale, "request_method", nil)
+}
+
+// RequestUrl says "Enter a URL or paste a cURL command"
+// in the language the app shows.
+func RequestUrl() string {
+	return Catalog.Say("request_url", nil)
+}
+
+// RequestUrl says "Enter a URL or paste a cURL command"
+// in the language of msgs.
+func (msgs Messages) RequestUrl() string {
+	return Catalog.Format(msgs.locale, "request_url", nil)
+}
+
+// RequestSend says "Send"
+// in the language the app shows.
+func RequestSend() string {
+	return Catalog.Say("request_send", nil)
+}
+
+// RequestSend says "Send"
+// in the language of msgs.
+func (msgs Messages) RequestSend() string {
+	return Catalog.Format(msgs.locale, "request_send", nil)
+}
+
+// RequestCancel says "Cancel"
+// in the language the app shows.
+func RequestCancel() string {
+	return Catalog.Say("request_cancel", nil)
+}
+
+// RequestCancel says "Cancel"
+// in the language of msgs.
+func (msgs Messages) RequestCancel() string {
+	return Catalog.Format(msgs.locale, "request_cancel", nil)
+}
+
+// RequestParameters says "Params"
+// in the language the app shows.
+func RequestParameters() string {
+	return Catalog.Say("request_parameters", nil)
+}
+
+// RequestParameters says "Params"
+// in the language of msgs.
+func (msgs Messages) RequestParameters() string {
+	return Catalog.Format(msgs.locale, "request_parameters", nil)
+}
+
+// RequestBody says "Body"
+// in the language the app shows.
+func RequestBody() string {
+	return Catalog.Say("request_Body", nil)
+}
+
+// RequestBody says "Body"
+// in the language of msgs.
+func (msgs Messages) RequestBody() string {
+	return Catalog.Format(msgs.locale, "request_Body", nil)
+}
+
+// RequestHeaders says "Headers"
+// in the language the app shows.
+func RequestHeaders() string {
+	return Catalog.Say("request_Headers", nil)
+}
+
+// RequestHeaders says "Headers"
+// in the language of msgs.
+func (msgs Messages) RequestHeaders() string {
+	return Catalog.Format(msgs.locale, "request_Headers", nil)
+}
+
+// RequestResponseHeaders says "Response headers"
+// in the language the app shows.
+func RequestResponseHeaders() string {
+	return Catalog.Say("request_responseHeaders", nil)
+}
+
+// RequestResponseHeaders says "Response headers"
+// in the language of msgs.
+func (msgs Messages) RequestResponseHeaders() string {
+	return Catalog.Format(msgs.locale, "request_responseHeaders", nil)
+}
+
+// RequestResponseBody says "Response body"
+// in the language the app shows.
+func RequestResponseBody() string {
+	return Catalog.Say("request_responseBody", nil)
+}
+
+// RequestResponseBody says "Response body"
+// in the language of msgs.
+func (msgs Messages) RequestResponseBody() string {
+	return Catalog.Format(msgs.locale, "request_responseBody", nil)
+}
+
+// RequestKey says "Key"
+// in the language the app shows.
+func RequestKey() string {
+	return Catalog.Say("request_key", nil)
+}
+
+// RequestKey says "Key"
+// in the language of msgs.
+func (msgs Messages) RequestKey() string {
+	return Catalog.Format(msgs.locale, "request_key", nil)
+}
+
+// RequestValue says "Value"
+// in the language the app shows.
+func RequestValue() string {
+	return Catalog.Say("request_value", nil)
+}
+
+// RequestValue says "Value"
+// in the language of msgs.
+func (msgs Messages) RequestValue() string {
+	return Catalog.Format(msgs.locale, "request_value", nil)
+}
+
+// RequestRemove says "Remove row"
+// in the language the app shows.
+func RequestRemove() string {
+	return Catalog.Say("request_remove", nil)
+}
+
+// RequestRemove says "Remove row"
+// in the language of msgs.
+func (msgs Messages) RequestRemove() string {
+	return Catalog.Format(msgs.locale, "request_remove", nil)
+}
+
+// RequestFormat says "Format JSON"
+// in the language the app shows.
+func RequestFormat() string {
+	return Catalog.Say("request_format", nil)
+}
+
+// RequestFormat says "Format JSON"
+// in the language of msgs.
+func (msgs Messages) RequestFormat() string {
+	return Catalog.Format(msgs.locale, "request_format", nil)
+}
+
+// RequestCompact says "Compact"
+// in the language the app shows.
+func RequestCompact() string {
+	return Catalog.Say("request_compact", nil)
+}
+
+// RequestCompact says "Compact"
+// in the language of msgs.
+func (msgs Messages) RequestCompact() string {
+	return Catalog.Format(msgs.locale, "request_compact", nil)
+}
+
+// RequestRaw says "Raw"
+// in the language the app shows.
+func RequestRaw() string {
+	return Catalog.Say("request_raw", nil)
+}
+
+// RequestRaw says "Raw"
+// in the language of msgs.
+func (msgs Messages) RequestRaw() string {
+	return Catalog.Format(msgs.locale, "request_raw", nil)
+}
+
+// RequestCopy says "Copy"
+// in the language the app shows.
+func RequestCopy() string {
+	return Catalog.Say("request_copy", nil)
+}
+
+// RequestCopy says "Copy"
+// in the language of msgs.
+func (msgs Messages) RequestCopy() string {
+	return Catalog.Format(msgs.locale, "request_copy", nil)
+}
+
+// RequestCopied says "Copied"
+// in the language the app shows.
+func RequestCopied() string {
+	return Catalog.Say("request_copied", nil)
+}
+
+// RequestCopied says "Copied"
+// in the language of msgs.
+func (msgs Messages) RequestCopied() string {
+	return Catalog.Format(msgs.locale, "request_copied", nil)
+}
+
+// RequestInvalidJSON says "Enter valid JSON to format it"
+// in the language the app shows.
+func RequestInvalidJSON() string {
+	return Catalog.Say("request_invalidJSON", nil)
+}
+
+// RequestInvalidJSON says "Enter valid JSON to format it"
+// in the language of msgs.
+func (msgs Messages) RequestInvalidJSON() string {
+	return Catalog.Format(msgs.locale, "request_invalidJSON", nil)
+}
+
+// RequestInvalidURL says "Enter an HTTP or HTTPS URL"
+// in the language the app shows.
+func RequestInvalidURL() string {
+	return Catalog.Say("request_invalidURL", nil)
+}
+
+// RequestInvalidURL says "Enter an HTTP or HTTPS URL"
+// in the language of msgs.
+func (msgs Messages) RequestInvalidURL() string {
+	return Catalog.Format(msgs.locale, "request_invalidURL", nil)
+}
+
+// RequestInvalidHeader says "Check the header names and values"
+// in the language the app shows.
+func RequestInvalidHeader() string {
+	return Catalog.Say("request_invalidHeader", nil)
+}
+
+// RequestInvalidHeader says "Check the header names and values"
+// in the language of msgs.
+func (msgs Messages) RequestInvalidHeader() string {
+	return Catalog.Format(msgs.locale, "request_invalidHeader", nil)
+}
+
+// RequestInvalidCurl says "Invalid or unsupported cURL command"
+// in the language the app shows.
+func RequestInvalidCurl() string {
+	return Catalog.Say("request_invalidCurl", nil)
+}
+
+// RequestInvalidCurl says "Invalid or unsupported cURL command"
+// in the language of msgs.
+func (msgs Messages) RequestInvalidCurl() string {
+	return Catalog.Format(msgs.locale, "request_invalidCurl", nil)
+}
+
+// RequestEmpty says "Send a request to see the response"
+// in the language the app shows.
+func RequestEmpty() string {
+	return Catalog.Say("request_empty", nil)
+}
+
+// RequestEmpty says "Send a request to see the response"
+// in the language of msgs.
+func (msgs Messages) RequestEmpty() string {
+	return Catalog.Format(msgs.locale, "request_empty", nil)
+}
+
+// RequestWaiting says "Waiting for a response…"
+// in the language the app shows.
+func RequestWaiting() string {
+	return Catalog.Say("request_waiting", nil)
+}
+
+// RequestWaiting says "Waiting for a response…"
+// in the language of msgs.
+func (msgs Messages) RequestWaiting() string {
+	return Catalog.Format(msgs.locale, "request_waiting", nil)
+}
+
+// RequestFailed says "Request failed"
+// in the language the app shows.
+func RequestFailed() string {
+	return Catalog.Say("request_failed", nil)
+}
+
+// RequestFailed says "Request failed"
+// in the language of msgs.
+func (msgs Messages) RequestFailed() string {
+	return Catalog.Format(msgs.locale, "request_failed", nil)
+}
+
+// RequestTruncated says "Showing only the first 4 MiB"
+// in the language the app shows.
+func RequestTruncated() string {
+	return Catalog.Say("request_truncated", nil)
+}
+
+// RequestTruncated says "Showing only the first 4 MiB"
+// in the language of msgs.
+func (msgs Messages) RequestTruncated() string {
+	return Catalog.Format(msgs.locale, "request_truncated", nil)
+}
+
+// RequestBinary says "Binary response"
+// in the language the app shows.
+func RequestBinary() string {
+	return Catalog.Say("request_binary", nil)
+}
+
+// RequestBinary says "Binary response"
+// in the language of msgs.
+func (msgs Messages) RequestBinary() string {
+	return Catalog.Format(msgs.locale, "request_binary", nil)
+}
+
+// TerminalName says "Terminal"
+// in the language the app shows.
+func TerminalName() string {
+	return Catalog.Say("terminal_name", nil)
+}
+
+// TerminalName says "Terminal"
+// in the language of msgs.
+func (msgs Messages) TerminalName() string {
+	return Catalog.Format(msgs.locale, "terminal_name", nil)
+}
+
+// TerminalDescription says "Open a terminal and run commands"
+// in the language the app shows.
+func TerminalDescription() string {
+	return Catalog.Say("terminal_description", nil)
+}
+
+// TerminalDescription says "Open a terminal and run commands"
+// in the language of msgs.
+func (msgs Messages) TerminalDescription() string {
+	return Catalog.Format(msgs.locale, "terminal_description", nil)
+}
+
+// TextName says "Text editor"
+// in the language the app shows.
+func TextName() string {
+	return Catalog.Say("text_Name", nil)
+}
+
+// TextName says "Text editor"
+// in the language of msgs.
+func (msgs Messages) TextName() string {
+	return Catalog.Format(msgs.locale, "text_Name", nil)
+}
+
+// TextDescription says "Open and edit plain text documents"
+// in the language the app shows.
+func TextDescription() string {
+	return Catalog.Say("text_Description", nil)
+}
+
+// TextDescription says "Open and edit plain text documents"
+// in the language of msgs.
+func (msgs Messages) TextDescription() string {
+	return Catalog.Format(msgs.locale, "text_Description", nil)
+}
+
+// TodoName says "Todo"
+// in the language the app shows.
+func TodoName() string {
+	return Catalog.Say("todo_Name", nil)
+}
+
+// TodoName says "Todo"
+// in the language of msgs.
+func (msgs Messages) TodoName() string {
+	return Catalog.Format(msgs.locale, "todo_Name", nil)
+}
+
+// TodoDescription says "Plan tasks with a calendar and daily lists"
+// in the language the app shows.
+func TodoDescription() string {
+	return Catalog.Say("todo_Description", nil)
+}
+
+// TodoDescription says "Plan tasks with a calendar and daily lists"
+// in the language of msgs.
+func (msgs Messages) TodoDescription() string {
+	return Catalog.Format(msgs.locale, "todo_Description", nil)
+}
+
+// TodoToday says "Today"
+// in the language the app shows.
+func TodoToday() string {
+	return Catalog.Say("todo_today", nil)
+}
+
+// TodoToday says "Today"
+// in the language of msgs.
+func (msgs Messages) TodoToday() string {
+	return Catalog.Format(msgs.locale, "todo_today", nil)
+}
+
+// TodoTomorrow says "Tomorrow"
+// in the language the app shows.
+func TodoTomorrow() string {
+	return Catalog.Say("todo_tomorrow", nil)
+}
+
+// TodoTomorrow says "Tomorrow"
+// in the language of msgs.
+func (msgs Messages) TodoTomorrow() string {
+	return Catalog.Format(msgs.locale, "todo_tomorrow", nil)
+}
+
+// TodoYesterday says "Yesterday"
+// in the language the app shows.
+func TodoYesterday() string {
+	return Catalog.Say("todo_yesterday", nil)
+}
+
+// TodoYesterday says "Yesterday"
+// in the language of msgs.
+func (msgs Messages) TodoYesterday() string {
+	return Catalog.Format(msgs.locale, "todo_yesterday", nil)
+}
+
+// TodoPending says "Pending"
+// in the language the app shows.
+func TodoPending() string {
+	return Catalog.Say("todo_pending", nil)
+}
+
+// TodoPending says "Pending"
+// in the language of msgs.
+func (msgs Messages) TodoPending() string {
+	return Catalog.Format(msgs.locale, "todo_pending", nil)
+}
+
+// TodoCompleted says "Completed"
+// in the language the app shows.
+func TodoCompleted() string {
+	return Catalog.Say("todo_completed", nil)
+}
+
+// TodoCompleted says "Completed"
+// in the language of msgs.
+func (msgs Messages) TodoCompleted() string {
+	return Catalog.Format(msgs.locale, "todo_completed", nil)
+}
+
+// TodoAddPlaceholder says "Add a task and press Enter"
+// in the language the app shows.
+func TodoAddPlaceholder() string {
+	return Catalog.Say("todo_addPlaceholder", nil)
+}
+
+// TodoAddPlaceholder says "Add a task and press Enter"
+// in the language of msgs.
+func (msgs Messages) TodoAddPlaceholder() string {
+	return Catalog.Format(msgs.locale, "todo_addPlaceholder", nil)
+}
+
+// TodoAdd says "Add"
+// in the language the app shows.
+func TodoAdd() string {
+	return Catalog.Say("todo_add", nil)
+}
+
+// TodoAdd says "Add"
+// in the language of msgs.
+func (msgs Messages) TodoAdd() string {
+	return Catalog.Format(msgs.locale, "todo_add", nil)
+}
+
+// TodoAllDay says "All day"
+// in the language the app shows.
+func TodoAllDay() string {
+	return Catalog.Say("todo_allDay", nil)
+}
+
+// TodoAllDay says "All day"
+// in the language of msgs.
+func (msgs Messages) TodoAllDay() string {
+	return Catalog.Format(msgs.locale, "todo_allDay", nil)
+}
+
+// TodoTime says "Time"
+// in the language the app shows.
+func TodoTime() string {
+	return Catalog.Say("todo_time", nil)
+}
+
+// TodoTime says "Time"
+// in the language of msgs.
+func (msgs Messages) TodoTime() string {
+	return Catalog.Format(msgs.locale, "todo_time", nil)
+}
+
+// TodoChooseDateTime says "Choose date and time"
+// in the language the app shows.
+func TodoChooseDateTime() string {
+	return Catalog.Say("todo_chooseDateTime", nil)
+}
+
+// TodoChooseDateTime says "Choose date and time"
+// in the language of msgs.
+func (msgs Messages) TodoChooseDateTime() string {
+	return Catalog.Format(msgs.locale, "todo_chooseDateTime", nil)
+}
+
+// TodoClearDateTime says "Clear date and time"
+// in the language the app shows.
+func TodoClearDateTime() string {
+	return Catalog.Say("todo_clearDateTime", nil)
+}
+
+// TodoClearDateTime says "Clear date and time"
+// in the language of msgs.
+func (msgs Messages) TodoClearDateTime() string {
+	return Catalog.Format(msgs.locale, "todo_clearDateTime", nil)
+}
+
+// TodoClear says "Clear"
+// in the language the app shows.
+func TodoClear() string {
+	return Catalog.Say("todo_clear", nil)
+}
+
+// TodoClear says "Clear"
+// in the language of msgs.
+func (msgs Messages) TodoClear() string {
+	return Catalog.Format(msgs.locale, "todo_clear", nil)
+}
+
+// TodoCancel says "Cancel"
+// in the language the app shows.
+func TodoCancel() string {
+	return Catalog.Say("todo_cancel", nil)
+}
+
+// TodoCancel says "Cancel"
+// in the language of msgs.
+func (msgs Messages) TodoCancel() string {
+	return Catalog.Format(msgs.locale, "todo_cancel", nil)
+}
+
+// TodoConfirm says "Confirm"
+// in the language the app shows.
+func TodoConfirm() string {
+	return Catalog.Say("todo_confirm", nil)
+}
+
+// TodoConfirm says "Confirm"
+// in the language of msgs.
+func (msgs Messages) TodoConfirm() string {
+	return Catalog.Format(msgs.locale, "todo_confirm", nil)
+}
+
+// TodoPreviousMonth says "Previous month"
+// in the language the app shows.
+func TodoPreviousMonth() string {
+	return Catalog.Say("todo_previousMonth", nil)
+}
+
+// TodoPreviousMonth says "Previous month"
+// in the language of msgs.
+func (msgs Messages) TodoPreviousMonth() string {
+	return Catalog.Format(msgs.locale, "todo_previousMonth", nil)
+}
+
+// TodoNextMonth says "Next month"
+// in the language the app shows.
+func TodoNextMonth() string {
+	return Catalog.Say("todo_nextMonth", nil)
+}
+
+// TodoNextMonth says "Next month"
+// in the language of msgs.
+func (msgs Messages) TodoNextMonth() string {
+	return Catalog.Format(msgs.locale, "todo_nextMonth", nil)
+}
+
+// TodoDayTasks says "Day schedule"
+// in the language the app shows.
+func TodoDayTasks() string {
+	return Catalog.Say("todo_dayTasks", nil)
+}
+
+// TodoDayTasks says "Day schedule"
+// in the language of msgs.
+func (msgs Messages) TodoDayTasks() string {
+	return Catalog.Format(msgs.locale, "todo_dayTasks", nil)
+}
+
+// TodoNoDayTasks says "No tasks for this day"
+// in the language the app shows.
+func TodoNoDayTasks() string {
+	return Catalog.Say("todo_noDayTasks", nil)
+}
+
+// TodoNoDayTasks says "No tasks for this day"
+// in the language of msgs.
+func (msgs Messages) TodoNoDayTasks() string {
+	return Catalog.Format(msgs.locale, "todo_noDayTasks", nil)
+}
+
+// TodoNoTasks says "No tasks"
+// in the language the app shows.
+func TodoNoTasks() string {
+	return Catalog.Say("todo_noTasks", nil)
+}
+
+// TodoNoTasks says "No tasks"
+// in the language of msgs.
+func (msgs Messages) TodoNoTasks() string {
+	return Catalog.Format(msgs.locale, "todo_noTasks", nil)
+}
+
+// TodoScheduleTask says "Schedule task"
+// in the language the app shows.
+func TodoScheduleTask() string {
+	return Catalog.Say("todo_scheduleTask", nil)
+}
+
+// TodoScheduleTask says "Schedule task"
+// in the language of msgs.
+func (msgs Messages) TodoScheduleTask() string {
+	return Catalog.Format(msgs.locale, "todo_scheduleTask", nil)
+}
+
+// TodoDeleteTask says "Delete task"
+// in the language the app shows.
+func TodoDeleteTask() string {
+	return Catalog.Say("todo_deleteTask", nil)
+}
+
+// TodoDeleteTask says "Delete task"
+// in the language of msgs.
+func (msgs Messages) TodoDeleteTask() string {
+	return Catalog.Format(msgs.locale, "todo_deleteTask", nil)
+}
+
+// TodoEmptyTaskTitle says "Enter a task title first"
+// in the language the app shows.
+func TodoEmptyTaskTitle() string {
+	return Catalog.Say("todo_emptyTaskTitle", nil)
+}
+
+// TodoEmptyTaskTitle says "Enter a task title first"
+// in the language of msgs.
+func (msgs Messages) TodoEmptyTaskTitle() string {
+	return Catalog.Format(msgs.locale, "todo_emptyTaskTitle", nil)
+}
+
+// TodoRemoveSchedule says "Remove schedule"
+// in the language the app shows.
+func TodoRemoveSchedule() string {
+	return Catalog.Say("todo_removeSchedule", nil)
+}
+
+// TodoRemoveSchedule says "Remove schedule"
+// in the language of msgs.
+func (msgs Messages) TodoRemoveSchedule() string {
+	return Catalog.Format(msgs.locale, "todo_removeSchedule", nil)
+}
+
+// TodoTaskName says "Task name"
+// in the language the app shows.
+func TodoTaskName() string {
+	return Catalog.Say("todo_taskName", nil)
+}
+
+// TodoTaskName says "Task name"
+// in the language of msgs.
+func (msgs Messages) TodoTaskName() string {
+	return Catalog.Format(msgs.locale, "todo_taskName", nil)
+}
+
+// TodoSearchTodos says "Search todos"
+// in the language the app shows.
+func TodoSearchTodos() string {
+	return Catalog.Say("todo_searchTodos", nil)
+}
+
+// TodoSearchTodos says "Search todos"
+// in the language of msgs.
+func (msgs Messages) TodoSearchTodos() string {
+	return Catalog.Format(msgs.locale, "todo_searchTodos", nil)
+}
+
+// TodoSearchResults says "Search results"
+// in the language the app shows.
+func TodoSearchResults() string {
+	return Catalog.Say("todo_searchResults", nil)
+}
+
+// TodoSearchResults says "Search results"
+// in the language of msgs.
+func (msgs Messages) TodoSearchResults() string {
+	return Catalog.Format(msgs.locale, "todo_searchResults", nil)
+}
+
+// TodoSearching says "Searching..."
+// in the language the app shows.
+func TodoSearching() string {
+	return Catalog.Say("todo_searching", nil)
+}
+
+// TodoSearching says "Searching..."
+// in the language of msgs.
+func (msgs Messages) TodoSearching() string {
+	return Catalog.Format(msgs.locale, "todo_searching", nil)
+}
+
+// TodoNoSearchResults says "No matching todos"
+// in the language the app shows.
+func TodoNoSearchResults() string {
+	return Catalog.Say("todo_noSearchResults", nil)
+}
+
+// TodoNoSearchResults says "No matching todos"
+// in the language of msgs.
+func (msgs Messages) TodoNoSearchResults() string {
+	return Catalog.Format(msgs.locale, "todo_noSearchResults", nil)
+}
+
+// TodoCalendarAndLists says "Calendar and lists"
+// in the language the app shows.
+func TodoCalendarAndLists() string {
+	return Catalog.Say("todo_calendarAndLists", nil)
+}
+
+// TodoCalendarAndLists says "Calendar and lists"
+// in the language of msgs.
+func (msgs Messages) TodoCalendarAndLists() string {
+	return Catalog.Format(msgs.locale, "todo_calendarAndLists", nil)
+}
+
+// TodoList says "Todo list"
+// in the language the app shows.
+func TodoList() string {
+	return Catalog.Say("todo_List", nil)
+}
+
+// TodoList says "Todo list"
+// in the language of msgs.
+func (msgs Messages) TodoList() string {
+	return Catalog.Format(msgs.locale, "todo_List", nil)
+}
+
+// TodoMonthLabel says "{month}/{year}"
+// in the language the app shows.
+func TodoMonthLabel(month string, year string) string {
+	return Catalog.Say("todo_monthLabel", map[string]any{"month": month, "year": year})
+}
+
+// TodoMonthLabel says "{month}/{year}"
+// in the language of msgs.
+func (msgs Messages) TodoMonthLabel(month string, year string) string {
+	return Catalog.Format(msgs.locale, "todo_monthLabel", map[string]any{"month": month, "year": year})
+}
+
+// TodoDateLabel says "{month}/{day}"
+// in the language the app shows.
+func TodoDateLabel(month string, day string) string {
+	return Catalog.Say("todo_dateLabel", map[string]any{"month": month, "day": day})
+}
+
+// TodoDateLabel says "{month}/{day}"
+// in the language of msgs.
+func (msgs Messages) TodoDateLabel(month string, day string) string {
+	return Catalog.Format(msgs.locale, "todo_dateLabel", map[string]any{"month": month, "day": day})
+}
+
+// TodoDayDetail says "{month}/{day} · {weekday}"
+// in the language the app shows.
+func TodoDayDetail(month string, day string, weekday string) string {
+	return Catalog.Say("todo_dayDetail", map[string]any{"month": month, "day": day, "weekday": weekday})
+}
+
+// TodoDayDetail says "{month}/{day} · {weekday}"
+// in the language of msgs.
+func (msgs Messages) TodoDayDetail(month string, day string, weekday string) string {
+	return Catalog.Format(msgs.locale, "todo_dayDetail", map[string]any{"month": month, "day": day, "weekday": weekday})
+}
+
+// TodoWeekdaySunday says "Sunday"
+// in the language the app shows.
+func TodoWeekdaySunday() string {
+	return Catalog.Say("todo_weekdaySunday", nil)
+}
+
+// TodoWeekdaySunday says "Sunday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdaySunday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdaySunday", nil)
+}
+
+// TodoWeekdayMonday says "Monday"
+// in the language the app shows.
+func TodoWeekdayMonday() string {
+	return Catalog.Say("todo_weekdayMonday", nil)
+}
+
+// TodoWeekdayMonday says "Monday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdayMonday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdayMonday", nil)
+}
+
+// TodoWeekdayTuesday says "Tuesday"
+// in the language the app shows.
+func TodoWeekdayTuesday() string {
+	return Catalog.Say("todo_weekdayTuesday", nil)
+}
+
+// TodoWeekdayTuesday says "Tuesday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdayTuesday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdayTuesday", nil)
+}
+
+// TodoWeekdayWednesday says "Wednesday"
+// in the language the app shows.
+func TodoWeekdayWednesday() string {
+	return Catalog.Say("todo_weekdayWednesday", nil)
+}
+
+// TodoWeekdayWednesday says "Wednesday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdayWednesday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdayWednesday", nil)
+}
+
+// TodoWeekdayThursday says "Thursday"
+// in the language the app shows.
+func TodoWeekdayThursday() string {
+	return Catalog.Say("todo_weekdayThursday", nil)
+}
+
+// TodoWeekdayThursday says "Thursday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdayThursday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdayThursday", nil)
+}
+
+// TodoWeekdayFriday says "Friday"
+// in the language the app shows.
+func TodoWeekdayFriday() string {
+	return Catalog.Say("todo_weekdayFriday", nil)
+}
+
+// TodoWeekdayFriday says "Friday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdayFriday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdayFriday", nil)
+}
+
+// TodoWeekdaySaturday says "Saturday"
+// in the language the app shows.
+func TodoWeekdaySaturday() string {
+	return Catalog.Say("todo_weekdaySaturday", nil)
+}
+
+// TodoWeekdaySaturday says "Saturday"
+// in the language of msgs.
+func (msgs Messages) TodoWeekdaySaturday() string {
+	return Catalog.Format(msgs.locale, "todo_weekdaySaturday", nil)
+}
+
+// WebPluginsName says "Custom Plugins"
+// in the language the app shows.
+//
+// Name of the uploaded Web plugins manager.
+func WebPluginsName() string {
+	return Catalog.Say("web_PluginsName", nil)
+}
+
+// WebPluginsName says "Custom Plugins"
+// in the language of msgs.
+//
+// Name of the uploaded Web plugins manager.
+func (msgs Messages) WebPluginsName() string {
+	return Catalog.Format(msgs.locale, "web_PluginsName", nil)
+}
+
+// WebPluginsDescription says "Open custom bundles and web links in tabs"
+// in the language the app shows.
+//
+// Description of the uploaded Web plugins manager.
+func WebPluginsDescription() string {
+	return Catalog.Say("web_PluginsDescription", nil)
+}
+
+// WebPluginsDescription says "Open custom bundles and web links in tabs"
+// in the language of msgs.
+//
+// Description of the uploaded Web plugins manager.
+func (msgs Messages) WebPluginsDescription() string {
+	return Catalog.Format(msgs.locale, "web_PluginsDescription", nil)
+}
+
+// WebPluginsSettingsDescription says "Upload a custom plugin archive or add one or more web links."
+// in the language the app shows.
+//
+// Description shown in uploaded Web plugins settings.
+func WebPluginsSettingsDescription() string {
+	return Catalog.Say("web_PluginsSettingsDescription", nil)
+}
+
+// WebPluginsSettingsDescription says "Upload a custom plugin archive or add one or more web links."
+// in the language of msgs.
+//
+// Description shown in uploaded Web plugins settings.
+func (msgs Messages) WebPluginsSettingsDescription() string {
+	return Catalog.Format(msgs.locale, "web_PluginsSettingsDescription", nil)
+}
+
+// WebAddWebPlugin says "Upload custom plugin"
+// in the language the app shows.
+//
+// Button that imports a Web plugin zip archive.
+func WebAddWebPlugin() string {
+	return Catalog.Say("web_addWebPlugin", nil)
+}
+
+// WebAddWebPlugin says "Upload custom plugin"
+// in the language of msgs.
+//
+// Button that imports a Web plugin zip archive.
+func (msgs Messages) WebAddWebPlugin() string {
+	return Catalog.Format(msgs.locale, "web_addWebPlugin", nil)
+}
+
+// WebAddWebLink says "Add web link"
+// in the language the app shows.
+//
+// Button that adds a web link plugin.
+func WebAddWebLink() string {
+	return Catalog.Say("web_addWebLink", nil)
+}
+
+// WebAddWebLink says "Add web link"
+// in the language of msgs.
+//
+// Button that adds a web link plugin.
+func (msgs Messages) WebAddWebLink() string {
+	return Catalog.Format(msgs.locale, "web_addWebLink", nil)
+}
+
+// WebLinkURL says "Web link URLs"
+// in the language the app shows.
+//
+// Label for one or more web link URLs.
+func WebLinkURL() string {
+	return Catalog.Say("web_LinkURL", nil)
+}
+
+// WebLinkURL says "Web link URLs"
+// in the language of msgs.
+//
+// Label for one or more web link URLs.
+func (msgs Messages) WebLinkURL() string {
+	return Catalog.Format(msgs.locale, "web_LinkURL", nil)
+}
+
+// WebLinkURLPlaceholder says "https://example.com"
+// in the language the app shows.
+//
+// Placeholder for a web link URL input.
+func WebLinkURLPlaceholder() string {
+	return Catalog.Say("web_LinkURLPlaceholder", nil)
+}
+
+// WebLinkURLPlaceholder says "https://example.com"
+// in the language of msgs.
+//
+// Placeholder for a web link URL input.
+func (msgs Messages) WebLinkURLPlaceholder() string {
+	return Catalog.Format(msgs.locale, "web_LinkURLPlaceholder", nil)
+}
+
+// WebAddWebLinkURL says "Add"
+// in the language the app shows.
+//
+// Button that adds another web link URL input.
+func WebAddWebLinkURL() string {
+	return Catalog.Say("web_addWebLinkURL", nil)
+}
+
+// WebAddWebLinkURL says "Add"
+// in the language of msgs.
+//
+// Button that adds another web link URL input.
+func (msgs Messages) WebAddWebLinkURL() string {
+	return Catalog.Format(msgs.locale, "web_addWebLinkURL", nil)
+}
+
+// WebRemoveWebLinkURL says "Remove URL"
+// in the language the app shows.
+//
+// Button that removes a web link URL input.
+func WebRemoveWebLinkURL() string {
+	return Catalog.Say("web_removeWebLinkURL", nil)
+}
+
+// WebRemoveWebLinkURL says "Remove URL"
+// in the language of msgs.
+//
+// Button that removes a web link URL input.
+func (msgs Messages) WebRemoveWebLinkURL() string {
+	return Catalog.Format(msgs.locale, "web_removeWebLinkURL", nil)
+}
+
+// WebSaveWebLink says "Save"
+// in the language the app shows.
+//
+// Button that saves a web link plugin.
+func WebSaveWebLink() string {
+	return Catalog.Say("web_saveWebLink", nil)
+}
+
+// WebSaveWebLink says "Save"
+// in the language of msgs.
+//
+// Button that saves a web link plugin.
+func (msgs Messages) WebSaveWebLink() string {
+	return Catalog.Format(msgs.locale, "web_saveWebLink", nil)
+}
+
+// WebInvalidWebLink says "Enter a valid http or https URL"
+// in the language the app shows.
+//
+// Error shown for an invalid web link plugin URL.
+func WebInvalidWebLink() string {
+	return Catalog.Say("web_invalidWebLink", nil)
+}
+
+// WebInvalidWebLink says "Enter a valid http or https URL"
+// in the language of msgs.
+//
+// Error shown for an invalid web link plugin URL.
+func (msgs Messages) WebInvalidWebLink() string {
+	return Catalog.Format(msgs.locale, "web_invalidWebLink", nil)
+}
+
+// WebChooseWebPlugin says "Choose a Web plugin archive"
+// in the language the app shows.
+//
+// Title of the Web plugin archive picker.
+func WebChooseWebPlugin() string {
+	return Catalog.Say("web_chooseWebPlugin", nil)
+}
+
+// WebChooseWebPlugin says "Choose a Web plugin archive"
+// in the language of msgs.
+//
+// Title of the Web plugin archive picker.
+func (msgs Messages) WebChooseWebPlugin() string {
+	return Catalog.Format(msgs.locale, "web_chooseWebPlugin", nil)
+}
+
+// WebPluginArchive says "Web plugin archives"
+// in the language the app shows.
+//
+// File filter for Web plugin archives.
+func WebPluginArchive() string {
+	return Catalog.Say("web_PluginArchive", nil)
+}
+
+// WebPluginArchive says "Web plugin archives"
+// in the language of msgs.
+//
+// File filter for Web plugin archives.
+func (msgs Messages) WebPluginArchive() string {
+	return Catalog.Format(msgs.locale, "web_PluginArchive", nil)
+}
+
+// WebPluginDirectoryUnavailable says "Web plugin storage is unavailable"
+// in the language the app shows.
+//
+// Error shown when Web plugin storage cannot be used.
+func WebPluginDirectoryUnavailable() string {
+	return Catalog.Say("web_PluginDirectoryUnavailable", nil)
+}
+
+// WebPluginDirectoryUnavailable says "Web plugin storage is unavailable"
+// in the language of msgs.
+//
+// Error shown when Web plugin storage cannot be used.
+func (msgs Messages) WebPluginDirectoryUnavailable() string {
+	return Catalog.Format(msgs.locale, "web_PluginDirectoryUnavailable", nil)
+}
+
+// WebPluginImportFailed says "Unable to import the Web plugin"
+// in the language the app shows.
+//
+// Prefix shown when importing a Web plugin fails.
+func WebPluginImportFailed() string {
+	return Catalog.Say("web_PluginImportFailed", nil)
+}
+
+// WebPluginImportFailed says "Unable to import the Web plugin"
+// in the language of msgs.
+//
+// Prefix shown when importing a Web plugin fails.
+func (msgs Messages) WebPluginImportFailed() string {
+	return Catalog.Format(msgs.locale, "web_PluginImportFailed", nil)
+}
+
+// WebPluginMissingIndex says "The Web plugin must contain index.html"
+// in the language the app shows.
+//
+// Error shown when a Web plugin has no index.html.
+func WebPluginMissingIndex() string {
+	return Catalog.Say("web_PluginMissingIndex", nil)
+}
+
+// WebPluginMissingIndex says "The Web plugin must contain index.html"
+// in the language of msgs.
+//
+// Error shown when a Web plugin has no index.html.
+func (msgs Messages) WebPluginMissingIndex() string {
+	return Catalog.Format(msgs.locale, "web_PluginMissingIndex", nil)
+}
+
+// WebPluginName says "Plugin name"
+// in the language the app shows.
+//
+// Label and placeholder for a Web plugin name.
+func WebPluginName() string {
+	return Catalog.Say("web_pluginName", nil)
+}
+
+// WebPluginName says "Plugin name"
+// in the language of msgs.
+//
+// Label and placeholder for a Web plugin name.
+func (msgs Messages) WebPluginName() string {
+	return Catalog.Format(msgs.locale, "web_pluginName", nil)
+}
+
+// WebPluginKeywords says "Keywords"
+// in the language the app shows.
+//
+// Label for Web plugin exact-match keywords.
+func WebPluginKeywords() string {
+	return Catalog.Say("web_pluginKeywords", nil)
+}
+
+// WebPluginKeywords says "Keywords"
+// in the language of msgs.
+//
+// Label for Web plugin exact-match keywords.
+func (msgs Messages) WebPluginKeywords() string {
+	return Catalog.Format(msgs.locale, "web_pluginKeywords", nil)
+}
+
+// WebPluginKeywordsPlaceholder says "keyword1, keyword2"
+// in the language the app shows.
+//
+// Placeholder showing the Web plugin keyword format.
+func WebPluginKeywordsPlaceholder() string {
+	return Catalog.Say("web_pluginKeywordsPlaceholder", nil)
+}
+
+// WebPluginKeywordsPlaceholder says "keyword1, keyword2"
+// in the language of msgs.
+//
+// Placeholder showing the Web plugin keyword format.
+func (msgs Messages) WebPluginKeywordsPlaceholder() string {
+	return Catalog.Format(msgs.locale, "web_pluginKeywordsPlaceholder", nil)
+}
+
+// WebPluginEnabled says "Enabled"
+// in the language the app shows.
+//
+// Switch that enables one custom plugin.
+func WebPluginEnabled() string {
+	return Catalog.Say("web_pluginEnabled", nil)
+}
+
+// WebPluginEnabled says "Enabled"
+// in the language of msgs.
+//
+// Switch that enables one custom plugin.
+func (msgs Messages) WebPluginEnabled() string {
+	return Catalog.Format(msgs.locale, "web_pluginEnabled", nil)
+}
+
+// WebSaveWebPlugin says "Save"
+// in the language the app shows.
+//
+// Button that saves a Web plugin name and keyword changes.
+func WebSaveWebPlugin() string {
+	return Catalog.Say("web_saveWebPlugin", nil)
+}
+
+// WebSaveWebPlugin says "Save"
+// in the language of msgs.
+//
+// Button that saves a Web plugin name and keyword changes.
+func (msgs Messages) WebSaveWebPlugin() string {
+	return Catalog.Format(msgs.locale, "web_saveWebPlugin", nil)
+}
+
+// WebOpenWebPlugin says "Open"
+// in the language the app shows.
+//
+// Button that opens an uploaded Web plugin.
+func WebOpenWebPlugin() string {
+	return Catalog.Say("web_openWebPlugin", nil)
+}
+
+// WebOpenWebPlugin says "Open"
+// in the language of msgs.
+//
+// Button that opens an uploaded Web plugin.
+func (msgs Messages) WebOpenWebPlugin() string {
+	return Catalog.Format(msgs.locale, "web_openWebPlugin", nil)
+}
+
+// WebEditWebLink says "Edit"
+// in the language the app shows.
+//
+// Button that edits a web link plugin's URLs.
+func WebEditWebLink() string {
+	return Catalog.Say("web_editWebLink", nil)
+}
+
+// WebEditWebLink says "Edit"
+// in the language of msgs.
+//
+// Button that edits a web link plugin's URLs.
+func (msgs Messages) WebEditWebLink() string {
+	return Catalog.Format(msgs.locale, "web_editWebLink", nil)
+}
+
+// WebRemoveWebPlugin says "Remove"
+// in the language the app shows.
+//
+// Button that removes an uploaded Web plugin.
+func WebRemoveWebPlugin() string {
+	return Catalog.Say("web_removeWebPlugin", nil)
+}
+
+// WebRemoveWebPlugin says "Remove"
+// in the language of msgs.
+//
+// Button that removes an uploaded Web plugin.
+func (msgs Messages) WebRemoveWebPlugin() string {
+	return Catalog.Format(msgs.locale, "web_removeWebPlugin", nil)
+}

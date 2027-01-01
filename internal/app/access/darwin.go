@@ -68,27 +68,27 @@ func (p *Permissions) Settings(hasAffectedPlugins func() bool) {
 	ui.Show(p.denied.Get, func() {
 		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-				ui.Text(locales.Catalog.Say("fileAccess", nil)).Style(appstyle.SettingsLabel)
-				ui.Text(locales.Catalog.Say("fileAccessDenied", nil)).Style(appstyle.SettingsDescription)
+				ui.Text(locales.FileAccess()).Style(appstyle.SettingsLabel)
+				ui.Text(locales.FileAccessDenied()).Style(appstyle.SettingsDescription)
 				ui.Show(hasAffectedPlugins, func() {
-					ui.Text(locales.Catalog.Say("fileAccessPluginsInactive", nil)).Style(appstyle.SettingsDescription)
+					ui.Text(locales.FileAccessPluginsInactive()).Style(appstyle.SettingsDescription)
 				})
 			})
-			ui.Button(locales.Catalog.Say("openFullDiskAccess", nil)).Style(appstyle.SettingsActionButton).OnClick(p.startFileAccessGuide)
+			ui.Button(locales.OpenFullDiskAccess()).Style(appstyle.SettingsActionButton).OnClick(p.startFileAccessGuide)
 		})
 	})
 }
 
 func (p *Permissions) Dialog() {
 	ui.Dialog(p.open, func(panel ui.Element) {
-		title := locales.Catalog.Say("fileAccessDenied", nil)
+		title := locales.FileAccessDenied()
 		panel.Label(title)
 		ui.Text(title).Style(appstyle.SettingsPermissionTitle)
-		ui.Text(locales.Catalog.Say("fileAccessPluginsInactive", nil)).Style(appstyle.SettingsLabel)
-		ui.Text(locales.Catalog.Say("fileAccessInstructions", nil)).Style(appstyle.SettingsDescription)
+		ui.Text(locales.FileAccessPluginsInactive()).Style(appstyle.SettingsLabel)
+		ui.Text(locales.FileAccessInstructions()).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsPermissionActions).Children(func() {
-			ui.Button(locales.Catalog.Say("fileAccessLater", nil)).OnClick(p.DismissDialog)
-			ui.PrimaryButton(locales.Catalog.Say("openFullDiskAccess", nil)).OnClick(func() {
+			ui.Button(locales.FileAccessLater()).OnClick(p.DismissDialog)
+			ui.PrimaryButton(locales.OpenFullDiskAccess()).OnClick(func() {
 				p.DismissDialog()
 				p.startFileAccessGuide()
 			})

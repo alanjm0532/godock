@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	launcherLocales "github.com/alanjm0532/godock/internal/plugins/launcher/locales"
+	launcherLocales "github.com/alanjm0532/godock/locales"
 	"github.com/egoist/mygo"
 )
 
@@ -18,7 +18,7 @@ func Location(app mygo.InstalledApp) string {
 	}
 	for _, system := range []string{"/System/Applications", "/System/Library/CoreServices/Applications", "/System/Library/CoreServices"} {
 		if rest, ok := strings.CutPrefix(dir, system); ok {
-			return launcherLocales.SystemLocation() + rest
+			return launcherLocales.LauncherSystemLocation() + rest
 		}
 	}
 	return strings.TrimPrefix(dir, "/")

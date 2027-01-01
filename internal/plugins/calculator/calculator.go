@@ -14,8 +14,8 @@ import (
 	"github.com/expr-lang/expr/ast"
 	"github.com/expr-lang/expr/parser"
 
-	calculatorLocales "github.com/alanjm0532/godock/internal/plugins/calculator/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	calculatorLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -169,9 +169,9 @@ func (p *Calculator) view() {
 				RowStyle(calculatorHistoryRowStyle).RowHeight(calculatorHistoryHeight).FollowEnd().Style(calculatorHistoryStyle)
 		})
 		ui.Row().Style(calculatorInputRowStyle).Children(func() {
-			ui.TextInput(p.input).Placeholder(calculatorLocales.Catalog.Say("calculatorFormula", nil)).OnSubmit(p.calculate).
-				Style(calculatorInputStyle).Label(calculatorLocales.Catalog.Say("calculatorFormula", nil)).Focus()
-			ui.Button(calculatorLocales.Catalog.Say("clearButton", nil)).Style(calculatorClearButtonStyle).Label(calculatorLocales.Catalog.Say("clearHistory", nil)).OnClick(p.clearHistory)
+			ui.TextInput(p.input).Placeholder(calculatorLocales.CalculatorFormula()).OnSubmit(p.calculate).
+				Style(calculatorInputStyle).Label(calculatorLocales.CalculatorFormula()).Focus()
+			ui.Button(calculatorLocales.CalculatorClearButton()).Style(calculatorClearButtonStyle).Label(calculatorLocales.CalculatorClearHistory()).OnClick(p.clearHistory)
 			ui.Button("=").Style(calculatorSubmitButtonStyle).OnClick(p.calculate)
 		})
 	})
@@ -204,7 +204,7 @@ func (p *Calculator) calculate() {
 	}
 	result, err := evaluateExpression(expression)
 	if err != nil {
-		ui.Current().Toast(calculatorLocales.Catalog.Say("calculationError", nil))
+		ui.Current().Toast(calculatorLocales.CalculatorCalculationError())
 		return
 	}
 	p.nextID++

@@ -20,7 +20,7 @@ type keywordTarget struct {
 }
 
 func (l *App) keywordSettings() {
-	title := locales.Catalog.Say("searchKeywords", nil)
+	title := locales.SearchKeywords()
 	ui.Text(title).Style(appstyle.SettingsTitle)
 	plugins := l.settingsPlugins()
 	targets := ui.NewMemoFunc(func() []keywordTarget {
@@ -119,7 +119,7 @@ func keywordEditor(item keywordTarget) {
 	c := ui.Current()
 	save := func(words []string) bool {
 		if err := item.SaveKeywords(words); err != nil {
-			c.Toast(locales.Catalog.Say("pluginSearchKeywordsSaveFailed", nil))
+			c.Toast(locales.PluginSearchKeywordsSaveFailed())
 			return false
 		}
 		custom.Set(words)
@@ -133,7 +133,7 @@ func keywordEditor(item keywordTarget) {
 		}
 		matches := func(existing string) bool { return strings.EqualFold(existing, word) }
 		if slices.ContainsFunc(item.defaults, matches) || slices.ContainsFunc(words, matches) {
-			c.Toast(locales.Catalog.Say("duplicateSearchKeyword", nil))
+			c.Toast(locales.DuplicateSearchKeyword())
 			return
 		}
 		if save(append(slices.Clone(words), word)) {
@@ -142,7 +142,7 @@ func keywordEditor(item keywordTarget) {
 	}
 
 	ui.Column().Style(appstyle.SettingsKeywordField).Children(func() {
-		ui.Text(locales.Catalog.Say("defaultSearchKeywords", nil)).Style(appstyle.SettingsDescription)
+		ui.Text(locales.DefaultSearchKeywords()).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsKeywordTags).Children(func() {
 			for _, word := range item.defaults {
 				ui.Row().Style(appstyle.SettingsKeywordTag).Children(func() {
@@ -152,15 +152,15 @@ func keywordEditor(item keywordTarget) {
 		})
 	})
 	ui.Column().Style(appstyle.SettingsKeywordField).Children(func() {
-		ui.Text(locales.Catalog.Say("pluginSearchKeywords", nil)).Style(appstyle.SettingsDescription)
+		ui.Text(locales.PluginSearchKeywords()).Style(appstyle.SettingsDescription)
 		ui.Row().Style(appstyle.SettingsKeywordTags).Children(func() {
 			ui.Show(func() bool { return len(custom.Get()) == 0 }, func() {
-				ui.Text(locales.Catalog.Say("noCustomSearchKeywords", nil)).Style(appstyle.SettingsDescription)
+				ui.Text(locales.NoCustomSearchKeywords()).Style(appstyle.SettingsDescription)
 			})
 			ui.For(custom, func(word string) string { return word }, func(word string) {
 				ui.Row().Style(appstyle.SettingsCustomKeywordTag).Children(func() {
 					ui.Text(word).Style(appstyle.SettingsKeywordTagText).TooltipTruncated()
-					remove := locales.Catalog.Say("removeSearchKeyword", nil)
+					remove := locales.RemoveSearchKeyword()
 					ui.Button("×").Label(remove + " " + word).Tooltip(remove).
 						Style(appstyle.SettingsRemoveKeywordButton).OnClick(func() {
 						words := slices.DeleteFunc(slices.Clone(custom.Peek()), func(value string) bool {
@@ -172,14 +172,14 @@ func keywordEditor(item keywordTarget) {
 			})
 		})
 		ui.Row().Style(appstyle.SettingsKeywordActions).Children(func() {
-			label := locales.Catalog.Say("searchKeywordInput", nil)
+			label := locales.SearchKeywordInput()
 			input := ui.TextInput(draft)
 			submit := func() {
 				add()
 				input.Focus()
 			}
 			input.Placeholder(label).OnSubmit(submit).Label(label).Style(appstyle.SettingsKeywordInput)
-			ui.PrimaryButton(locales.Catalog.Say("addSearchKeyword", nil)).OnClick(submit)
+			ui.PrimaryButton(locales.AddSearchKeyword()).OnClick(submit)
 		})
 	})
 }

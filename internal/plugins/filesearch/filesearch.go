@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	filesearchLocales "github.com/alanjm0532/godock/internal/plugins/filesearch/locales"
+	filesearchLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/kballard/go-shellquote"
@@ -38,8 +38,8 @@ func New() *FileSearch {
 func (p *FileSearch) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:                 constants.FileSearchPluginID,
-		Name:               filesearchLocales.Catalog.Say("name", nil),
-		Description:        filesearchLocales.Catalog.Say("description", nil),
+		Name:               filesearchLocales.FilesearchName(),
+		Description:        filesearchLocales.FilesearchDescription(),
 		Priority:           constants.FileSearchPriority,
 		SearchByKeyword:    false,
 		RequiresFileAccess: true,

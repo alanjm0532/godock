@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/alanjm0532/godock/internal/util"
+	"github.com/alanjm0532/godock/locales"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -98,7 +99,7 @@ func (w *workspace) paste(text string) bool {
 	if d, ok := parseCurl(text); ok {
 		w.load(d)
 	} else {
-		ui.Current().Toast(message("invalidCurl"))
+		ui.Current().Toast(locales.RequestInvalidCurl())
 	}
 	return true
 }
@@ -108,15 +109,15 @@ func (w *workspace) view(onSend func()) {
 	ui.Column().Style(pageStyle).Children(func() {
 		ui.Row().Style(barStyle).Children(func() {
 			ui.Select(w.method, []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "CONNECT"}).
-				Label(message("method")).Style(methodStyle)
-			ui.TextInput(w.address).Placeholder(message("url")).OnPaste(w.paste).OnChange(func() {
+				Label(locales.RequestMethod()).Style(methodStyle)
+			ui.TextInput(w.address).Placeholder(locales.RequestUrl()).OnPaste(w.paste).OnChange(func() {
 				w.params.reset(parameters(w.address.Peek()))
-			}).OnSubmit(submit).Label(message("url")).Style(addressStyle).AutoFocus()
+			}).OnSubmit(submit).Label(locales.RequestUrl()).Style(addressStyle).AutoFocus()
 			ui.Button(func() string {
 				if w.busy.Get() {
-					return message("cancel")
+					return locales.RequestCancel()
 				}
-				return message("send")
+				return locales.RequestSend()
 			}).Style(sendStyle).OnClick(func() {
 				if w.busy.Peek() {
 					w.clearResponse()
@@ -127,12 +128,12 @@ func (w *workspace) view(onSend func()) {
 		})
 		ui.Row().Style(splitStyle).Children(func() {
 			ui.Column().Style(paneStyle).Children(func() {
-				tabs(w.left, message("parameters"), message("requestBody"), message("requestHeaders"))
+				tabs(w.left, locales.RequestParameters(), locales.RequestBody(), locales.RequestHeaders())
 				ui.TabPanels(w.left, w.params.view, w.requestBody, w.headers.view).Style(frameStyle)
 			})
 			ui.Column().Style(paneStyle).Children(func() {
 				ui.Row().Style(barStyle).Children(func() {
-					tabs(w.right, message("responseHeaders"), message("responseBody"))
+					tabs(w.right, locales.RequestResponseHeaders(), locales.RequestResponseBody())
 					ui.Spacer()
 					ui.Dynamic(func() {
 						if r := w.result.Get(); r != nil {
@@ -183,6 +184,17 @@ func (w *workspace) clearResponse() {
 	w.pretty.Set(false)
 }
 
+func requestProblemMessage(problem string) string {
+	switch problem {
+	case "invalidURL":
+		return locales.RequestInvalidURL()
+	case "invalidHeader":
+		return locales.RequestInvalidHeader()
+	default:
+		return problem
+	}
+}
+
 func (w *workspace) submit(onSend func()) {
 	if w.busy.Peek() {
 		return
@@ -196,7 +208,7 @@ func (w *workspace) submit(onSend func()) {
 	req, problem := d.build(ctx)
 	if problem != "" {
 		cancel()
-		w.failure.Set(message(problem))
+		w.failure.Set(requestProblemMessage(problem))
 		return
 	}
 	onSend()
@@ -224,18 +236,18 @@ func (w *workspace) submit(onSend func()) {
 
 func (w *workspace) requestBody() {
 	ui.Row().Style(toolbarStyle).Children(func() {
-		ui.Button(message("format")).Style(toolStyle).OnClick(func() { w.format(false) })
-		ui.Button(message("compact")).Style(toolStyle).OnClick(func() { w.format(true) })
+		ui.Button(locales.RequestFormat()).Style(toolStyle).OnClick(func() { w.format(false) })
+		ui.Button(locales.RequestCompact()).Style(toolStyle).OnClick(func() { w.format(true) })
 		ui.Spacer()
 		copyButton(w.body.Buffer)
 	})
-	editor.View(w.body).Style(editorStyle).Label(message("requestBody"))
+	editor.View(w.body).Style(editorStyle).Label(locales.RequestBody())
 }
 
 func (w *workspace) format(compact bool) {
 	text, err := util.FormatJSON(w.body.Buffer.String(), compact)
 	if err != nil {
-		ui.Current().Toast(message("invalidJSON"))
+		ui.Current().Toast(locales.RequestInvalidJSON())
 		return
 	}
 	w.originalBody = editor.Snapshot{}
@@ -251,12 +263,12 @@ func (w *workspace) responseView() {
 			ui.Column().Style(emptyStyle).Children(func() {
 				switch {
 				case err != "":
-					ui.Text(message("failed")).Style(errorStyle)
+					ui.Text(locales.RequestFailed()).Style(errorStyle)
 					ui.Text(err).Style(hintStyle)
 				case busy:
-					ui.Text(message("waiting")).Style(hintStyle)
+					ui.Text(locales.RequestWaiting()).Style(hintStyle)
 				default:
-					ui.Text(message("empty")).Style(hintStyle)
+					ui.Text(locales.RequestEmpty()).Style(hintStyle)
 				}
 			})
 			return
@@ -273,25 +285,25 @@ func (w *workspace) responseView() {
 				ui.Spacer()
 				copyButton(headers.Buffer)
 			})
-			editor.View(headers).Style(editorStyle).Label(message("responseHeaders"))
+			editor.View(headers).Style(editorStyle).Label(locales.RequestResponseHeaders())
 		}, func() { responseBody(r, state, w.pretty) })
 	})
 }
 
 func responseBody(r *response, state *editor.State, pretty *ui.Signal[bool]) {
 	if r.binary {
-		ui.Column().Style(emptyStyle).Children(func() { ui.Text(message("binary")).Style(hintStyle) })
+		ui.Column().Style(emptyStyle).Children(func() { ui.Text(locales.RequestBinary()).Style(hintStyle) })
 		return
 	}
 	ui.Row().Style(toolbarStyle).Children(func() {
 		if r.truncated {
-			ui.Text(message("truncated")).Style(hintStyle)
+			ui.Text(locales.RequestTruncated()).Style(hintStyle)
 		} else if r.formatted != "" {
 			ui.Button(func() string {
 				if pretty.Get() {
-					return message("raw")
+					return locales.RequestRaw()
 				}
-				return message("format")
+				return locales.RequestFormat()
 			}).Style(toolStyle).OnClick(func() {
 				if pretty.Peek() {
 					state.Buffer.Reset(r.body)
@@ -304,12 +316,12 @@ func responseBody(r *response, state *editor.State, pretty *ui.Signal[bool]) {
 		ui.Spacer()
 		copyButton(state.Buffer)
 	})
-	editor.View(state).Style(editorStyle).Label(message("responseBody"))
+	editor.View(state).Style(editorStyle).Label(locales.RequestResponseBody())
 }
 
 func copyButton(b *editor.Buffer) {
-	ui.Button(message("copy")).Style(toolStyle).OnClick(func() {
+	ui.Button(locales.RequestCopy()).Style(toolStyle).OnClick(func() {
 		ui.Current().Clipboard().SetText(b.String())
-		ui.Current().Toast(message("copied"))
+		ui.Current().Toast(locales.RequestCopied())
 	})
 }

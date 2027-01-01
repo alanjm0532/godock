@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	"github.com/alanjm0532/godock/internal/plugins/request/locales"
 	"github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -35,12 +35,10 @@ func New() *Request {
 	}
 }
 
-func message(key string) string { return locales.Catalog.Say(key, nil) }
-
 func (*Request) Manifest() plugin.Manifest {
 	return plugin.Manifest{
-		ID: constants.RequestPluginID, Name: message("name"),
-		Description: message("description"), Priority: constants.RequestPriority, SettingsPriority: constants.RequestSettingsPriority,
+		ID: constants.RequestPluginID, Name: locales.RequestName(),
+		Description: locales.RequestDescription(), Priority: constants.RequestPriority, SettingsPriority: constants.RequestSettingsPriority,
 		SearchPrefixes: []string{"curl"}, SearchByKeyword: true,
 	}
 }
@@ -55,7 +53,7 @@ func (*Request) Search(ctx context.Context, req plugin.SearchRequest) []plugin.R
 		PluginID: constants.RequestPluginID, Executable: true, Payload: query,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
-			Title: message("name"),
+			Title: locales.RequestName(),
 			Icon:  plugin.DataIcon(icon),
 		},
 	}}
@@ -91,7 +89,7 @@ func (p *Request) openWindow(d *draft, invalidCurl bool) {
 		}
 		if p.win == nil {
 			p.win = mygo.NewWindow(mygo.WindowOptions{
-				Title: message("name"), Width: windowWidth, Height: windowHeight,
+				Title: locales.RequestName(), Width: windowWidth, Height: windowHeight,
 				MinWidth: minWindowWidth, MinHeight: minWindowHeight,
 				BackgroundColor: style.WindowBackground,
 				Content:         style.View(p.view),
@@ -113,7 +111,7 @@ func (p *Request) openWindow(d *draft, invalidCurl bool) {
 				p.newTab()
 			}
 			if invalidCurl {
-				ui.Current().Toast(message("invalidCurl"))
+				ui.Current().Toast(locales.RequestInvalidCurl())
 			}
 		})
 		p.win.Show()

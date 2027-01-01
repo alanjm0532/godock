@@ -150,5 +150,395 @@
         "example": "1.0.0"
       }
     }
+  },
+  "bookmarks_name": "Bookmarks",
+  "bookmarks_description": "Search bookmarks from Chrome, Edge, Chromium and Safari",
+  "bookmarks_limit": "Maximum bookmarks",
+  "bookmarks_limitDescription": "Number of bookmarks loaded from browser files.",
+  "bookmarks_limitPlaceholder": "1000",
+  "browser_Name": "Browser",
+  "browser_Description": "Open URLs and search the web",
+  "browser_openURL": "Open URL",
+  "browser_searchWeb": "Search the web",
+  "browser_open": "Open",
+  "browser_search": " Search",
+  "browser_google": "Google",
+  "browser_bing": "Bing",
+  "browser_gpt": "GPT",
+  "browser_baidu": "Baidu",
+  "browser_SettingsDescription": "Enter a name and a search URL.",
+  "browser_defaultSearchEngine": "Default search engine",
+  "browser_defaultSearchEngineDescription": "Non-URL searches open with this engine.",
+  "browser_searchEngines": "Search engines",
+  "browser_addSearchEngine": "Add search engine",
+  "browser_remove": "Remove",
+  "browser_engineName": "Name",
+  "browser_engineTemplate": "Search URL template",
+  "browser_engineTemplatePlaceholder": "https://www.google.com/search?q=%s",
+  "browser_customSearchEngine": "Custom search engine",
+  "@browser_Name": {
+    "description": "Name of the web browser plugin."
+  },
+  "@browser_Description": {
+    "description": "Description of the web browser plugin."
+  },
+  "@browser_openURL": {
+    "description": "Title for a direct URL result."
+  },
+  "@browser_searchWeb": {
+    "description": "Title for a web search result."
+  },
+  "@browser_open": {
+    "description": "Primary action for a browser result."
+  },
+  "@browser_search": {
+    "description": "Suffix used in the one-line search result title."
+  },
+  "@browser_google": {
+    "description": "Built-in Google search engine name."
+  },
+  "@browser_bing": {
+    "description": "Built-in Bing search engine name."
+  },
+  "@browser_gpt": {
+    "description": "Built-in GPT search engine name."
+  },
+  "@browser_baidu": {
+    "description": "Built-in Baidu search engine name."
+  },
+  "@browser_SettingsDescription": {
+    "description": "Instructions for configuring a custom search engine."
+  },
+  "@browser_defaultSearchEngine": {
+    "description": "Label for the selected search engine."
+  },
+  "@browser_defaultSearchEngineDescription": {
+    "description": "Description for the default search engine setting."
+  },
+  "@browser_searchEngines": {
+    "description": "Heading above the engine list."
+  },
+  "@browser_addSearchEngine": {
+    "description": "Button that adds a custom search engine."
+  },
+  "@browser_remove": {
+    "description": "Button that removes a custom search engine."
+  },
+  "@browser_engineName": {
+    "description": "Label and placeholder for a search engine name."
+  },
+  "@browser_engineTemplate": {
+    "description": "Label for a search URL template."
+  },
+  "@browser_engineTemplatePlaceholder": {
+    "description": "Placeholder showing the search URL template format."
+  },
+  "@browser_customSearchEngine": {
+    "description": "Default name for a newly added custom engine."
+  },
+  "calculator_Name": "Calculator",
+  "calculator_Description": "Evaluate expressions and show numeric results",
+  "calculator_Formula": "Formula",
+  "calculator_clearHistory": "Clear history",
+  "calculator_clearButton": "Clear",
+  "calculator_calculationError": "Calculation error",
+  "@calculator_Name": {
+    "description": "Name of the arithmetic calculator plugin."
+  },
+  "@calculator_Description": {
+    "description": "Description of the built-in calculator plugin."
+  },
+  "diff_Name": "Diff",
+  "diff_Description": "Compare two texts side by side",
+  "diff_open": "Open",
+  "diff_original": "Original",
+  "diff_compare": "Compare",
+  "diff_initialOriginal": "This is the original text.",
+  "diff_initialCompare": "This is the original text.\nThis is the compared text.",
+  "diff_ViewerLabel": "Text differences",
+  "diff_ViewerTitle": "Diff Viewer",
+  "diff_editHint": "edit either side; change markers update as you type",
+  "@diff_Name": {
+    "description": "Name of the text comparison plugin."
+  },
+  "@diff_Description": {
+    "description": "Description of the built-in text comparison plugin."
+  },
+  "@diff_open": {
+    "description": "Primary action for a diff result."
+  },
+  "@diff_original": {
+    "description": "Label for the original side of the comparison."
+  },
+  "@diff_compare": {
+    "description": "Label for the comparison side."
+  },
+  "@diff_initialOriginal": {
+    "description": "Initial one-line content in the original editor."
+  },
+  "@diff_initialCompare": {
+    "description": "Initial two-line content in the comparison editor."
+  },
+  "@diff_ViewerLabel": {
+    "description": "Accessibility label for the diff viewer."
+  },
+  "@diff_ViewerTitle": {
+    "description": "Window title for the diff viewer."
+  },
+  "@diff_editHint": {
+    "description": "Hint shown below the diff viewer."
+  },
+  "filesearch_name": "File Search",
+  "filesearch_description": "Search files with fd",
+  "json_Name": "JSON Formatter",
+  "json_Description": "Format and compact JSON",
+  "json_formatJSON": "Format JSON",
+  "json_ViewerTitle": "JSON Formatter",
+  "json_EditorLabel": "JSON editor",
+  "json_reformat": "Reformat",
+  "json_escapeJSON": "Escape JSON",
+  "json_unescapeJSON": "Unescape JSON",
+  "json_collapseAll": "Collapse all",
+  "json_expandAll": "Expand all",
+  "json_copyCompact": "Copy compact JSON",
+  "json_copyEscaped": "Copy escaped JSON",
+  "json_copied": "Copied",
+  "json_copyFailed": "Could not copy JSON",
+  "json_invalidJSON": "Invalid JSON",
+  "@json_Name": {
+    "description": "Name of the JSON formatter plugin."
+  },
+  "@json_Description": {
+    "description": "Description of the JSON formatter plugin."
+  },
+  "@json_formatJSON": {
+    "description": "Search result title for the JSON formatter."
+  },
+  "@json_ViewerTitle": {
+    "description": "Window title for the JSON formatter."
+  },
+  "@json_EditorLabel": {
+    "description": "Accessibility label for the JSON editor."
+  },
+  "@json_reformat": {
+    "description": "Button to format the current JSON."
+  },
+  "@json_escapeJSON": {
+    "description": "Button to escape the current JSON."
+  },
+  "@json_unescapeJSON": {
+    "description": "Button to unescape the current JSON."
+  },
+  "@json_collapseAll": {
+    "description": "Button to collapse all JSON blocks."
+  },
+  "@json_expandAll": {
+    "description": "Button to expand all JSON blocks."
+  },
+  "@json_copyCompact": {
+    "description": "Button to copy compact JSON."
+  },
+  "@json_copyEscaped": {
+    "description": "Button to copy escaped JSON."
+  },
+  "@json_copied": {
+    "description": "Toast shown after copying JSON."
+  },
+  "@json_copyFailed": {
+    "description": "Toast shown when copying JSON fails."
+  },
+  "@json_invalidJSON": {
+    "description": "Toast shown when the editor does not contain valid JSON."
+  },
+  "launcher_Name": "Launcher",
+  "launcher_applicationOpen": "Open",
+  "launcher_applicationLauncherDescription": "Search and launch installed applications",
+  "launcher_systemLocation": "System",
+  "launcher_applicationLocation": "App",
+  "@launcher_Name": {
+    "description": "Name of the installed-application launcher plugin."
+  },
+  "@launcher_applicationOpen": {
+    "description": "Primary action for an installed application result."
+  },
+  "@launcher_applicationLauncherDescription": {
+    "description": "Description of the built-in application launcher plugin."
+  },
+  "@launcher_systemLocation": {
+    "description": "Prefix for an application located in a system directory."
+  },
+  "@launcher_applicationLocation": {
+    "description": "Fallback location label for a Windows application."
+  },
+  "request_name": "HTTP Request",
+  "request_description": "Import a cURL command, edit the request and inspect the response",
+  "request_newTab": "New request",
+  "request_method": "Method",
+  "request_url": "Enter a URL or paste a cURL command",
+  "request_send": "Send",
+  "request_cancel": "Cancel",
+  "request_parameters": "Params",
+  "request_Body": "Body",
+  "request_Headers": "Headers",
+  "request_responseHeaders": "Response headers",
+  "request_responseBody": "Response body",
+  "request_key": "Key",
+  "request_value": "Value",
+  "request_remove": "Remove row",
+  "request_format": "Format JSON",
+  "request_compact": "Compact",
+  "request_raw": "Raw",
+  "request_copy": "Copy",
+  "request_copied": "Copied",
+  "request_invalidJSON": "Enter valid JSON to format it",
+  "request_invalidURL": "Enter an HTTP or HTTPS URL",
+  "request_invalidHeader": "Check the header names and values",
+  "request_invalidCurl": "Invalid or unsupported cURL command",
+  "request_empty": "Send a request to see the response",
+  "request_waiting": "Waiting for a response…",
+  "request_failed": "Request failed",
+  "request_truncated": "Showing only the first 4 MiB",
+  "request_binary": "Binary response",
+  "terminal_name": "Terminal",
+  "terminal_description": "Open a terminal and run commands",
+  "text_Name": "Text editor",
+  "text_Description": "Open and edit plain text documents",
+  "todo_Name": "Todo",
+  "todo_Description": "Plan tasks with a calendar and daily lists",
+  "todo_today": "Today",
+  "todo_tomorrow": "Tomorrow",
+  "todo_yesterday": "Yesterday",
+  "todo_pending": "Pending",
+  "todo_completed": "Completed",
+  "todo_addPlaceholder": "Add a task and press Enter",
+  "todo_add": "Add",
+  "todo_allDay": "All day",
+  "todo_time": "Time",
+  "todo_chooseDateTime": "Choose date and time",
+  "todo_clearDateTime": "Clear date and time",
+  "todo_clear": "Clear",
+  "todo_cancel": "Cancel",
+  "todo_confirm": "Confirm",
+  "todo_previousMonth": "Previous month",
+  "todo_nextMonth": "Next month",
+  "todo_dayTasks": "Day schedule",
+  "todo_noDayTasks": "No tasks for this day",
+  "todo_noTasks": "No tasks",
+  "todo_scheduleTask": "Schedule task",
+  "todo_deleteTask": "Delete task",
+  "todo_emptyTaskTitle": "Enter a task title first",
+  "todo_removeSchedule": "Remove schedule",
+  "todo_taskName": "Task name",
+  "todo_searchTodos": "Search todos",
+  "todo_searchResults": "Search results",
+  "todo_searching": "Searching...",
+  "todo_noSearchResults": "No matching todos",
+  "todo_calendarAndLists": "Calendar and lists",
+  "todo_List": "Todo list",
+  "todo_monthLabel": "{month}/{year}",
+  "todo_dateLabel": "{month}/{day}",
+  "todo_dayDetail": "{month}/{day} · {weekday}",
+  "todo_weekdaySunday": "Sunday",
+  "todo_weekdayMonday": "Monday",
+  "todo_weekdayTuesday": "Tuesday",
+  "todo_weekdayWednesday": "Wednesday",
+  "todo_weekdayThursday": "Thursday",
+  "todo_weekdayFriday": "Friday",
+  "todo_weekdaySaturday": "Saturday",
+  "web_PluginsName": "Custom Plugins",
+  "web_PluginsDescription": "Open custom bundles and web links in tabs",
+  "web_PluginsSettingsDescription": "Upload a custom plugin archive or add one or more web links.",
+  "web_addWebPlugin": "Upload custom plugin",
+  "web_addWebLink": "Add web link",
+  "web_LinkURL": "Web link URLs",
+  "web_LinkURLPlaceholder": "https://example.com",
+  "web_addWebLinkURL": "Add",
+  "web_removeWebLinkURL": "Remove URL",
+  "web_saveWebLink": "Save",
+  "web_invalidWebLink": "Enter a valid http or https URL",
+  "web_chooseWebPlugin": "Choose a Web plugin archive",
+  "web_PluginArchive": "Web plugin archives",
+  "web_PluginDirectoryUnavailable": "Web plugin storage is unavailable",
+  "web_PluginImportFailed": "Unable to import the Web plugin",
+  "web_PluginMissingIndex": "The Web plugin must contain index.html",
+  "web_pluginName": "Plugin name",
+  "web_pluginKeywords": "Keywords",
+  "web_pluginKeywordsPlaceholder": "keyword1, keyword2",
+  "web_pluginEnabled": "Enabled",
+  "web_saveWebPlugin": "Save",
+  "web_openWebPlugin": "Open",
+  "web_editWebLink": "Edit",
+  "web_removeWebPlugin": "Remove",
+  "@web_PluginsName": {
+    "description": "Name of the uploaded Web plugins manager."
+  },
+  "@web_PluginsDescription": {
+    "description": "Description of the uploaded Web plugins manager."
+  },
+  "@web_PluginsSettingsDescription": {
+    "description": "Description shown in uploaded Web plugins settings."
+  },
+  "@web_addWebPlugin": {
+    "description": "Button that imports a Web plugin zip archive."
+  },
+  "@web_addWebLink": {
+    "description": "Button that adds a web link plugin."
+  },
+  "@web_LinkURL": {
+    "description": "Label for one or more web link URLs."
+  },
+  "@web_LinkURLPlaceholder": {
+    "description": "Placeholder for a web link URL input."
+  },
+  "@web_addWebLinkURL": {
+    "description": "Button that adds another web link URL input."
+  },
+  "@web_removeWebLinkURL": {
+    "description": "Button that removes a web link URL input."
+  },
+  "@web_saveWebLink": {
+    "description": "Button that saves a web link plugin."
+  },
+  "@web_invalidWebLink": {
+    "description": "Error shown for an invalid web link plugin URL."
+  },
+  "@web_chooseWebPlugin": {
+    "description": "Title of the Web plugin archive picker."
+  },
+  "@web_PluginArchive": {
+    "description": "File filter for Web plugin archives."
+  },
+  "@web_PluginDirectoryUnavailable": {
+    "description": "Error shown when Web plugin storage cannot be used."
+  },
+  "@web_PluginImportFailed": {
+    "description": "Prefix shown when importing a Web plugin fails."
+  },
+  "@web_PluginMissingIndex": {
+    "description": "Error shown when a Web plugin has no index.html."
+  },
+  "@web_pluginName": {
+    "description": "Label and placeholder for a Web plugin name."
+  },
+  "@web_pluginKeywords": {
+    "description": "Label for Web plugin exact-match keywords."
+  },
+  "@web_pluginKeywordsPlaceholder": {
+    "description": "Placeholder showing the Web plugin keyword format."
+  },
+  "@web_pluginEnabled": {
+    "description": "Switch that enables one custom plugin."
+  },
+  "@web_saveWebPlugin": {
+    "description": "Button that saves a Web plugin name and keyword changes."
+  },
+  "@web_openWebPlugin": {
+    "description": "Button that opens an uploaded Web plugin."
+  },
+  "@web_editWebLink": {
+    "description": "Button that edits a web link plugin's URLs."
+  },
+  "@web_removeWebPlugin": {
+    "description": "Button that removes an uploaded Web plugin."
   }
 }

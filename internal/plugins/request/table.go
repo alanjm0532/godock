@@ -3,6 +3,7 @@ package request
 import (
 	"slices"
 
+	"github.com/alanjm0532/godock/locales"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -57,10 +58,10 @@ func (t *table) view() {
 	ui.Column().Style(tableStyle).Children(func() {
 		ui.For(t.rows, func(row *field) *field { return row }, func(row *field) {
 			ui.Row().Style(rowStyle).Children(func() {
-				ui.TextInput(row.key).Placeholder(message("key")).Label(message("key")).OnChange(t.changed).Style(cellStyle)
+				ui.TextInput(row.key).Placeholder(locales.RequestKey()).Label(locales.RequestKey()).OnChange(t.changed).Style(cellStyle)
 				ui.Divider()
-				ui.TextInput(row.value).Placeholder(message("value")).Label(message("value")).OnChange(t.changed).Style(cellStyle)
-				ui.Button("×").Label(message("remove")).Style(removeStyle).Disabled(func() bool {
+				ui.TextInput(row.value).Placeholder(locales.RequestValue()).Label(locales.RequestValue()).OnChange(t.changed).Style(cellStyle)
+				ui.Button("×").Label(locales.RequestRemove()).Style(removeStyle).Disabled(func() bool {
 					rows := t.rows.Get()
 					return row == rows[len(rows)-1]
 				}).OnClick(func() {

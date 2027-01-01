@@ -14,9 +14,9 @@ import (
 
 	"github.com/alanjm0532/godock/internal/components/iconselect"
 	"github.com/alanjm0532/godock/internal/constants"
-	browserLocales "github.com/alanjm0532/godock/internal/plugins/browser/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
+	browserLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -113,10 +113,10 @@ func New() *Browser {
 
 func defaultEngines() []Engine {
 	return []Engine{
-		{ID: "google", Name: browserLocales.Google(), Template: "https://www.google.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(googleIcon)},
-		{ID: "bing", Name: browserLocales.Bing(), Template: "https://www.bing.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(bingIcon)},
-		{ID: "gpt", Name: browserLocales.GPT(), Template: "https://chatgpt.com/?q=%s", BuiltIn: true, Icon: plugin.DataIcon(gptIcon)},
-		{ID: "baidu", Name: browserLocales.Baidu(), Template: "https://www.baidu.com/s?wd=%s", BuiltIn: true, Icon: plugin.DataIcon(baiduIcon)},
+		{ID: "google", Name: browserLocales.BrowserGoogle(), Template: "https://www.google.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(googleIcon)},
+		{ID: "bing", Name: browserLocales.BrowserBing(), Template: "https://www.bing.com/search?q=%s", BuiltIn: true, Icon: plugin.DataIcon(bingIcon)},
+		{ID: "gpt", Name: browserLocales.BrowserGpt(), Template: "https://chatgpt.com/?q=%s", BuiltIn: true, Icon: plugin.DataIcon(gptIcon)},
+		{ID: "baidu", Name: browserLocales.BrowserBaidu(), Template: "https://www.baidu.com/s?wd=%s", BuiltIn: true, Icon: plugin.DataIcon(baiduIcon)},
 	}
 }
 
@@ -146,12 +146,12 @@ func (p *Browser) Search(ctx context.Context, request plugin.SearchRequest) []pl
 	if !direct {
 		destination = expandTemplate(engine.Template, query)
 	}
-	title := browserLocales.OpenURL() + " " + query
+	title := browserLocales.BrowserOpenURL() + " " + query
 	icon := plugin.DataIcon(browserIcon)
 	searchQuery := ""
 	results := make([]plugin.Result, 0, 1)
 	if !direct {
-		engineTitle := p.engineName(engine.ID) + browserLocales.Search()
+		engineTitle := p.engineName(engine.ID) + browserLocales.BrowserSearch()
 		searchQuery = query
 		icon = iconForEngine(engine)
 		// Prefix matches become reusable history results.
@@ -363,8 +363,8 @@ func normalizeSearches(searches []string) []string {
 func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-			ui.Text(browserLocales.DefaultSearchEngine()).Style(appstyle.SettingsLabel)
-			ui.Text(browserLocales.DefaultSearchEngineDescription()).Style(appstyle.SettingsDescription)
+			ui.Text(browserLocales.BrowserDefaultSearchEngine()).Style(appstyle.SettingsLabel)
+			ui.Text(browserLocales.BrowserDefaultSearchEngineDescription()).Style(appstyle.SettingsDescription)
 		})
 		p.engineSelector(ctx)
 	})
@@ -372,7 +372,7 @@ func (p *Browser) RenderSettings(ctx plugin.SettingsContext) {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 			ui.Text(browserLocales.BrowserSettingsDescription()).Style(appstyle.SettingsDescription)
 		})
-		ui.Button(browserLocales.AddSearchEngine()).Style(appstyle.SettingsActionButton).OnClick(func() {
+		ui.Button(browserLocales.BrowserAddSearchEngine()).Style(appstyle.SettingsActionButton).OnClick(func() {
 			p.addEngine()
 			if ctx.Save != nil {
 				ctx.Save()
@@ -406,7 +406,7 @@ func (p *Browser) engineSelector(ctx plugin.SettingsContext) {
 		return p.settingBitmap(p.engineByID(id))
 	}
 	trigger := iconselect.New(p.defaultSignal, options, p.engineName, selectedIcon)
-	trigger.Label(browserLocales.DefaultSearchEngine()).OnChange(func() {
+	trigger.Label(browserLocales.BrowserDefaultSearchEngine()).OnChange(func() {
 		p.setDefault(p.defaultSignal.Peek())
 		if ctx.Save != nil {
 			ctx.Save()
@@ -446,13 +446,13 @@ func (p *Browser) engineName(id string) string {
 			if engine.BuiltIn {
 				switch engine.ID {
 				case "google":
-					return browserLocales.Google()
+					return browserLocales.BrowserGoogle()
 				case "bing":
-					return browserLocales.Bing()
+					return browserLocales.BrowserBing()
 				case "gpt":
-					return browserLocales.GPT()
+					return browserLocales.BrowserGpt()
 				case "baidu":
-					return browserLocales.Baidu()
+					return browserLocales.BrowserBaidu()
 				}
 			}
 			return engine.Name
@@ -474,14 +474,14 @@ func (p *Browser) engineRow(engine Engine, ctx plugin.SettingsContext) {
 	draft := p.draft(engine)
 	ui.Column().Style(appstyle.SettingsEngineRow).Children(func() {
 		ui.Row().Style(appstyle.SettingsRow).Children(func() {
-			ui.TextInput(draft.name).Placeholder(browserLocales.EngineName()).Label(browserLocales.EngineName()).OnChange(func() {
+			ui.TextInput(draft.name).Placeholder(browserLocales.BrowserEngineName()).Label(browserLocales.BrowserEngineName()).OnChange(func() {
 				p.updateEngine(engine.ID, draft.name.Peek(), draft.template.Peek())
 				if ctx.Save != nil {
 					ctx.Save()
 				}
 			}).Style(appstyle.SettingsEngineName)
 			ui.Show(func() bool { return !engine.BuiltIn }, func() {
-				ui.Button(browserLocales.Remove()).Style(appstyle.SettingsButton).OnClick(func() {
+				ui.Button(browserLocales.BrowserRemove()).Style(appstyle.SettingsButton).OnClick(func() {
 					p.removeEngine(engine.ID)
 					if ctx.Save != nil {
 						ctx.Save()
@@ -489,7 +489,7 @@ func (p *Browser) engineRow(engine Engine, ctx plugin.SettingsContext) {
 				})
 			})
 		})
-		ui.TextInput(draft.template).Placeholder(browserLocales.EngineTemplatePlaceholder()).Label(browserLocales.EngineTemplate()).OnChange(func() {
+		ui.TextInput(draft.template).Placeholder(browserLocales.BrowserEngineTemplatePlaceholder()).Label(browserLocales.BrowserEngineTemplate()).OnChange(func() {
 			p.updateEngine(engine.ID, draft.name.Peek(), draft.template.Peek())
 			if ctx.Save != nil {
 				ctx.Save()
@@ -533,7 +533,7 @@ func (p *Browser) updateEngine(id, name, template string) {
 func (p *Browser) addEngine() {
 	p.mu.Lock()
 	id := "custom-" + uuid.NewString()
-	engine := Engine{ID: id, Name: browserLocales.CustomSearchEngine(), Template: "https://www.google.com/search?q=%s"}
+	engine := Engine{ID: id, Name: browserLocales.BrowserCustomSearchEngine(), Template: "https://www.google.com/search?q=%s"}
 	p.engines = append(p.engines, engine)
 	engines := append([]Engine(nil), p.engines...)
 	p.mu.Unlock()

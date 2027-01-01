@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/alanjm0532/godock/internal/style"
+	"github.com/alanjm0532/godock/locales"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,7 @@ func (p *Request) tabBar() {
 		})
 		bar.OnClose(p.closeTab)
 		bar.Reorder(func(from, to int) { p.tabs.Set(ui.MoveItems(p.tabs.Peek(), []int{from}, to)) })
-		ui.Button("").Style(style.DocumentNewTabButton).Label(message("newTab")).Tooltip(message("newTab")).Children(func() {
+		ui.Button("").Style(style.DocumentNewTabButton).Label(locales.RequestNewTab()).Tooltip(locales.RequestNewTab()).Children(func() {
 			ui.Text("+").Style(style.DocumentNewTabText)
 		}).OnClick(p.newTab)
 	})
@@ -57,7 +58,7 @@ func tabName(address string) string {
 	if u, err := url.Parse(address); err == nil && u.Hostname() != "" {
 		return u.Hostname()
 	}
-	return message("newTab")
+	return locales.RequestNewTab()
 }
 
 func (p *Request) newTab() { p.addTab(draft{method: "GET"}) }

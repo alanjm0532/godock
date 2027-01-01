@@ -242,7 +242,7 @@ func (l *App) settingsView() {
 			ui.Sidebar(l.settings.selected, func() {
 				ui.SidebarItem("general", appstyle.GeneralIcon, locales.GeneralSettings())
 				ui.SidebarItem("plugins", appstyle.PluginsIcon, locales.Plugins())
-				ui.SidebarItem("keywords", appstyle.SearchIcon, locales.Catalog.Say("searchKeywords", nil))
+				ui.SidebarItem("keywords", appstyle.SearchIcon, locales.SearchKeywords())
 			}).Label(locales.Settings()).Style(appstyle.SettingsSidebarList)
 		})
 		ui.Divider()
@@ -268,7 +268,7 @@ func (l *App) generalSettings() {
 		ui.Text(locales.GeneralSettings()).Style(appstyle.SettingsTitle)
 		ui.Button("").Children(func() {
 			ui.Icon(appstyle.GitHubIcon).Style(appstyle.SettingsGitHubIcon)
-		}).Style(appstyle.SettingsGitHubButton).Label(locales.Catalog.Say("github", nil)).Tooltip(locales.Catalog.Say("github", nil)).OnClick(func() {
+		}).Style(appstyle.SettingsGitHubButton).Label(locales.Github()).Tooltip(locales.Github()).OnClick(func() {
 			c.OpenURL(constants.GitHubURL)
 		})
 	})
@@ -290,7 +290,7 @@ func (l *App) generalSettings() {
 			}).Label(locales.Language()).Style(appstyle.SettingsSelect)
 		})
 		ui.Row().Style(appstyle.SettingsItemRow).Children(func() {
-			label := locales.Catalog.Say("appearance", nil)
+			label := locales.Appearance()
 			ui.Column().Style(appstyle.SettingsRowText).Children(func() {
 				ui.Text(label).Style(appstyle.SettingsLabel)
 			})
@@ -298,11 +298,11 @@ func (l *App) generalSettings() {
 			ui.SelectNamed(l.settings.theme, themes, func(value string) string {
 				switch mygo.ThemeSource(value) {
 				case mygo.ThemeLight:
-					return locales.Catalog.Say("appearanceLight", nil)
+					return locales.AppearanceLight()
 				case mygo.ThemeDark:
-					return locales.Catalog.Say("appearanceDark", nil)
+					return locales.AppearanceDark()
 				default:
-					return locales.Catalog.Say("appearanceSystem", nil)
+					return locales.AppearanceSystem()
 				}
 			}).Label(label).Style(appstyle.SettingsSelect)
 		})

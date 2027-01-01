@@ -11,9 +11,9 @@ import (
 	"sync"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	textLocales "github.com/alanjm0532/godock/internal/plugins/text/locales"
 	"github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
+	textLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -80,8 +80,8 @@ func (p *Text) loadDocuments(openWindow bool) {
 func (p *Text) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               constants.TextPluginID,
-		Name:             textLocales.Catalog.Say("textName", nil),
-		Description:      textLocales.Catalog.Say("textDescription", nil),
+		Name:             textLocales.TextName(),
+		Description:      textLocales.TextDescription(),
 		Priority:         constants.TextPriority,
 		SettingsPriority: constants.TextSettingsPriority,
 		SearchKeywords:   []string{"text", "txt", "note"},
@@ -96,7 +96,7 @@ func (p *Text) Search(context.Context, plugin.SearchRequest) []plugin.Result {
 		PluginID:  constants.TextPluginID,
 		Display: plugin.Display{
 			Mode:  plugin.DisplayModeSingleLine,
-			Title: textLocales.Catalog.Say("textName", nil),
+			Title: textLocales.TextName(),
 			Icon:  plugin.DataIcon(textIcon),
 		},
 		Executable: true,
@@ -141,7 +141,7 @@ func (p *Text) documentWindow(doc *mygo.Document[string]) *mygo.Window {
 		BackgroundColor: style.WindowBackground,
 		Content: style.View(func() {
 			ui.TextArea(text).OnChange(func() { doc.Set(text.Peek()) }).
-				Style(editorStyle).Label(textLocales.Catalog.Say("textName", nil)).AutoFocus()
+				Style(editorStyle).Label(textLocales.TextName()).AutoFocus()
 		}),
 	})
 	if util.IsWindows() || util.IsLinux() {

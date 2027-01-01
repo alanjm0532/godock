@@ -10,8 +10,8 @@ import (
 	"sync"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	jsonLocales "github.com/alanjm0532/godock/internal/plugins/jsonformatter/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	jsonLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -42,8 +42,8 @@ func New() *JSONFormatter {
 func (p *JSONFormatter) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:               constants.JSONFormatterPluginID,
-		Name:             jsonLocales.JSONName(),
-		Description:      jsonLocales.JSONDescription(),
+		Name:             jsonLocales.JsonName(),
+		Description:      jsonLocales.JsonDescription(),
 		Priority:         constants.JSONFormatterPriority,
 		SettingsPriority: constants.JSONFormatterSettingsPriority,
 		SearchKeywords:   []string{"json"},
@@ -68,7 +68,7 @@ func (p *JSONFormatter) result(query, text string) []plugin.Result {
 		PluginID:  constants.JSONFormatterPluginID,
 		Display: plugin.Display{
 			Mode:     plugin.DisplayModeSingleLine,
-			Title:    jsonLocales.FormatJSON(),
+			Title:    jsonLocales.JsonFormatJSON(),
 			Subtitle: query,
 			Icon:     icon(),
 		},
@@ -120,7 +120,7 @@ func (p *JSONFormatter) open(text string) {
 func (p *JSONFormatter) showWindow() {
 	if p.win == nil {
 		p.win = mygo.NewWindow(mygo.WindowOptions{
-			Title:           jsonLocales.JSONViewerTitle(),
+			Title:           jsonLocales.JsonViewerTitle(),
 			Width:           windowWidth,
 			Height:          windowHeight,
 			BackgroundColor: appstyle.WindowBackground,
@@ -140,17 +140,17 @@ func (p *JSONFormatter) showWindow() {
 func (p *JSONFormatter) view() {
 	ui.Column().Style(jsonPageStyle).Children(func() {
 		ui.Box().Style(jsonEditorBoxStyle).Children(func() {
-			editor.View(p.state).Style(jsonEditorStyle).Label(jsonLocales.JSONEditorLabel()).Focus()
+			editor.View(p.state).Style(jsonEditorStyle).Label(jsonLocales.JsonEditorLabel()).Focus()
 		})
 		ui.Row().Style(jsonToolbarStyle).Children(func() {
-			ui.Button(jsonLocales.Reformat()).Style(jsonButtonStyle).OnClick(p.reformat)
-			ui.Button(jsonLocales.Catalog.Say("escapeJSON", nil)).Style(jsonButtonStyle).OnClick(p.escape)
-			ui.Button(jsonLocales.Catalog.Say("unescapeJSON", nil)).Style(jsonButtonStyle).OnClick(p.unescape)
-			ui.Button(jsonLocales.CollapseAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.FoldAll) })
-			ui.Button(jsonLocales.ExpandAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.UnfoldAll) })
+			ui.Button(jsonLocales.JsonReformat()).Style(jsonButtonStyle).OnClick(p.reformat)
+			ui.Button(jsonLocales.JsonEscapeJSON()).Style(jsonButtonStyle).OnClick(p.escape)
+			ui.Button(jsonLocales.JsonUnescapeJSON()).Style(jsonButtonStyle).OnClick(p.unescape)
+			ui.Button(jsonLocales.JsonCollapseAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.FoldAll) })
+			ui.Button(jsonLocales.JsonExpandAll()).Style(jsonButtonStyle).OnClick(func() { p.state.Run(editor.UnfoldAll) })
 			ui.Box().Style(jsonToolbarSpacerStyle)
-			ui.Button(jsonLocales.CopyCompact()).Style(jsonButtonStyle).OnClick(func() { p.copy(false) })
-			ui.Button(jsonLocales.CopyEscaped()).Style(jsonButtonStyle).OnClick(func() { p.copy(true) })
+			ui.Button(jsonLocales.JsonCopyCompact()).Style(jsonButtonStyle).OnClick(func() { p.copy(false) })
+			ui.Button(jsonLocales.JsonCopyEscaped()).Style(jsonButtonStyle).OnClick(func() { p.copy(true) })
 		})
 	})
 }
@@ -158,7 +158,7 @@ func (p *JSONFormatter) view() {
 func (p *JSONFormatter) reformat() {
 	formatted, err := formatJSON(unescapeJSON(p.buffer.String()))
 	if err != nil {
-		ui.Current().Toast(jsonLocales.InvalidJSON())
+		ui.Current().Toast(jsonLocales.JsonInvalidJSON())
 		return
 	}
 	p.buffer.Set(formatted)
@@ -167,7 +167,7 @@ func (p *JSONFormatter) reformat() {
 func (p *JSONFormatter) escape() {
 	escaped, err := escapeJSON(p.buffer.String())
 	if err != nil {
-		ui.Current().Toast(jsonLocales.InvalidJSON())
+		ui.Current().Toast(jsonLocales.JsonInvalidJSON())
 		return
 	}
 	p.buffer.Set(escaped)
@@ -180,14 +180,14 @@ func (p *JSONFormatter) unescape() {
 func (p *JSONFormatter) copy(escaped bool) {
 	compact, err := compactJSON(p.buffer.String())
 	if err != nil {
-		ui.Current().Toast(jsonLocales.InvalidJSON())
+		ui.Current().Toast(jsonLocales.JsonInvalidJSON())
 		return
 	}
 	if escaped {
 		compact = escapeJSONText(compact)
 	}
 	mygo.Clipboard.WriteText(compact)
-	ui.Current().Toast(jsonLocales.Copied())
+	ui.Current().Toast(jsonLocales.JsonCopied())
 }
 
 func escapeJSON(input string) (string, error) {

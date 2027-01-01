@@ -17,11 +17,11 @@ import (
 
 	"github.com/alanjm0532/godock/internal/constants"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/chromium"
-	bookmarksLocales "github.com/alanjm0532/godock/internal/plugins/bookmarks/locales"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/model"
 	"github.com/alanjm0532/godock/internal/plugins/bookmarks/safari"
 	appstyle "github.com/alanjm0532/godock/internal/style"
 	"github.com/alanjm0532/godock/internal/util"
+	bookmarksLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -86,8 +86,8 @@ func New() *Bookmarks {
 func (p *Bookmarks) Manifest() plugin.Manifest {
 	return plugin.Manifest{
 		ID:                 constants.BookmarksPluginID,
-		Name:               bookmarksLocales.Message("name"),
-		Description:        bookmarksLocales.Message("description"),
+		Name:               bookmarksLocales.BookmarksName(),
+		Description:        bookmarksLocales.BookmarksDescription(),
 		Priority:           constants.BookmarksPriority,
 		SettingsPriority:   constants.BookmarksSettingsPriority,
 		SearchEmptyQuery:   false,
@@ -229,12 +229,12 @@ func (p *Bookmarks) SettingsData() (any, error) {
 func (p *Bookmarks) RenderSettings(ctx plugin.SettingsContext) {
 	ui.Row().Style(appstyle.SettingsRow).Children(func() {
 		ui.Column().Style(appstyle.SettingsRowText).Children(func() {
-			ui.Text(bookmarksLocales.Message("limit")).Style(appstyle.SettingsLabel)
-			ui.Text(bookmarksLocales.Message("limitDescription")).Style(appstyle.SettingsDescription)
+			ui.Text(bookmarksLocales.BookmarksLimit()).Style(appstyle.SettingsLabel)
+			ui.Text(bookmarksLocales.BookmarksLimitDescription()).Style(appstyle.SettingsDescription)
 		})
 		ui.TextInput(p.limitSignal).
-			Placeholder(bookmarksLocales.Message("limitPlaceholder")).
-			Label(bookmarksLocales.Message("limit")).
+			Placeholder(bookmarksLocales.BookmarksLimitPlaceholder()).
+			Label(bookmarksLocales.BookmarksLimit()).
 			OnChange(func() {
 				value, err := strconv.Atoi(strings.TrimSpace(p.limitSignal.Peek()))
 				if err != nil {

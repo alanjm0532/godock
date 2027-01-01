@@ -7,8 +7,8 @@ import (
 	"sync"
 
 	"github.com/alanjm0532/godock/internal/constants"
-	diffLocales "github.com/alanjm0532/godock/internal/plugins/diff/locales"
 	appstyle "github.com/alanjm0532/godock/internal/style"
+	diffLocales "github.com/alanjm0532/godock/locales"
 	"github.com/alanjm0532/godock/pkg/plugin"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -22,8 +22,8 @@ type Diff struct {
 }
 
 func New() *Diff {
-	oldBuffer := editor.NewBuffer(diffLocales.InitialOriginal())
-	newBuffer := editor.NewBuffer(diffLocales.InitialCompare())
+	oldBuffer := editor.NewBuffer(diffLocales.DiffInitialOriginal())
+	newBuffer := editor.NewBuffer(diffLocales.DiffInitialCompare())
 	return &Diff{
 		state: &editor.DiffState{
 			Old:              oldBuffer,
@@ -104,13 +104,13 @@ func (p *Diff) openWindow() {
 func (p *Diff) view() {
 	ui.Column().Style(diffPageStyle).Children(func() {
 		ui.Row().Style(diffLabelsStyle).Children(func() {
-			ui.Text(diffLocales.Original()).Style(diffLabelStyle)
-			ui.Text(diffLocales.Compare()).Style(diffLabelStyle)
+			ui.Text(diffLocales.DiffOriginal()).Style(diffLabelStyle)
+			ui.Text(diffLocales.DiffCompare()).Style(diffLabelStyle)
 		})
 		editor.DiffView(p.state).Style(diffViewerStyle).Label(diffLocales.DiffViewerLabel())
 		ui.Text(func() string {
 			added, deleted := p.state.Stats()
-			return fmt.Sprintf("+%d −%d · %s", added, deleted, diffLocales.EditHint())
+			return fmt.Sprintf("+%d −%d · %s", added, deleted, diffLocales.DiffEditHint())
 		}).Style(diffStatusStyle)
 	})
 }

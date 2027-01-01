@@ -1,5 +1,9 @@
 # Agent instructions
 
+## Go constants
+
+- Assign explicit values to constants instead of using `iota`.
+
 ## MyGo UI styles
 
 - Keep shared MyGo UI styles, compositions, and dimensions in `internal/style`.

@@ -42,6 +42,7 @@ func (p *FileSearch) Manifest() entity.Manifest {
 		Description:        filesearchLocales.FilesearchDescription(),
 		Priority:           constants.FileSearchPriority,
 		SearchByKeyword:    false,
+		SupportsTabPress:   true,
 		RequiresFileAccess: true,
 	}
 }
@@ -71,6 +72,24 @@ func (p *FileSearch) Search(ctx context.Context, request entity.SearchRequest) [
 		})
 	}
 	return results
+}
+
+func (p *FileSearch) OnTabPress(request entity.TabPressRequest) entity.TabPressResponse {
+	payload, ok := entity.PayloadAs[filePayload](request.Result)
+	if !ok {
+		return entity.TabPressResponse{}
+	}
+	path := filepath.Clean(payload.Path)
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return entity.TabPressResponse{}
+	}
+	directory := filepath.Dir(path)
+	return entity.TabPressResponse{
+		Action:     entity.TabPressCustomAction,
+		HideWindow: true,
+		Run:        func() error { return mygo.Shell.OpenPath(directory) },
+	}
 }
 
 func (p *FileSearch) Execute(ctx context.Context, request entity.ExecuteRequest) error {

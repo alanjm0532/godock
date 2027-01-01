@@ -29,10 +29,13 @@ const (
 // TabPressResponse tells the launcher how to handle the key.
 type TabPressResponse struct {
 	// Action defaults to TabPressIgnored, which lets Tab move focus.
-	// Use TabPressCustomAction when OnTabPress handles the behavior itself.
 	Action TabPressAction
 	// Result replaces the selected row on TabPressRefreshResult.
 	Result *Result
+	// HideWindow hides the launcher before running a TabPressCustomAction.
+	HideWindow bool
+	// Run performs a TabPressCustomAction.
+	Run func() error
 	// Render builds MyGo UI below the selected row on TabPressShowInline.
 	// A nil Render closes the inline view.
 	Render func()

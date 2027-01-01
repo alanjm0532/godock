@@ -1,6 +1,7 @@
 package app
 
 import (
+	"log"
 	"slices"
 
 	pluginapi "github.com/alanjm0532/godock/internal/app/entity"
@@ -111,6 +112,14 @@ func (l *App) onResultKey(key ui.KeyEvent) bool {
 		l.inlineView.Set(nil)
 		l.results.Set(updated)
 	case pluginapi.TabPressCustomAction:
+		if response.HideWindow {
+			l.hide()
+		}
+		if response.Run != nil {
+			if err := response.Run(); err != nil {
+				log.Printf("execute %s Tab action for %s: %v", result.PluginID, result.Display.Title, err)
+			}
+		}
 		return true
 	case pluginapi.TabPressShowInline:
 		if response.Render == nil {

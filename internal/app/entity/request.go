@@ -16,3 +16,9 @@ type SearchRequest struct {
 type ExecuteRequest struct {
 	Result Result
 }
+
+// TabPressRequest contains the search field's text and the selected result.
+type TabPressRequest struct {
+	Query  string
+	Result Result
+}

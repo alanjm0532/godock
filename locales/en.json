@@ -4,10 +4,6 @@
   "@searchPlaceholder": {
     "description": "Placeholder and accessibility label for the main search field."
   },
-  "searching": "Searching…",
-  "@searching": {
-    "description": "Shown while one or more plugins are still searching."
-  },
   "noResults": "No results found",
   "@noResults": {
     "description": "Shown when the search has no matching results."
@@ -57,10 +53,6 @@
   "plugins": "Plugins",
   "@plugins": {
     "description": "Sidebar item for plugin settings."
-  },
-  "generalSettingsDescription": "Configure how GoDock starts and how you open the launcher.",
-  "@generalSettingsDescription": {
-    "description": "Description shown on the general settings page."
   },
   "language": "Language",
   "@language": {
@@ -122,10 +114,6 @@
   "@checkForUpdatesDescription": {
     "description": "Description for the check for updates setting."
   },
-  "pluginsDescription": "Choose which plugins participate in search results.",
-  "@pluginsDescription": {
-    "description": "Description shown on the plugin settings page."
-  },
   "searchKeywords": "Search Keywords",
   "defaultSearchKeywords": "Default keywords",
   "pluginSearchKeywords": "Custom keywords",
@@ -141,16 +129,6 @@
   "fileAccessInstructions": "In Full Disk Access, turn on GoDock. If it’s missing, click + to add it.",
   "fileAccessLater": "Later",
   "openFullDiskAccess": "Open Full Disk Access",
-  "pluginVersion": "Version {version}",
-  "@pluginVersion": {
-    "description": "Plugin version shown in the plugin list.",
-    "placeholders": {
-      "version": {
-        "type": "String",
-        "example": "1.0.0"
-      }
-    }
-  },
   "bookmarks_name": "Bookmarks",
   "bookmarks_description": "Search bookmarks from Chrome, Edge, Chromium and Safari",
   "bookmarks_limit": "Maximum bookmarks",
@@ -159,8 +137,6 @@
   "browser_Name": "Browser",
   "browser_Description": "Open URLs and search the web",
   "browser_openURL": "Open URL",
-  "browser_searchWeb": "Search the web",
-  "browser_open": "Open",
   "browser_search": " Search",
   "browser_google": "Google",
   "browser_bing": "Bing",
@@ -169,7 +145,6 @@
   "browser_SettingsDescription": "Enter a name and a search URL.",
   "browser_defaultSearchEngine": "Default search engine",
   "browser_defaultSearchEngineDescription": "Non-URL searches open with this engine.",
-  "browser_searchEngines": "Search engines",
   "browser_addSearchEngine": "Add search engine",
   "browser_remove": "Remove",
   "browser_engineName": "Name",
@@ -184,12 +159,6 @@
   },
   "@browser_openURL": {
     "description": "Title for a direct URL result."
-  },
-  "@browser_searchWeb": {
-    "description": "Title for a web search result."
-  },
-  "@browser_open": {
-    "description": "Primary action for a browser result."
   },
   "@browser_search": {
     "description": "Suffix used in the one-line search result title."
@@ -214,9 +183,6 @@
   },
   "@browser_defaultSearchEngineDescription": {
     "description": "Description for the default search engine setting."
-  },
-  "@browser_searchEngines": {
-    "description": "Heading above the engine list."
   },
   "@browser_addSearchEngine": {
     "description": "Button that adds a custom search engine."
@@ -250,7 +216,6 @@
   },
   "diff_Name": "Diff",
   "diff_Description": "Compare two texts side by side",
-  "diff_open": "Open",
   "diff_original": "Original",
   "diff_compare": "Compare",
   "diff_initialOriginal": "This is the original text.",
@@ -263,9 +228,6 @@
   },
   "@diff_Description": {
     "description": "Description of the built-in text comparison plugin."
-  },
-  "@diff_open": {
-    "description": "Primary action for a diff result."
   },
   "@diff_original": {
     "description": "Label for the original side of the comparison."
@@ -303,7 +265,6 @@
   "json_copyCompact": "Copy compact JSON",
   "json_copyEscaped": "Copy escaped JSON",
   "json_copied": "Copied",
-  "json_copyFailed": "Could not copy JSON",
   "json_invalidJSON": "Invalid JSON",
   "@json_Name": {
     "description": "Name of the JSON formatter plugin."
@@ -344,22 +305,15 @@
   "@json_copied": {
     "description": "Toast shown after copying JSON."
   },
-  "@json_copyFailed": {
-    "description": "Toast shown when copying JSON fails."
-  },
   "@json_invalidJSON": {
     "description": "Toast shown when the editor does not contain valid JSON."
   },
   "launcher_Name": "Launcher",
-  "launcher_applicationOpen": "Open",
   "launcher_applicationLauncherDescription": "Search and launch installed applications",
   "launcher_systemLocation": "System",
   "launcher_applicationLocation": "App",
   "@launcher_Name": {
     "description": "Name of the installed-application launcher plugin."
-  },
-  "@launcher_applicationOpen": {
-    "description": "Primary action for an installed application result."
   },
   "@launcher_applicationLauncherDescription": {
     "description": "Description of the built-in application launcher plugin."
@@ -419,23 +373,18 @@
   "todo_clear": "Clear",
   "todo_cancel": "Cancel",
   "todo_confirm": "Confirm",
-  "todo_previousMonth": "Previous month",
-  "todo_nextMonth": "Next month",
   "todo_dayTasks": "Day schedule",
   "todo_noDayTasks": "No tasks for this day",
   "todo_noTasks": "No tasks",
   "todo_scheduleTask": "Schedule task",
   "todo_deleteTask": "Delete task",
   "todo_emptyTaskTitle": "Enter a task title first",
-  "todo_removeSchedule": "Remove schedule",
   "todo_taskName": "Task name",
   "todo_searchTodos": "Search todos",
   "todo_searchResults": "Search results",
   "todo_searching": "Searching...",
   "todo_noSearchResults": "No matching todos",
   "todo_calendarAndLists": "Calendar and lists",
-  "todo_List": "Todo list",
-  "todo_monthLabel": "{month}/{year}",
   "todo_dateLabel": "{month}/{day}",
   "todo_dayDetail": "{month}/{day} · {weekday}",
   "todo_weekdaySunday": "Sunday",
@@ -461,11 +410,7 @@
   "web_PluginDirectoryUnavailable": "Web plugin storage is unavailable",
   "web_PluginImportFailed": "Unable to import the Web plugin",
   "web_PluginMissingIndex": "The Web plugin must contain index.html",
-  "web_pluginName": "Plugin name",
-  "web_pluginKeywords": "Keywords",
-  "web_pluginKeywordsPlaceholder": "keyword1, keyword2",
   "web_pluginEnabled": "Enabled",
-  "web_saveWebPlugin": "Save",
   "web_openWebPlugin": "Open",
   "web_editWebLink": "Edit",
   "web_removeWebPlugin": "Remove",
@@ -517,20 +462,8 @@
   "@web_PluginMissingIndex": {
     "description": "Error shown when a Web plugin has no index.html."
   },
-  "@web_pluginName": {
-    "description": "Label and placeholder for a Web plugin name."
-  },
-  "@web_pluginKeywords": {
-    "description": "Label for Web plugin exact-match keywords."
-  },
-  "@web_pluginKeywordsPlaceholder": {
-    "description": "Placeholder showing the Web plugin keyword format."
-  },
   "@web_pluginEnabled": {
     "description": "Switch that enables one custom plugin."
-  },
-  "@web_saveWebPlugin": {
-    "description": "Button that saves a Web plugin name and keyword changes."
   },
   "@web_openWebPlugin": {
     "description": "Button that opens an uploaded Web plugin."

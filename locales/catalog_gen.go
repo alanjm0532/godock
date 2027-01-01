@@ -50,22 +50,6 @@ func (msgs Messages) SearchPlaceholder() string {
 	return Catalog.Format(msgs.locale, "searchPlaceholder", nil)
 }
 
-// Searching says "Searching…"
-// in the language the app shows.
-//
-// Shown while one or more plugins are still searching.
-func Searching() string {
-	return Catalog.Say("searching", nil)
-}
-
-// Searching says "Searching…"
-// in the language of msgs.
-//
-// Shown while one or more plugins are still searching.
-func (msgs Messages) Searching() string {
-	return Catalog.Format(msgs.locale, "searching", nil)
-}
-
 // NoResults says "No results found"
 // in the language the app shows.
 //
@@ -240,22 +224,6 @@ func Plugins() string {
 // Sidebar item for plugin settings.
 func (msgs Messages) Plugins() string {
 	return Catalog.Format(msgs.locale, "plugins", nil)
-}
-
-// GeneralSettingsDescription says "Configure how GoDock starts and how you open the launcher."
-// in the language the app shows.
-//
-// Description shown on the general settings page.
-func GeneralSettingsDescription() string {
-	return Catalog.Say("generalSettingsDescription", nil)
-}
-
-// GeneralSettingsDescription says "Configure how GoDock starts and how you open the launcher."
-// in the language of msgs.
-//
-// Description shown on the general settings page.
-func (msgs Messages) GeneralSettingsDescription() string {
-	return Catalog.Format(msgs.locale, "generalSettingsDescription", nil)
 }
 
 // Language says "Language"
@@ -498,22 +466,6 @@ func (msgs Messages) CheckForUpdatesDescription() string {
 	return Catalog.Format(msgs.locale, "checkForUpdatesDescription", nil)
 }
 
-// PluginsDescription says "Choose which plugins participate in search results."
-// in the language the app shows.
-//
-// Description shown on the plugin settings page.
-func PluginsDescription() string {
-	return Catalog.Say("pluginsDescription", nil)
-}
-
-// PluginsDescription says "Choose which plugins participate in search results."
-// in the language of msgs.
-//
-// Description shown on the plugin settings page.
-func (msgs Messages) PluginsDescription() string {
-	return Catalog.Format(msgs.locale, "pluginsDescription", nil)
-}
-
 // SearchKeywords says "Search Keywords"
 // in the language the app shows.
 func SearchKeywords() string {
@@ -694,22 +646,6 @@ func (msgs Messages) OpenFullDiskAccess() string {
 	return Catalog.Format(msgs.locale, "openFullDiskAccess", nil)
 }
 
-// PluginVersion says "Version {version}"
-// in the language the app shows.
-//
-// Plugin version shown in the plugin list.
-func PluginVersion(version string) string {
-	return Catalog.Say("pluginVersion", map[string]any{"version": version})
-}
-
-// PluginVersion says "Version {version}"
-// in the language of msgs.
-//
-// Plugin version shown in the plugin list.
-func (msgs Messages) PluginVersion(version string) string {
-	return Catalog.Format(msgs.locale, "pluginVersion", map[string]any{"version": version})
-}
-
 // BookmarksName says "Bookmarks"
 // in the language the app shows.
 func BookmarksName() string {
@@ -816,38 +752,6 @@ func BrowserOpenURL() string {
 // Title for a direct URL result.
 func (msgs Messages) BrowserOpenURL() string {
 	return Catalog.Format(msgs.locale, "browser_openURL", nil)
-}
-
-// BrowserSearchWeb says "Search the web"
-// in the language the app shows.
-//
-// Title for a web search result.
-func BrowserSearchWeb() string {
-	return Catalog.Say("browser_searchWeb", nil)
-}
-
-// BrowserSearchWeb says "Search the web"
-// in the language of msgs.
-//
-// Title for a web search result.
-func (msgs Messages) BrowserSearchWeb() string {
-	return Catalog.Format(msgs.locale, "browser_searchWeb", nil)
-}
-
-// BrowserOpen says "Open"
-// in the language the app shows.
-//
-// Primary action for a browser result.
-func BrowserOpen() string {
-	return Catalog.Say("browser_open", nil)
-}
-
-// BrowserOpen says "Open"
-// in the language of msgs.
-//
-// Primary action for a browser result.
-func (msgs Messages) BrowserOpen() string {
-	return Catalog.Format(msgs.locale, "browser_open", nil)
 }
 
 // BrowserSearch says " Search"
@@ -976,22 +880,6 @@ func BrowserDefaultSearchEngineDescription() string {
 // Description for the default search engine setting.
 func (msgs Messages) BrowserDefaultSearchEngineDescription() string {
 	return Catalog.Format(msgs.locale, "browser_defaultSearchEngineDescription", nil)
-}
-
-// BrowserSearchEngines says "Search engines"
-// in the language the app shows.
-//
-// Heading above the engine list.
-func BrowserSearchEngines() string {
-	return Catalog.Say("browser_searchEngines", nil)
-}
-
-// BrowserSearchEngines says "Search engines"
-// in the language of msgs.
-//
-// Heading above the engine list.
-func (msgs Messages) BrowserSearchEngines() string {
-	return Catalog.Format(msgs.locale, "browser_searchEngines", nil)
 }
 
 // BrowserAddSearchEngine says "Add search engine"
@@ -1200,22 +1088,6 @@ func DiffDescription() string {
 // Description of the built-in text comparison plugin.
 func (msgs Messages) DiffDescription() string {
 	return Catalog.Format(msgs.locale, "diff_Description", nil)
-}
-
-// DiffOpen says "Open"
-// in the language the app shows.
-//
-// Primary action for a diff result.
-func DiffOpen() string {
-	return Catalog.Say("diff_open", nil)
-}
-
-// DiffOpen says "Open"
-// in the language of msgs.
-//
-// Primary action for a diff result.
-func (msgs Messages) DiffOpen() string {
-	return Catalog.Format(msgs.locale, "diff_open", nil)
 }
 
 // DiffOriginal says "Original"
@@ -1562,22 +1434,6 @@ func (msgs Messages) JsonCopied() string {
 	return Catalog.Format(msgs.locale, "json_copied", nil)
 }
 
-// JsonCopyFailed says "Could not copy JSON"
-// in the language the app shows.
-//
-// Toast shown when copying JSON fails.
-func JsonCopyFailed() string {
-	return Catalog.Say("json_copyFailed", nil)
-}
-
-// JsonCopyFailed says "Could not copy JSON"
-// in the language of msgs.
-//
-// Toast shown when copying JSON fails.
-func (msgs Messages) JsonCopyFailed() string {
-	return Catalog.Format(msgs.locale, "json_copyFailed", nil)
-}
-
 // JsonInvalidJSON says "Invalid JSON"
 // in the language the app shows.
 //
@@ -1608,22 +1464,6 @@ func LauncherName() string {
 // Name of the installed-application launcher plugin.
 func (msgs Messages) LauncherName() string {
 	return Catalog.Format(msgs.locale, "launcher_Name", nil)
-}
-
-// LauncherApplicationOpen says "Open"
-// in the language the app shows.
-//
-// Primary action for an installed application result.
-func LauncherApplicationOpen() string {
-	return Catalog.Say("launcher_applicationOpen", nil)
-}
-
-// LauncherApplicationOpen says "Open"
-// in the language of msgs.
-//
-// Primary action for an installed application result.
-func (msgs Messages) LauncherApplicationOpen() string {
-	return Catalog.Format(msgs.locale, "launcher_applicationOpen", nil)
 }
 
 // LauncherApplicationLauncherDescription says "Search and launch installed applications"
@@ -2262,30 +2102,6 @@ func (msgs Messages) TodoConfirm() string {
 	return Catalog.Format(msgs.locale, "todo_confirm", nil)
 }
 
-// TodoPreviousMonth says "Previous month"
-// in the language the app shows.
-func TodoPreviousMonth() string {
-	return Catalog.Say("todo_previousMonth", nil)
-}
-
-// TodoPreviousMonth says "Previous month"
-// in the language of msgs.
-func (msgs Messages) TodoPreviousMonth() string {
-	return Catalog.Format(msgs.locale, "todo_previousMonth", nil)
-}
-
-// TodoNextMonth says "Next month"
-// in the language the app shows.
-func TodoNextMonth() string {
-	return Catalog.Say("todo_nextMonth", nil)
-}
-
-// TodoNextMonth says "Next month"
-// in the language of msgs.
-func (msgs Messages) TodoNextMonth() string {
-	return Catalog.Format(msgs.locale, "todo_nextMonth", nil)
-}
-
 // TodoDayTasks says "Day schedule"
 // in the language the app shows.
 func TodoDayTasks() string {
@@ -2358,18 +2174,6 @@ func (msgs Messages) TodoEmptyTaskTitle() string {
 	return Catalog.Format(msgs.locale, "todo_emptyTaskTitle", nil)
 }
 
-// TodoRemoveSchedule says "Remove schedule"
-// in the language the app shows.
-func TodoRemoveSchedule() string {
-	return Catalog.Say("todo_removeSchedule", nil)
-}
-
-// TodoRemoveSchedule says "Remove schedule"
-// in the language of msgs.
-func (msgs Messages) TodoRemoveSchedule() string {
-	return Catalog.Format(msgs.locale, "todo_removeSchedule", nil)
-}
-
 // TodoTaskName says "Task name"
 // in the language the app shows.
 func TodoTaskName() string {
@@ -2440,30 +2244,6 @@ func TodoCalendarAndLists() string {
 // in the language of msgs.
 func (msgs Messages) TodoCalendarAndLists() string {
 	return Catalog.Format(msgs.locale, "todo_calendarAndLists", nil)
-}
-
-// TodoList says "Todo list"
-// in the language the app shows.
-func TodoList() string {
-	return Catalog.Say("todo_List", nil)
-}
-
-// TodoList says "Todo list"
-// in the language of msgs.
-func (msgs Messages) TodoList() string {
-	return Catalog.Format(msgs.locale, "todo_List", nil)
-}
-
-// TodoMonthLabel says "{month}/{year}"
-// in the language the app shows.
-func TodoMonthLabel(month string, year string) string {
-	return Catalog.Say("todo_monthLabel", map[string]any{"month": month, "year": year})
-}
-
-// TodoMonthLabel says "{month}/{year}"
-// in the language of msgs.
-func (msgs Messages) TodoMonthLabel(month string, year string) string {
-	return Catalog.Format(msgs.locale, "todo_monthLabel", map[string]any{"month": month, "year": year})
 }
 
 // TodoDateLabel says "{month}/{day}"
@@ -2830,54 +2610,6 @@ func (msgs Messages) WebPluginMissingIndex() string {
 	return Catalog.Format(msgs.locale, "web_PluginMissingIndex", nil)
 }
 
-// WebPluginName says "Plugin name"
-// in the language the app shows.
-//
-// Label and placeholder for a Web plugin name.
-func WebPluginName() string {
-	return Catalog.Say("web_pluginName", nil)
-}
-
-// WebPluginName says "Plugin name"
-// in the language of msgs.
-//
-// Label and placeholder for a Web plugin name.
-func (msgs Messages) WebPluginName() string {
-	return Catalog.Format(msgs.locale, "web_pluginName", nil)
-}
-
-// WebPluginKeywords says "Keywords"
-// in the language the app shows.
-//
-// Label for Web plugin exact-match keywords.
-func WebPluginKeywords() string {
-	return Catalog.Say("web_pluginKeywords", nil)
-}
-
-// WebPluginKeywords says "Keywords"
-// in the language of msgs.
-//
-// Label for Web plugin exact-match keywords.
-func (msgs Messages) WebPluginKeywords() string {
-	return Catalog.Format(msgs.locale, "web_pluginKeywords", nil)
-}
-
-// WebPluginKeywordsPlaceholder says "keyword1, keyword2"
-// in the language the app shows.
-//
-// Placeholder showing the Web plugin keyword format.
-func WebPluginKeywordsPlaceholder() string {
-	return Catalog.Say("web_pluginKeywordsPlaceholder", nil)
-}
-
-// WebPluginKeywordsPlaceholder says "keyword1, keyword2"
-// in the language of msgs.
-//
-// Placeholder showing the Web plugin keyword format.
-func (msgs Messages) WebPluginKeywordsPlaceholder() string {
-	return Catalog.Format(msgs.locale, "web_pluginKeywordsPlaceholder", nil)
-}
-
 // WebPluginEnabled says "Enabled"
 // in the language the app shows.
 //
@@ -2892,22 +2624,6 @@ func WebPluginEnabled() string {
 // Switch that enables one custom plugin.
 func (msgs Messages) WebPluginEnabled() string {
 	return Catalog.Format(msgs.locale, "web_pluginEnabled", nil)
-}
-
-// WebSaveWebPlugin says "Save"
-// in the language the app shows.
-//
-// Button that saves a Web plugin name and keyword changes.
-func WebSaveWebPlugin() string {
-	return Catalog.Say("web_saveWebPlugin", nil)
-}
-
-// WebSaveWebPlugin says "Save"
-// in the language of msgs.
-//
-// Button that saves a Web plugin name and keyword changes.
-func (msgs Messages) WebSaveWebPlugin() string {
-	return Catalog.Format(msgs.locale, "web_saveWebPlugin", nil)
 }
 
 // WebOpenWebPlugin says "Open"

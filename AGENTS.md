@@ -12,8 +12,10 @@
 
 ## Internationalization
 
-- Store app messages in MyGo ARB catalogs under `locales`.
+- Store app and plugin messages in the root MyGo ARB catalogs under `locales`.
 - Keep `locales/en.json` as the source catalog.
-- Keep plugin catalogs beside their implementations, such as `internal/plugins/launcher/locales`, and use library catalogs.
+- Use the generated accessors from the root `locales` package in business code.
+- Do not call `Catalog.Say`, `Catalog.Format`, or dynamic message wrappers from business code.
+- Do not select messages through reflection, constructed strings, or dynamic catalog keys. Use an explicit generated accessor or a switch over generated accessors.
 - Do not edit generated catalog accessors manually.
 - Run catalog generation or checks only when explicitly requested.
